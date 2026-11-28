@@ -23,7 +23,7 @@ import org.jspecify.annotations.NonNull;
 import javax.annotation.Nullable;
 
 public class BambooPipeBlockEntity extends BlockEntity {
-    public final FluidStacksResourceHandler tank = new FluidStacksResourceHandler(1, 100) {
+    private final BambooPipeTank tank = new BambooPipeTank(() -> getBlockState().getValue(BambooPipe.FACING)) {
         @Override
         protected void onContentsChanged(int index, FluidStack previous) {
             setChanged();
@@ -41,6 +41,7 @@ public class BambooPipeBlockEntity extends BlockEntity {
 
             Direction pipeFacing = tile.getBlockState().getValue(BambooPipe.FACING);
             for (Direction facing : Direction.values()) {
+                if (tile.tank.getAmountAsInt(0) == 0) break;
                 if (facing != pipeFacing && level.hasChunkAt(pos.relative(facing))) {
                     ResourceHandler<FluidResource> receptacle = level.getCapability(Capabilities.Fluid.BLOCK, pos.relative(facing), facing.getOpposite());
                     if (receptacle != null) {
@@ -85,8 +86,8 @@ public class BambooPipeBlockEntity extends BlockEntity {
         return this.tank;
     }
 
-    public FluidStacksResourceHandler getTank(@Nullable Direction direction) {
-        return this.tank;
+    public ResourceHandler<FluidResource> getTank(@Nullable Direction direction) {
+        return tank.forSide(direction);
     }
 }
 

@@ -34,7 +34,7 @@ public class GiantMushroomPopulationFeatureConfiguration extends Feature<NoneFea
             var soil = new BlockPos(x, y, z);
 
             if (level.isOutsideBuildHeight(soil) || level.isOutsideBuildHeight(soil.above())) continue;
-            if (layeredGrove && !level.getBiome(soil.above()).is(biome.unwrapKey().orElseThrow())) continue;
+            if ((grove || layeredGrove) && !level.getBiome(soil.above()).is(biome.unwrapKey().orElseThrow())) continue;
             var state = level.getBlockState(soil);
             if ((state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.MYCELIUM))
                     && placeMushroom(context, species, soil.above())) return true;

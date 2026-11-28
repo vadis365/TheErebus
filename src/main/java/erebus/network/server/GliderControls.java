@@ -9,10 +9,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record GliderControls(boolean gliding, boolean powered) implements CustomPacketPayload {
+public record GliderControls(boolean powered) implements CustomPacketPayload {
     public static final Type<GliderControls> TYPE = new Type<>(Erebus.prefix("glider_controls"));
     public static final StreamCodec<RegistryFriendlyByteBuf, GliderControls> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL, GliderControls::gliding, ByteBufCodecs.BOOL, GliderControls::powered, GliderControls::new);
+            ByteBufCodecs.BOOL, GliderControls::powered, GliderControls::new);
 
     public static void handle(GliderControls message, IPayloadContext context) {
         context.enqueueWork(() -> message.apply(context.player()));
@@ -24,6 +24,6 @@ public record GliderControls(boolean gliding, boolean powered) implements Custom
     }
 
     public void apply(Player player) {
-        GliderFlightHandler.controls(player, gliding, powered);
+        GliderFlightHandler.controls(player, powered);
     }
 }

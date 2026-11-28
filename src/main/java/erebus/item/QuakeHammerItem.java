@@ -31,13 +31,14 @@ import org.jspecify.annotations.NonNull;
 import java.util.function.Consumer;
 
 public class QuakeHammerItem extends Item {
+    public static final int MAX_CHARGE = 25;
 
     public QuakeHammerItem() {
         super(new Item.Properties().sword(ModToolMaterials.QUAKE_HAMMER, 10, -1).setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("quake_hammer"))));
     }
 
-    private static int charge(ItemStack stack) {
-        return Mth.clamp(stack.getOrDefault(ModDataComponents.QUAKE_HAMMER, QuakeHammerDataHolder.DEFAULT).charge(), 0, 25);
+    public static int charge(ItemStack stack) {
+        return Mth.clamp(stack.getOrDefault(ModDataComponents.QUAKE_HAMMER, QuakeHammerDataHolder.DEFAULT).charge(), 0, MAX_CHARGE);
     }
 
     @Override
@@ -56,14 +57,13 @@ public class QuakeHammerItem extends Item {
         return 1000;
     }
 
-    // TODO - going to change this now to be something different - old stuff will be new stuff soon(tm)
     @Override
     public @NonNull InteractionResult use(Level level, @NonNull Player player, @NonNull InteractionHand hand) {
         if (!level.isClientSide()) {
             var stack = player.getItemInHand(hand);
-            stack.set(ModDataComponents.QUAKE_HAMMER, new QuakeHammerData(Math.min(25, charge(stack) + 1)));
+            stack.set(ModDataComponents.QUAKE_HAMMER, new QuakeHammerData(Math.min(MAX_CHARGE, charge(stack) + 1)));
         }
-        return InteractionResult.PASS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -72,7 +72,9 @@ public class QuakeHammerItem extends Item {
         Player player = context.getPlayer();
         BlockPos pos = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
-        if (player == null || context.getClickedFace() != Direction.UP || !player.isShiftKeyDown()
+        if (player == null) return InteractionResult.PASS;
+        if (!player.isShiftKeyDown()) return use(level, player, context.getHand());
+        if (context.getClickedFace() != Direction.UP
                 || !player.mayUseItemAt(pos, context.getClickedFace(), stack) || level.getBlockState(pos).isAir()) {
             return InteractionResult.FAIL;
         }
@@ -89,7 +91,7 @@ public class QuakeHammerItem extends Item {
 
     public void areaOfEffect(Level level, Player player, int charge) {
         if (!(level instanceof ServerLevel server)) return;
-        charge = Mth.clamp(charge, 0, 25);
+        charge = Mth.clamp(charge, 0, MAX_CHARGE);
         if (charge == 0) return;
         var targets = level.getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(charge * 0.25D, 1D, charge * 0.25D), target -> target != player);

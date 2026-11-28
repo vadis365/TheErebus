@@ -9,6 +9,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 public class ErebusScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
+    static final int DARK_LABEL = 0xFF101010;
+    static final int LIGHT_LABEL = 0xFFFFFFFF;
     protected final Identifier TEXTURE;
 
     public ErebusScreen(T container, Inventory inventory, Component title, Identifier texture) {
@@ -33,6 +35,6 @@ public class ErebusScreen<T extends AbstractContainerMenu> extends AbstractConta
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
         String title = getTitle().getString();
-        graphics.text(font, title, (int) (imageWidth / 2.0f - font.width(title) / 2.0f), 6, 0xFF404040);
+        graphics.text(font, title, (imageWidth - font.width(title)) / 2, titleLabelY, DARK_LABEL, false);
     }
 }

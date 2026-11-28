@@ -26,6 +26,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implements MenuProvider {
     private boolean extending;
+    private Direction deployedDirection = Direction.NORTH;
+    private int deployedLength;
 
     public BambooExtenderBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.BAMBOO_EXTENDER.get(), 6, pos, state);
@@ -33,47 +35,78 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
 
     public static <T extends BlockEntity> void serverTick(Level level, BlockPos pos, BlockState state, T entity) {
         if (!(entity instanceof BambooExtenderBlockEntity tile)) return;
-        Direction direction = state.getValue(BambooExtender.FACING);
+        Direction facing = state.getValue(BambooExtender.FACING);
         tile.setExtending(state.getValue(BambooExtender.POWERED));
-        BlockState extension = direction.getAxis().isVertical() ? ModBlocks.BAMBOO_NERD_POLE.get().defaultBlockState()
+        if (tile.deployedLength > 0 && (!tile.extending || tile.deployedDirection != facing)) {
+            tile.retract(level, pos);
+        } else if (tile.extending) {
+            tile.extend(level, pos, facing);
+        }
+    }
+
+    private void extend(Level level, BlockPos pos, Direction direction) {
+        BlockState extension = extensionState(direction);
+        int distance = 1;
+        while (distance <= deployedLength) {
+            BlockPos segment = pos.relative(direction, distance);
+            if (!available(level, segment)) return;
+            if (!isOwnedSegment(level, segment, extension)) break;
+            distance++;
+        }
+        BlockPos target = pos.relative(direction, distance);
+        if (!available(level, target) || !level.getBlockState(target).canBeReplaced() || level.getBlockEntity(target) != null) return;
+        for (ItemStack stack : getItems()) {
+            if (!stack.is(extension.getBlock().asItem())) continue;
+            if (level.setBlock(target, extension, 3) && level.getBlockEntity(target) instanceof BambooExtensionBlockEntity segment) {
+                segment.setExtender(pos);
+                stack.shrink(1);
+                deployedDirection = direction;
+                deployedLength = Math.max(distance, deployedLength);
+                setChanged();
+                var sound = extension.getSoundType();
+                level.playSound(null, target, sound.getBreakSound(), SoundSource.BLOCKS, (sound.getVolume() + 1F) / 2F, sound.getPitch() * 0.8F);
+            }
+            return;
+        }
+    }
+
+    private void retract(Level level, BlockPos pos) {
+        BlockPos tip = pos.relative(deployedDirection, deployedLength);
+        if (!available(level, tip)) return;
+        BlockState extension = extensionState(deployedDirection);
+        if (!isOwnedSegment(level, tip, extension)) {
+            deployedLength--;
+            setChanged();
+            return;
+        }
+
+        ItemStack recovered = new ItemStack(extension.getBlock());
+        for (int slot = 0; slot < getContainerSize(); slot++) {
+            ItemStack stack = getItem(slot);
+            if (!stack.isEmpty() && (!ItemStack.isSameItemSameComponents(stack, recovered) || stack.getCount() >= stack.getMaxStackSize())) continue;
+            if (level.setBlock(tip, Blocks.AIR.defaultBlockState(), 3)) {
+                deployedLength--;
+                if (stack.isEmpty()) setItem(slot, recovered);
+                else {
+                    stack.grow(1);
+                    setChanged();
+                }
+                level.levelEvent(null, 2001, tip, Block.getId(extension));
+            }
+            return;
+        }
+    }
+
+    private boolean isOwnedSegment(Level level, BlockPos segment, BlockState state) {
+        return level.getBlockState(segment) == state
+                && level.getBlockEntity(segment) instanceof BambooExtensionBlockEntity blockEntity
+                && blockEntity.belongsTo(worldPosition);
+    }
+
+    private static BlockState extensionState(Direction direction) {
+        BlockState state = direction.getAxis().isVertical() ? ModBlocks.BAMBOO_NERD_POLE.get().defaultBlockState()
                 : ModBlocks.BAMBOO_BRIDGE.get().defaultBlockState().setValue(BambooBridge.FACING, direction);
-        BlockPos target = pos.relative(direction), last = pos;
-        while (available(level, target) && level.getBlockState(target).is(extension.getBlock())) {
-            last = target;
-            target = target.relative(direction);
-        }
-        if (tile.extending) {
-            if (!available(level, target) || !level.getBlockState(target).canBeReplaced() || level.getBlockEntity(target) != null) return;
-            for (int slot = 0; slot < tile.getContainerSize(); slot++) {
-                ItemStack stack = tile.getItem(slot);
-                if (stack.is(extension.getBlock().asItem())) {
-                    if (level.setBlock(target, extension, 3)) {
-                        stack.shrink(1);
-                        tile.setChanged();
-                        var sound = extension.getSoundType();
-                        level.playSound(null, target, sound.getBreakSound(), SoundSource.BLOCKS, (sound.getVolume() + 1F) / 2F, sound.getPitch() * 0.8F);
-                    }
-                    return;
-                }
-            }
-        } else {
-            if (last.equals(pos) || !available(level, target) && !level.isOutsideBuildHeight(target)) return;
-            ItemStack recovered = new ItemStack(extension.getBlock());
-            for (int slot = 0; slot < tile.getContainerSize(); slot++) {
-                ItemStack stack = tile.getItem(slot);
-                if (stack.isEmpty() || ItemStack.isSameItemSameComponents(stack, recovered) && stack.getCount() < stack.getMaxStackSize()) {
-                    if (level.setBlock(last, Blocks.AIR.defaultBlockState(), 3)) {
-                        if (stack.isEmpty()) tile.setItem(slot, recovered);
-                        else {
-                            stack.grow(1);
-                            tile.setChanged();
-                        }
-                        level.levelEvent(null, 2001, last, Block.getId(extension));
-                    }
-                    return;
-                }
-            }
-        }
+        return state.setValue(BambooExtender.DEPLOYED, true);
     }
 
     private static boolean available(Level level, BlockPos pos) {
@@ -91,12 +124,18 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
     public void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putBoolean("extending", extending);
+        if (deployedLength > 0) {
+            output.putInt("deployed_length", deployedLength);
+            output.store("deployed_direction", Direction.CODEC, deployedDirection);
+        }
     }
 
     @Override
     public void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         extending = input.getBooleanOr("extending", false);
+        deployedLength = Math.max(0, input.getIntOr("deployed_length", 0));
+        deployedDirection = input.read("deployed_direction", Direction.CODEC).orElse(getBlockState().getValue(BambooExtender.FACING));
     }
 
     @Override

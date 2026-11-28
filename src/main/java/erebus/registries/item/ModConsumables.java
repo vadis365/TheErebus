@@ -14,6 +14,7 @@ import net.minecraft.world.item.consume_effects.PlaySoundConsumeEffect;
 import java.util.List;
 
 public class ModConsumables {
+    public static final Consumable ANTI_VENOM = smoothie().build();
 
     public static final Consumable GREEN_TEA_GRASSHOPPER = smoothie()
             .onConsume(

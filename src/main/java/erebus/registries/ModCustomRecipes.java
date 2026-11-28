@@ -2,6 +2,7 @@ package erebus.registries;
 
 import erebus.Erebus;
 import erebus.recipes.AntiVenomBottlingRecipe;
+import erebus.recipes.PoweredGliderUpgradeRecipe;
 import erebus.recipes.SprintLeggingsUpgradeRecipe;
 import erebus.recipes.WhetstoneUpgradeRecipe;
 import erebus.recipes.altar.OfferingAltarRecipe;
@@ -32,6 +33,7 @@ public class ModCustomRecipes {
 
     static {
         registerRecipeSerializer("anti_venom_bottling", () -> AntiVenomBottlingRecipe.SERIALIZER);
+        registerRecipeSerializer("powered_glider_upgrade", () -> PoweredGliderUpgradeRecipe.SERIALIZER);
         registerRecipeSerializer("whetstone_upgrade", () -> WhetstoneUpgradeRecipe.SERIALIZER);
         registerRecipeSerializer(SPRINT_UPGRADE_ID, () -> SprintLeggingsUpgradeRecipe.SERIALIZER);
         OFFERING_ALTAR_RECIPE = registerRecipeType(OFFERING_ALTAR_ID);

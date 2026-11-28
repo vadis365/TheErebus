@@ -3,10 +3,13 @@ package erebus.registries.data;
 import com.mojang.serialization.Codec;
 import erebus.Erebus;
 import erebus.network.data.*;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.util.ExtraCodecs;
+import net.neoforged.neoforge.fluids.FluidStackTemplate;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 
@@ -26,6 +29,10 @@ public class ModDataComponents {
             () -> DataComponentType.<FluidResource>builder().persistent(FluidResource.CODEC)
                     .networkSynchronized(FluidResource.STREAM_CODEC).build());
 
+    public static final Supplier<DataComponentType<FluidStackTemplate>> BAMBUCKET_FLUID = DATA_COMPONENT_REGISTRY.register("bambucket_fluid",
+            () -> DataComponentType.<FluidStackTemplate>builder().persistent(FluidStackTemplate.fixedAmountCodec(FluidType.BUCKET_VOLUME))
+                    .networkSynchronized(FluidStackTemplate.fixedAmountStreamCodec(FluidType.BUCKET_VOLUME)).build());
+
     public static final Supplier<DataComponentType<GliderData>> GLIDER = DATA_COMPONENT_REGISTRY.register("glider",
             () -> DataComponentType.<GliderData>builder().persistent(GliderData.CODEC)
                     .networkSynchronized(GliderData.STREAM_CODEC).build());
@@ -38,13 +45,17 @@ public class ModDataComponents {
             () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, Integer.MAX_VALUE))
                     .networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
-    public static final Supplier<DataComponentType<BlockPos>> BEE_TAMING_AMULET = DATA_COMPONENT_REGISTRY.register("bee_taming_amulet",
-            () -> DataComponentType.<BlockPos>builder().persistent(BlockPos.CODEC)
-                    .networkSynchronized(BlockPos.STREAM_CODEC).build());
+    public static final Supplier<DataComponentType<Integer>> BLEND_COLOR = DATA_COMPONENT_REGISTRY.register("blend_color",
+            () -> DataComponentType.<Integer>builder().persistent(ExtraCodecs.RGB_COLOR_CODEC)
+                    .networkSynchronized(ByteBufCodecs.INT).build());
 
-    public static final Supplier<DataComponentType<BlockPos>> ANT_TAMING_AMULET = DATA_COMPONENT_REGISTRY.register("ant_taming_amulet",
-            () -> DataComponentType.<BlockPos>builder().persistent(BlockPos.CODEC)
-                    .networkSynchronized(BlockPos.STREAM_CODEC).build());
+    public static final Supplier<DataComponentType<GlobalPos>> BEE_TAMING_AMULET = DATA_COMPONENT_REGISTRY.register("bee_taming_amulet",
+            () -> DataComponentType.<GlobalPos>builder().persistent(GlobalPos.CODEC)
+                    .networkSynchronized(GlobalPos.STREAM_CODEC).build());
+
+    public static final Supplier<DataComponentType<GlobalPos>> ANT_TAMING_AMULET = DATA_COMPONENT_REGISTRY.register("ant_taming_amulet",
+            () -> DataComponentType.<GlobalPos>builder().persistent(GlobalPos.CODEC)
+                    .networkSynchronized(GlobalPos.STREAM_CODEC).build());
 
     public static final Supplier<DataComponentType<SprintLeggingsData>> SPRINT_LEGGINGS = DATA_COMPONENT_REGISTRY.register(
             "sprint_leggings",

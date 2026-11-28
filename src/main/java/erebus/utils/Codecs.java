@@ -20,10 +20,12 @@ public class Codecs {
 
     private static DataResult<Double> parseString2Double(String string) {
         try {
-            return DataResult.success(Double.valueOf(string));
-        } catch (Throwable e) {
-            return DataResult.error(e::getMessage);
+            double value = Double.parseDouble(string);
+            if (Double.isFinite(value)) return DataResult.success(value);
+        } catch (NumberFormatException e) {
+            return DataResult.error(() -> "Invalid numeric key: " + string);
         }
+        return DataResult.error(() -> "Numeric keys must be finite: " + string);
     }
 
 }

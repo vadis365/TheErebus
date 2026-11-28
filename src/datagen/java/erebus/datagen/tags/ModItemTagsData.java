@@ -86,6 +86,8 @@ public class ModItemTagsData extends ItemTagsProvider {
                 ModItems.ELASTIC_FIBER.get(), Items.COPPER_INGOT);
         tag(ModItemTags.REPAIRS_GLIDER).add(ModItems.GLIDER_WING.get());
         tag(ItemTags.CAULDRON_CAN_REMOVE_DYE).add(ModItems.GLIDER_CHESTPLATE.get(), ModItems.GLIDER_CHESTPLATE_POWERED.get());
+        tag(ItemTags.BOW_ENCHANTABLE).add(ModItems.MAX_SPEED_BOW.get());
+        tag(ItemTags.DURABILITY_ENCHANTABLE).add(ModItems.MAX_SPEED_BOW.get());
         tag(ModItemTags.GLIDER_FUEL).add(ModBlocks.RED_GEM_BLOCK.get().asItem(), ModBlocks.RED_GEM_LAMP.get().asItem());
 
         tag(ItemTags.SWORDS).add(ModItems.JADE_SWORD.get(), ModItems.ROLLED_NEWSPAPER.get(), ModItems.WASP_SWORD.get(),

@@ -5,8 +5,8 @@ import com.mojang.math.Axis;
 import com.mojang.serialization.MapCodec;
 import erebus.Erebus;
 import erebus.client.render.item.model.QuakeHammerModel;
+import erebus.item.QuakeHammerItem;
 import erebus.registries.client.ModItemRendering;
-import erebus.registries.data.ModDataComponents;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.world.item.ItemStack;
@@ -57,8 +57,7 @@ public class QuakeHammerSpecialRenderer implements SpecialModelRenderer<QuakeHam
 
     @Override
     public @Nullable RenderData extractArgument(ItemStack stack) {
-        float charge = (!stack.has(ModDataComponents.QUAKE_HAMMER) ? 0 : stack.get(ModDataComponents.QUAKE_HAMMER).charge());
-        return new RenderData(charge);
+        return new RenderData(QuakeHammerItem.charge(stack));
     }
 
     public record RenderData(float charge) {

@@ -12,6 +12,7 @@ import erebus.registries.data.ModDataComponents;
 import erebus.registries.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -40,7 +41,6 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -62,7 +62,6 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
     public static final int TOOL_SLOT = 0;
     public static final int CROP_ID_SLOT = 1;
     public static final int INVENTORY_SLOT = 2;
-    private static final EntityDataAccessor<BlockPos> DROP_POINT = SynchedEntityData.defineId(BlackAnt.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Boolean> TAME_STATE = SynchedEntityData.defineId(BlackAnt.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> ANT_ROLE = SynchedEntityData.defineId(BlackAnt.class, EntityDataSerializers.BYTE);
     private static final String[] names = {"Antwan", "George", "Geoff", "Alberto", "Jose", "Linda", "Chantelle", "Dave", "Basil", "Gertrude", "Herbert", "Russel", "Adam", "Gwen", "Billy Bob Joe Bob Joe Harrison Jr.", "Sid", "Dylan", "Jade"};
@@ -76,7 +75,8 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
     public byte HARVESTER = 2;
     public byte COLLECTOR = 3;
     public byte FERTILIZER = 4;
-    private UUID playerOwner = null;
+    private UUID playerOwner;
+    private GlobalPos dropPoint;
 
     public BlackAnt(EntityType<? extends BlackAnt> type, Level level) {
         super(type, level);
@@ -109,7 +109,6 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
     @Override
     protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DROP_POINT, this.blockPosition());
         builder.define(TAME_STATE, false);
         builder.define(ANT_ROLE, NONE);
     }
@@ -180,24 +179,31 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
 
     @Override
     public @NonNull InteractionResult mobInteract(Player player, @NonNull InteractionHand hand) {
-        ItemStack is = player.getItemInHand(hand);
-
-        if (!is.isEmpty() && is.getItem() == ModItems.ANT_TAMING_AMULET.get() && is.has(ModDataComponents.ANT_TAMING_AMULET)) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (stack.is(ModItems.ANT_TAMING_AMULET)) {
+            GlobalPos target = stack.get(ModDataComponents.ANT_TAMING_AMULET);
+            if (target == null || !target.dimension().equals(level().dimension())) return InteractionResult.FAIL;
             if (!level().isClientSide()) {
-                BlockPos dataBlockPos = is.getComponents().get(ModDataComponents.ANT_TAMING_AMULET.get());
-                setDropPoint(dataBlockPos);
+                if (isTamedAnt() && playerOwner != null && !canManage(player)) return InteractionResult.FAIL;
+                if (!level().hasChunkAt(target.pos()) || !level().getBlockState(target.pos()).is(ModBlocks.SILO_TANK)) return InteractionResult.FAIL;
+                dropPoint = target;
                 setTameState(true);
                 setPlayerOwner(player);
+                getNavigation().stop();
+                level().broadcastEntityEvent(this, (byte) 18);
             }
-            level().broadcastEntityEvent(this, (byte) 18);
-            player.swing(hand);
             return InteractionResult.SUCCESS;
         }
         if (isTamedAnt()) {
+            if (!level().isClientSide() && !canManage(player)) return InteractionResult.FAIL;
             openCustomInventoryScreen(player);
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
+    }
+
+    public boolean canManage(Player player) {
+        return isTamedAnt() && player.getUUID().equals(playerOwner);
     }
 
     @Override
@@ -205,12 +211,9 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
         return getAntRole() != PLANTER && getAntRole() != FERTILIZER;
     }
 
-    public BlockPos getDropPoint() {
-        return entityData.get(DROP_POINT);
-    }
-
-    public void setDropPoint(BlockPos pos) {
-        entityData.set(DROP_POINT, pos.immutable());
+    public Optional<BlockPos> getDropPoint() {
+        return dropPoint != null && dropPoint.dimension().equals(level().dimension())
+                ? Optional.of(dropPoint.pos()) : Optional.empty();
     }
 
     public byte getAntRole() {
@@ -248,8 +251,9 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
     protected void customServerAiStep(@NonNull ServerLevel level) {
         super.customServerAiStep(level);
 
+        BlockPos silo = getDropPoint().orElse(null);
         // Don't pick up items unless the filter is defined and the inventory is not full
-        if (isTamedAnt()) {
+        if (isTamedAnt() && silo != null) {
             if (canPickupItems && !isFilterSlotEmpty() && (getAntInvSlotStack().isEmpty() || getAntInvSlotStack().getCount() < getAntInvSlotStack().getMaxStackSize())) {
                 ItemEntity entityItem = getClosestEntityItem(this, 16.0D, getFilterSlotStack());
                 if (entityItem != null) {
@@ -272,38 +276,26 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
                 }
             }
 
-            if (!isTaskSlotEmpty() && getTaskSlotStack().getItem() instanceof BucketItem)
-                if (!isAntInvSlotEmpty() && getAntInvSlotStack().getCount() > 15) {
-                    canAddToSilo = true;
-                    canPickupItems = false;
-                }
-
-            if (!canPickupItems && canAddToSilo) {
-                moveToSilo();
-
-                Block block = level().getBlockState(getDropPoint()).getBlock();
-                if (block == ModBlocks.SILO_TANK.get())
-                    if (getDistance(getDropPoint().getX() + 0.5D, getDropPoint().getY() - 1D, getDropPoint().getZ() + 0.5D) < 2D) {
-                        addDropToInventory(getDropPoint());
-                        if (isAntInvSlotEmpty()) {
-                            canAddToSilo = false;
-                            canPickupItems = true;
-                        }
-                    }
+            var cargo = getAntInvSlotStack();
+            if (getAntRole() == COLLECTOR && !cargo.isEmpty() && cargo.getCount() >= Math.min(16, cargo.getMaxStackSize())) {
+                canAddToSilo = true;
+                canPickupItems = false;
             }
 
-            if (!isTaskSlotEmpty() && getTaskSlotStack().getItem() instanceof HoeItem || !isTaskSlotEmpty() && getTaskSlotStack().getItem() == Items.BONE)
-                if (isAntInvSlotEmpty() && !isFilterSlotEmpty())
-                    canCollectFromSilo = true; // this stops the planting or bonemealing AIs and makes the ant go to the silo
+            if (!canPickupItems && canAddToSilo && moveToSilo(silo)) {
+                addDropToInventory(silo);
+                if (isAntInvSlotEmpty()) {
+                    canAddToSilo = false;
+                    canPickupItems = true;
+                }
+            }
 
-            if (canCollectFromSilo) {
-                moveToSilo();
-                Block block = level().getBlockState(getDropPoint()).getBlock();
-                if (block == ModBlocks.SILO_TANK.get())
-                    if (getDistance(getDropPoint().getX() + 0.5D, getDropPoint().getY() - 1D, getDropPoint().getZ() + 0.5D) < 2D) {
-                        getStackFromSilo();
-                        canCollectFromSilo = false;
-                    }
+            if ((getAntRole() == PLANTER || getAntRole() == FERTILIZER) && isAntInvSlotEmpty() && !isFilterSlotEmpty())
+                canCollectFromSilo = true;
+
+            if (canCollectFromSilo && moveToSilo(silo)) {
+                getStackFromSilo(silo);
+                canCollectFromSilo = false;
             }
         }
     }
@@ -312,15 +304,13 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
         getNavigation().moveTo(entity, 0.5D);
     }
 
-    public void moveToSilo() {
-        getNavigation().moveTo(getDropPoint().getX() + 0.5D, getDropPoint().getY() - 1D, getDropPoint().getZ() + 0.5D, 0.5D);
-    }
-
-    public double getDistance(double x, double y, double z) {
-        double d0 = this.getX() - x;
-        double d1 = this.getY() - y;
-        double d2 = this.getZ() - z;
-        return Math.sqrt(d0 * d0 + d1 * d1 + d2 * d2);
+    private boolean moveToSilo(BlockPos silo) {
+        double x = silo.getX() + 0.5D;
+        double y = silo.getY() - 1D;
+        double z = silo.getZ() + 0.5D;
+        getNavigation().moveTo(x, y, z, 0.5D);
+        return distanceToSqr(x, y, z) < 4D && level().hasChunkAt(silo)
+                && level().getBlockEntity(silo) instanceof SiloTankBlockEntity tank && tank.isComplete();
     }
 
     public ItemEntity getClosestEntityItem(final Entity entity, double d, ItemStack filter) {
@@ -344,7 +334,7 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
         super.addAdditionalSaveData(output);
         output.putBoolean("tameState", isTamedAnt());
         output.putByte("antRole", getAntRole());
-        output.store("dropPoint", BlockPos.CODEC, getDropPoint());
+        if (dropPoint != null) output.store("dropPoint", GlobalPos.CODEC, dropPoint);
         output.putBoolean("returningToSilo", canAddToSilo);
 
         if (!this.inventory.getItem(TOOL_SLOT).isEmpty())
@@ -362,8 +352,7 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
         super.readAdditionalSaveData(input);
         setTameState(input.getBooleanOr("tameState", false));
         setAntRole(NONE);
-        Optional<BlockPos> dropPoint = input.read("dropPoint", BlockPos.CODEC);
-        setDropPoint(dropPoint.orElse(BlockPos.ZERO));
+        dropPoint = input.read("dropPoint", GlobalPos.CODEC).orElse(null);
 
         ItemStack toolSlot = input.read("toolSlot", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         ItemStack cropIdSlot = input.read("cropIdSlot", ItemStack.CODEC).orElse(ItemStack.EMPTY);
@@ -406,9 +395,9 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
         }
     }
 
-    private void getStackFromSilo() {
-        if (!isAntInvSlotEmpty() || isFilterSlotEmpty() || !(level().getBlockEntity(getDropPoint()) instanceof SiloTankBlockEntity)) return;
-        var silo = level().getCapability(Capabilities.Item.BLOCK, getDropPoint(), Direction.UP);
+    private void getStackFromSilo(BlockPos pos) {
+        if (!isAntInvSlotEmpty() || isFilterSlotEmpty()) return;
+        var silo = level().getCapability(Capabilities.Item.BLOCK, pos, Direction.UP);
         if (silo == null) return;
         var item = getFilterSlotStack().getItem();
         try (var transaction = Transaction.openRoot()) {
@@ -475,12 +464,12 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, @NonNull Inventory playerInventory, @NonNull Player player) {
-        return new BlackAntMenu(containerId, playerInventory, this);
+        return canManage(player) ? new BlackAntMenu(containerId, playerInventory, this) : null;
     }
 
     @Override
     public void openCustomInventoryScreen(@NonNull Player player) {
-        if (!level().isClientSide()) {
+        if (!level().isClientSide() && canManage(player)) {
             player.openMenu(this);
         }
     }

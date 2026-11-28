@@ -36,7 +36,7 @@ public class BambooBridge extends HorizontalDirectionalBlock implements EntityBl
 
     public BambooBridge(Properties properties) {
         super(properties);
-        registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(BambooExtender.DEPLOYED, false));
     }
 
     private static VoxelShape railShape(Direction side) {
@@ -83,7 +83,7 @@ public class BambooBridge extends HorizontalDirectionalBlock implements EntityBl
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, BambooExtender.DEPLOYED);
     }
 
     @Override

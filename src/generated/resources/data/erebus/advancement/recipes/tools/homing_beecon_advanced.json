@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_homing_beecon": {
+      "conditions": {
+        "items": [
+          {
+            "items": "erebus:homing_beecon"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "erebus:homing_beecon_advanced"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_homing_beecon"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "erebus:homing_beecon_advanced"
+    ]
+  }
+}

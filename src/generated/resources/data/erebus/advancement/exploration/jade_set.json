@@ -41,11 +41,11 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
-    "has_shield": {
+    "has_paxel": {
       "conditions": {
         "items": [
           {
-            "items": "erebus:jade_shield"
+            "items": "erebus:jade_paxel"
           }
         ]
       },
@@ -58,7 +58,7 @@
     },
     "frame": "goal",
     "icon": {
-      "id": "erebus:jade_chest"
+      "id": "erebus:jade_paxel"
     },
     "title": {
       "translate": "advancement.erebus.exploration/jade_set.title"
@@ -78,7 +78,7 @@
       "has_boots"
     ],
     [
-      "has_shield"
+      "has_paxel"
     ]
   ],
   "sends_telemetry_event": true

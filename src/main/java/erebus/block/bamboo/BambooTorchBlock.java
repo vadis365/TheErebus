@@ -65,7 +65,8 @@ public class BambooTorchBlock extends Block {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos blockpos = context.getClickedPos();
         Level level = context.getLevel();
-        return blockpos.getY() < level.getMaxY() - 1 && level.getBlockState(blockpos.above()).canBeReplaced(context) ? super.getStateForPlacement(context) : null;
+        return !level.isOutsideBuildHeight(blockpos.above()) && level.getBlockState(blockpos.above()).canBeReplaced(context)
+                ? super.getStateForPlacement(context) : null;
     }
 
     @Override

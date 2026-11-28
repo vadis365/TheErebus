@@ -545,7 +545,6 @@ public class ModBlockLootTables extends ModBlockLootTableProvider {
 
         // MARK: Utility Blocks
         dropSelf(ModBlocks.PETRIFIED_CRAFTING_TABLE);
-        dropSelf(ModBlocks.BAMBOO_CRATE);
         dropSelf(ModBlocks.BAMBOO_BRIDGE);
         dropSelf(ModBlocks.BAMBOO_LADDER);
         dropSelf(ModBlocks.BAMBOO_NERD_POLE);

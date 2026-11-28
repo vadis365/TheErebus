@@ -5,8 +5,10 @@ import erebus.registries.data.tags.ModItemTags;
 import erebus.registries.item.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.TransmuteRecipeBuilder;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 
@@ -142,6 +144,11 @@ public class ShapedToolsAndWeaponsRecipeProvider extends ErebusRecipeProvider {
                 .define('N', ModItems.NECTAR)
                 .define('C', Items.COMPASS)
                 .unlockedBy("has_nectar", has(ModItems.NECTAR))
+                .save(output);
+
+        TransmuteRecipeBuilder.transmute(TOOLS, Ingredient.of(ModItems.HOMING_BEECON),
+                        Ingredient.of(Items.ENDER_EYE), ModItems.HOMING_BEECON_ADVANCED.get())
+                .unlockedBy("has_homing_beecon", has(ModItems.HOMING_BEECON))
                 .save(output);
 
         shaped(TOOLS, ModItems.NECTAR_COLLECTOR)

@@ -24,6 +24,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -305,11 +306,16 @@ public class ModItems extends ModItemHelpers {
     public static final DeferredItem<Item> ZOMBIE_ANT_SPAWN_EGG = registerSpawnEgg("zombie_ant", ModEntities.ZOMBIE_ANT);
     // MARK: Buckets
     public static final DeferredItem<Item> BAMBUCKET = registerItem("bambucket", () -> new BamBucketItem(Fluids.EMPTY, new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("bambucket")))));
-    public static final DeferredItem<Item> FORMIC_ACID_BUCKET = ITEMS.register("formic_acid_bucket", () -> new BamBucketItem(ModFluids.FORMIC_ACID_STILL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("formic_acid_bucket")))));
-    public static final DeferredItem<Item> HONEY_BUCKET = ITEMS.register("honey_bucket", () -> new BamBucketItem(ModFluids.HONEY_STILL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("honey_bucket")))));
-    public static final DeferredItem<Item> ANTI_VENOM_BAMBUCKET = ITEMS.register("anti_venom_bambucket", () -> new AntiVenomBucketItem(ModFluids.ANTI_VENOM_STILL.get(), new Item.Properties().craftRemainder(BAMBUCKET.get()).usingConvertsTo(BAMBUCKET.get()).component(DataComponents.CONSUMABLE, ModConsumables.smoothie().build()).stacksTo(1).setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("anti_venom_bambucket")))));
-    public static final DeferredItem<Item> ANTI_VENOM_BUCKET = ITEMS.register("anti_venom_bucket", () -> new AntiVenomBucketItem(ModFluids.ANTI_VENOM_STILL.get(), new Item.Properties().craftRemainder(Items.BUCKET).usingConvertsTo(Items.BUCKET).component(DataComponents.CONSUMABLE, ModConsumables.smoothie().build()).stacksTo(1).setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("anti_venom_bucket")))));
-    public static final DeferredItem<Item> BEETLE_JUICE_BUCKET = ITEMS.register("beetle_juice_bucket", () -> new BeetleJuiceBucketItem(ModFluids.BEETLE_JUICE_STILL.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("beetle_juice_bucket")))));
+    public static final DeferredItem<Item> FILLED_BAMBUCKET = ITEMS.registerItem("filled_bambucket",
+            properties -> new BamBucketItem(Fluids.EMPTY, properties.stacksTo(1).craftRemainder(BAMBUCKET.get())));
+    public static final DeferredItem<Item> FORMIC_ACID_BUCKET = ITEMS.registerItem("formic_acid_bucket",
+            properties -> new BucketItem(ModFluids.FORMIC_ACID_STILL.get(), properties.craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final DeferredItem<Item> HONEY_BUCKET = ITEMS.registerItem("honey_bucket",
+            properties -> new BucketItem(ModFluids.HONEY_STILL.get(), properties.craftRemainder(Items.BUCKET).stacksTo(1)));
+    public static final DeferredItem<Item> ANTI_VENOM_BUCKET = ITEMS.register("anti_venom_bucket", () -> new AntiVenomBucketItem(ModFluids.ANTI_VENOM_STILL.get(), new Item.Properties().craftRemainder(Items.BUCKET).usingConvertsTo(Items.BUCKET).component(DataComponents.CONSUMABLE, ModConsumables.ANTI_VENOM).stacksTo(1).setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("anti_venom_bucket")))));
+    public static final DeferredItem<Item> BEETLE_JUICE_BUCKET = ITEMS.registerItem("beetle_juice_bucket",
+            properties -> new BeetleJuiceBucketItem(ModFluids.BEETLE_JUICE_STILL.get(), properties.craftRemainder(Items.BUCKET)
+                    .usingConvertsTo(Items.BUCKET).component(DataComponents.CONSUMABLE, Consumables.MILK_BUCKET).stacksTo(1)));
     // MARK: Block Items
     public static final DeferredItem<BlockItem> FLUID_JAR = ITEMS.register("fluid_jar", () -> new FluidJarBlockItem(ModBlocks.FLUID_JAR.get(), FluidType.BUCKET_VOLUME * 32, new Item.Properties().useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("fluid_jar")))));
     public static final DeferredItem<BlockItem> LIQUIFIER = ITEMS.register("liquifier", () -> new LiquifierBlockItem(ModBlocks.LIQUIFIER.get(), FluidType.BUCKET_VOLUME * 8, new Item.Properties().useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("liquifier")))));

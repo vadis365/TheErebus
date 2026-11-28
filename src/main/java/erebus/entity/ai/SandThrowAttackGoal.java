@@ -61,7 +61,7 @@ public class SandThrowAttackGoal extends Goal {
         double distance = boss.distanceToSqr(target);
 
         if (distance <= 25.0D) {
-            if (attackTime <= 0) {
+            if (attackTime <= 0 && boss.hasLineOfSight(target)) {
                 attackTime = 20;
                 boss.level().playSound(null, boss.getOnPos(), ModSounds.ANTLION_GROWL.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
                 target.hurtServer(level, boss.damageSources().mobAttack(boss), 8);

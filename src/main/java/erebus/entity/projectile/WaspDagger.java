@@ -33,11 +33,10 @@ public final class WaspDagger extends ThrowableItemProjectile {
         super.onHitEntity(hit);
         if (!(level() instanceof ServerLevel level)) return;
         var target = hit.getEntity();
-        if (target != getOwner()) {
-            if (!(target instanceof Wasp)) target.hurtServer(level, damageSources().thrown(this, getOwner()), 6);
-            if (isOnFire() && !(target instanceof EnderMan)) target.igniteForSeconds(5);
-            if (target instanceof LivingEntity living && !(target instanceof Wasp)) living.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
-        }
+        if (target == getOwner() || target instanceof Wasp
+                || !target.hurtServer(level, damageSources().thrown(this, getOwner()), 6)) return;
+        if (isOnFire() && !(target instanceof EnderMan)) target.igniteForSeconds(5);
+        if (target instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0), getOwner());
     }
 
     @Override

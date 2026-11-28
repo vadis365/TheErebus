@@ -1,4 +1,4 @@
-package erebus.compat.jei;
+package erebus.client;
 
 import erebus.Erebus;
 import net.minecraft.world.item.crafting.RecipeMap;
@@ -16,7 +16,7 @@ public final class ClientRecipeSync {
     private ClientRecipeSync() {
     }
 
-    static RecipeMap recipes() {
+    public static RecipeMap recipes() {
         return recipes;
     }
 

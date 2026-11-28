@@ -51,7 +51,7 @@ public class BlackAntMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return entity == null || entity.isAlive() && entity.isTamedAnt() && entity.getInventory() == container
+        return entity == null || entity.isAlive() && entity.canManage(player) && entity.getInventory() == container
                 && player.level() == entity.level() && entity.distanceToSqr(player) <= 64;
     }
 

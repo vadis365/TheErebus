@@ -24,7 +24,7 @@ public class BlackAntScreen extends ErebusScreen<BlackAntMenu> {
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
         super.extractLabels(graphics, xm, ym);
-        graphics.text(font, Component.translatable("container.inventory"), imageWidth - 170, this.imageHeight - 93, 0xFF404040);
+        graphics.text(font, playerInventoryTitle, 6, imageHeight - 93, DARK_LABEL, false);
     }
 
     @Override

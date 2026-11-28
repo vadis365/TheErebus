@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,20 +69,25 @@ public class BlenderBlock extends BaseEntityBlock {
 
     @Override
     public @NotNull InteractionResult useItemOn(@Nonnull ItemStack stack, @Nonnull BlockState state, Level level, @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand, @Nonnull BlockHitResult hit) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
-        } else if (blockEntity instanceof BlenderBlockEntity blender) {
-            if (player.getItemInHand(hand).is(Items.BOOK)) {
-                player.getItemInHand(hand).consume(1, player);
+        if (hand == InteractionHand.MAIN_HAND && !isBlenderTool(stack) && isBlenderTool(player.getOffhandItem()))
+            return InteractionResult.PASS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        if (level.getBlockEntity(pos) instanceof BlenderBlockEntity blender) {
+            if (stack.is(Items.BOOK)) {
+                stack.consume(1, player);
                 var book = new ItemStack(ModItems.SMOOTHIE_BOOK.get());
                 if (!player.addItem(book)) player.drop(book, false);
                 return InteractionResult.SUCCESS;
             }
-            if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection())) return InteractionResult.SUCCESS;
+            if (FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection(), null)) return InteractionResult.SUCCESS;
             player.openMenu(blender);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private static boolean isBlenderTool(ItemStack stack) {
+        return stack.is(Items.BOOK) || !stack.isEmpty()
+                && ItemAccess.forStack(stack).oneByOne().getCapability(Capabilities.Fluid.ITEM) != null;
     }
 
     @Override

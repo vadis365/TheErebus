@@ -6,19 +6,28 @@ import erebus.network.client.AltarAnimationTimerPacket;
 import erebus.registries.blocks.ModBlockEntities;
 import erebus.registries.blocks.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jspecify.annotations.Nullable;
+
+import java.util.UUID;
 
 public class RepairAltarBlockEntity extends AltarAbstractBlockEntity {
 
     public boolean notUsed = true;
     private int collisions;
-    private java.util.UUID repairItem;
+    private @Nullable UUID repairItem;
     public RepairAltarBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ALTAR_REPAIR.get(), pos, state);
     }
@@ -52,7 +61,7 @@ public class RepairAltarBlockEntity extends AltarAbstractBlockEntity {
             if (level.isClientSide()) {
                 if (altar.animationTicks == 6)
                     ClientParticles.spawnCloudBurstParticles(level, pos);
-                if (altar.active && !altar.notUsed && altar.collisions < 100 && level.getGameTime() % 2 == 0)
+                if (altar.active && altar.repairItem != null && level.getGameTime() % 2 == 0)
                     altar.sparky(level, pos);
             }
         }
@@ -65,7 +74,7 @@ public class RepairAltarBlockEntity extends AltarAbstractBlockEntity {
         output.putBoolean("active", active);
         output.putInt("RepairTicks", collisions);
         output.putBoolean("RepairUnused", notUsed);
-        if (repairItem != null) output.store("RepairItem", net.minecraft.core.UUIDUtil.CODEC, repairItem);
+        if (repairItem != null) output.store("RepairItem", UUIDUtil.CODEC, repairItem);
     }
 
     @Override
@@ -74,8 +83,8 @@ public class RepairAltarBlockEntity extends AltarAbstractBlockEntity {
         spawnTicks = input.getIntOr("spawnTicks", 0);
         active = input.getBooleanOr("active", false);
         collisions = Math.clamp(input.getIntOr("RepairTicks", 0), 0, 100);
-        notUsed = input.getBooleanOr("RepairUnused", spawnTicks == 0 || spawnTicks > 160);
-        repairItem = input.read("RepairItem", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+        repairItem = input.read("RepairItem", UUIDUtil.CODEC).orElse(null);
+        notUsed = repairItem != null || input.getBooleanOr("RepairUnused", collisions < 100);
     }
 
     public int getSpawnTicks() {
@@ -100,23 +109,27 @@ public class RepairAltarBlockEntity extends AltarAbstractBlockEntity {
         setChanged();
     }
 
-    public void beginRepair(net.minecraft.world.entity.item.ItemEntity item) {
-        if (!active || !notUsed || !item.isAlive() || !item.getItem().isDamageableItem()
-                || item.getItem().getDamageValue() <= 0) return;
+    public void beginRepair(ItemEntity item) {
+        if (!active || !notUsed || !(level instanceof ServerLevel server) || !isRepairable(item)
+                || getRepairTarget(server) != null) return;
         repairItem = item.getUUID();
         collisions = 0;
-        notUsed = false;
-        setSpawnTicks(160);
+        spawnTicks = Math.max(spawnTicks, 160);
+        syncState();
     }
 
     private void processRepair(ServerLevel level) {
-        if (repairItem == null || collisions >= 100) return;
-        if (!(level.getEntity(repairItem) instanceof net.minecraft.world.entity.item.ItemEntity item)
-                || !item.isAlive() || !new net.minecraft.world.phys.AABB(worldPosition).inflate(0.5, 1.5, 0.5).contains(item.position())) return;
+        if (repairItem == null) return;
+        var item = getRepairTarget(level);
+        if (item == null) {
+            repairItem = null;
+            collisions = 0;
+            syncState();
+            return;
+        }
         var stack = item.getItem();
-        if (!stack.isDamageableItem() || stack.getDamageValue() <= 0) return;
         item.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 1.6, worldPosition.getZ() + 0.5);
-        item.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        item.setDeltaMovement(Vec3.ZERO);
         item.needsSync = true;
         collisions++;
         setChanged();
@@ -125,10 +138,23 @@ public class RepairAltarBlockEntity extends AltarAbstractBlockEntity {
             repaired.setDamageValue(0);
             item.setItem(repaired);
             repairItem = null;
-            level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.ANVIL_USE,
-                    net.minecraft.sounds.SoundSource.BLOCKS, 0.2F, 1);
+            notUsed = false;
+            spawnTicks = 60;
+            level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.2F, 1);
             syncState();
         }
+    }
+
+    private @Nullable ItemEntity getRepairTarget(ServerLevel level) {
+        if (repairItem != null && level.getEntity(repairItem) instanceof ItemEntity item
+                && isRepairable(item) && new AABB(worldPosition).inflate(0.5, 1.5, 0.5).contains(item.position())) {
+            return item;
+        }
+        return null;
+    }
+
+    private static boolean isRepairable(ItemEntity item) {
+        return item.isAlive() && item.getItem().isDamageableItem() && item.getItem().getDamageValue() > 0;
     }
 
     public void sparky(Level level, BlockPos pos) {

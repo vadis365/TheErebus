@@ -14,8 +14,8 @@ public class BambooCrateScreen extends ErebusScreen<BambooCrateMenu> {
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
-        graphics.text(font, title, 8, 6, 0xFF404040);
-        graphics.text(font, Component.translatable("container.inventory"), 8, this.imageHeight - 94, 0xFF404040);
+        graphics.text(font, title, titleLabelX, titleLabelY, DARK_LABEL, false);
+        graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, DARK_LABEL, false);
     }
 
 }

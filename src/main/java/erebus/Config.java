@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     private static final ModConfigSpec.BooleanValue GENERATE_COPPER_ORE = BUILDER
-            .comment("Generate Erebus copper ore in new chunks. Disabled by default.")
+            .comment("Generate Erebus copper ore in new chunks. Enabled by default.")
             .define("generateCopperOre", true);
     private static final ModConfigSpec.BooleanValue GENERATE_TIN_ORE = BUILDER
             .comment("Generate Erebus tin ore in new chunks. Disabled by default.")

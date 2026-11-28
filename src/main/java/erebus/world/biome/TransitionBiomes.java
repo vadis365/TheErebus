@@ -48,7 +48,7 @@ public final class TransitionBiomes {
                 terrain(features, carvers).addFeature(SURFACE_STRUCTURES, Kind.GLOWROT_LOGS.feature.getPlacedResourceKey())
                         .addFeature(SURFACE_STRUCTURES, PlantFeatures.ROTTEN_TREE_STUMP.getPlacedResourceKey())
                         .addFeature(VEGETAL_DECORATION, TreeFeatures.GLOWROT_CANOPY.getPlacedResourceKey())
-                        .addFeature(VEGETAL_DECORATION, PlantFeatures.GIANT_MUSHROOM_POPULATION.getPlacedResourceKey())
+                        .addFeature(VEGETAL_DECORATION, PlantFeatures.GLOWROT_GIANT_MUSHROOM_POPULATION.getPlacedResourceKey())
                         .addFeature(VEGETAL_DECORATION, PlantFeatures.FERN.getPlacedResourceKey())));
         context.register(AMBER_THICKETS_KEY, biome(0.95F, 0.65F, 0x747846, 0x83AF4C, 0x878059,
                 spawn(spawn(new MobSpawnSettings.Builder(), ModEntities.GRASSHOPPER.get(), 14, 3),

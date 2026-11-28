@@ -48,7 +48,12 @@ public class PricklyPearBlock extends Block implements BonemealableBlock {
 
     @Override
     public boolean isValidBonemealTarget(@NotNull LevelReader level, @NotNull BlockPos pos, BlockState state) {
-        return state.getValue(AGE) < 11 && level.isEmptyBlock(pos.above());
+        return state.getValue(AGE) < 11 && hasRoomToGrow(level, pos);
+    }
+
+    private boolean hasRoomToGrow(LevelReader level, BlockPos pos) {
+        return level.isEmptyBlock(pos.above())
+                && (!level.getBlockState(pos.below()).is(this) || !level.getBlockState(pos.below(2)).is(this));
     }
 
     @Override
@@ -74,31 +79,18 @@ public class PricklyPearBlock extends Block implements BonemealableBlock {
 
     @Override
     protected void randomTick(@NonNull BlockState state, @NotNull ServerLevel level, @NotNull BlockPos pos, @NotNull RandomSource random) {
-        if (level.isEmptyBlock(pos.above())) {
-            int growthHeight;
-
-            for (growthHeight = 1; level.getBlockState(pos.below(growthHeight)).is(this); ++growthHeight) ;
-
-            if (growthHeight < 3) {
-                int stage = state.getValue(AGE);
-
-                if (stage == 10) {
-                    level.setBlockAndUpdate(pos.above(), defaultBlockState());
-                    if (level.getBlockState(pos).is(this) && level.getBlockState(pos.below()).is(this)) {
-                        level.setBlock(pos.above(), state.setValue(AGE, 11), 4);
-                    } else
-                        level.setBlock(pos, state.setValue(AGE, 0), 4);
-                } else if (stage < 10) {
-                    level.setBlock(pos, state.setValue(AGE, stage + 1), 4);
-                }
+        if (!hasRoomToGrow(level, pos)) return;
+        int stage = state.getValue(AGE);
+        if (stage == 10) {
+            level.setBlockAndUpdate(pos.above(), defaultBlockState());
+            if (level.getBlockState(pos).is(this) && level.getBlockState(pos.below()).is(this)) {
+                level.setBlock(pos.above(), state.setValue(AGE, 11), 4);
+            } else {
+                level.setBlock(pos, state.setValue(AGE, 0), 4);
             }
+        } else if (stage < 10) {
+            level.setBlock(pos, state.setValue(AGE, stage + 1), 4);
         }
-      /*  if (state.getValue(AGE) < 11 && level.getRawBrightness(pos.above(), 0) >= 9 && CommonHooks.canCropGrow(level, pos, state, random.nextInt(5) == 0)) {
-            BlockState growthAge = state.setValue(AGE, state.getValue(AGE) + 1);
-            level.setBlock(pos, growthAge, 2);
-            CommonHooks.fireCropGrowPost(level, pos, state);
-            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(growthAge));
-        }*/
     }
 
     @Override

@@ -3,12 +3,15 @@ package erebus.world.layer.biome;
 import com.google.common.base.Suppliers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import erebus.Erebus;
+import erebus.registries.world.ModBiomes;
 import erebus.world.chunk.terrain.TerrainColumn;
 import erebus.world.layer.area.LazyArea;
 import erebus.world.layer.context.LazyAreaContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -18,6 +21,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -26,13 +31,16 @@ import java.util.stream.Stream;
 public class BiomeDensitySource {
 
     public static final Codec<BiomeDensitySource> CODEC = RecordCodecBuilder.create((instance) -> instance.group(
-            TerrainColumn.CODEC.listOf().fieldOf("biome_landscape").xmap(l -> l.stream().collect(Collectors.toMap(TerrainColumn::getResourceKey, Function.identity())), m -> m.values().stream().sorted(Comparator.comparing(TerrainColumn::getResourceKey)).toList()).forGetter(o -> o.biomeList),
+            ExtraCodecs.nonEmptyList(TerrainColumn.CODEC.listOf()).fieldOf("biome_landscape")
+                    .forGetter(o -> o.biomeList.values().stream().sorted(Comparator.comparing(TerrainColumn::getResourceKey)).toList()),
             BiomeLayerStack.HOLDER_CODEC.fieldOf("biome_layer_config").forGetter(BiomeDensitySource::getBiomeConfig)
     ).apply(instance, instance.stable(BiomeDensitySource::new)));
     private static final double BLEND_RADIUS = 8.75;
     private static final int BLEND_RADIUS_INT = Mth.floor(BLEND_RADIUS + 1.0);
     private static final int BLOCK_XYZ_OFFSET = QuartPos.SIZE / 2;
     private final Map<ResourceKey<Biome>, TerrainColumn> biomeList;
+    private final TerrainColumn fallbackColumn;
+    private final Set<ResourceKey<Biome>> reportedMissingColumns = ConcurrentHashMap.newKeySet();
     private final Holder<BiomeLayerFactory> genBiomeConfig;
     private final Supplier<LazyArea> genBiomes;
 
@@ -41,12 +49,13 @@ public class BiomeDensitySource {
     }
 
     public BiomeDensitySource(Map<ResourceKey<Biome>, TerrainColumn> list, Holder<BiomeLayerFactory> biomeLayerFactory) {
-        super();
-
+        this.biomeList = Map.copyOf(list);
+        TerrainColumn fields = this.biomeList.get(ModBiomes.ELYSIAN_FIELDS_KEY);
+        this.fallbackColumn = fields != null ? fields : this.biomeList.values().stream()
+                .min(Comparator.comparing(TerrainColumn::getResourceKey))
+                .orElseThrow(() -> new IllegalArgumentException("The biome landscape requires at least one terrain column"));
         this.genBiomeConfig = biomeLayerFactory;
         this.genBiomes = Suppliers.memoize(() -> this.genBiomeConfig.value().build(salt -> new LazyAreaContext(25, salt)));
-
-        this.biomeList = list;
     }
 
     private Holder<BiomeLayerFactory> getBiomeConfig() {
@@ -55,15 +64,21 @@ public class BiomeDensitySource {
 
     @NotNull
     public Holder<Biome> getBiomeColumnKey(int biomeX, int biomeZ) {
-        return this.biomeList.get(this.genBiomes.get().getBiome(biomeX, biomeZ)).getMainBiome();
+        return sampleColumn(biomeX, biomeZ).getMainBiome();
     }
 
     public Holder<Biome> getNoiseBiome(int biomeX, int biomeY, int biomeZ) {
-        return this.biomeList.get(this.genBiomes.get().getBiome(biomeX, biomeZ)).getBiome(biomeY);
+        return sampleColumn(biomeX, biomeZ).getBiome(biomeY);
     }
 
-    public Optional<TerrainColumn> getTerrainColumn(int biomeX, int biomeZ) {
-        return this.getTerrainColumn(this.genBiomes.get().getBiome(biomeX, biomeZ));
+    private TerrainColumn sampleColumn(int biomeX, int biomeZ) {
+        var biome = this.genBiomes.get().getBiome(biomeX, biomeZ);
+        var column = this.biomeList.get(biome);
+        if (column != null) return column;
+        if (reportedMissingColumns.add(biome)) {
+            Erebus.LOGGER.warn("No terrain column for biome {}. Using {}.", biome.identifier(), fallbackColumn.getResourceKey().identifier());
+        }
+        return fallbackColumn;
     }
 
     public Optional<TerrainColumn> getTerrainColumn(ResourceKey<Biome> biome) {
@@ -100,22 +115,18 @@ public class BiomeDensitySource {
             double distSq = dX * dX + dZ * dZ;
 
             if (distSq < BLEND_RADIUS * BLEND_RADIUS) {
-                Optional<TerrainColumn> terrainColumn = this.getTerrainColumn(cx + xQuartStart, cz + zQuartStart);
-                if (terrainColumn.isPresent()) {
-                    double falloff = BLEND_RADIUS * BLEND_RADIUS * terrainColumn.get().weight(context);
-                    double scaleFalloff = BLEND_RADIUS * BLEND_RADIUS * terrainColumn.get().weight(context);
+                TerrainColumn column = sampleColumn(cx + xQuartStart, cz + zQuartStart);
+                double weight = BLEND_RADIUS * BLEND_RADIUS * column.weight(context);
+                double neighborDepth = column.depth(context);
+                double neighborScale = column.scale(context);
 
-                    double neighborDepth = terrainColumn.get().depth(context);
-                    double neighborScale = terrainColumn.get().scale(context);
+                double falloff = weight * Math.exp((distSq * 2f + neighborDepth) * -0.4f);
+                totalMappedDepth += neighborDepth * falloff;
+                totalContribution += falloff;
 
-                    falloff *= Math.exp((distSq * 2f + neighborDepth) * -0.4f);
-                    totalMappedDepth += neighborDepth * falloff;
-                    totalContribution += falloff;
-
-                    scaleFalloff *= Math.exp((distSq * 2f + neighborScale) * -0.4f);
-                    totalScale += neighborScale * scaleFalloff;
-                    totalScaleContribution += scaleFalloff;
-                }
+                double scaleFalloff = weight * Math.exp((distSq * 2f + neighborScale) * -0.4f);
+                totalScale += neighborScale * scaleFalloff;
+                totalScaleContribution += scaleFalloff;
             }
 
             cz++;

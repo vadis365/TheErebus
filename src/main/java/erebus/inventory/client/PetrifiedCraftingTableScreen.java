@@ -26,8 +26,15 @@ public class PetrifiedCraftingTableScreen extends AbstractRecipeBookScreen<Petri
     }
 
     @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        graphics.text(font, title, titleLabelX, titleLabelY, ErebusScreen.LIGHT_LABEL);
+        graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, ErebusScreen.LIGHT_LABEL);
+    }
+
+    @Override
     public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int xm, int ym, float a) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, leftPos, (height - imageHeight) / 2, 0, 0, imageWidth, imageHeight, 256, 256);
+        super.extractBackground(graphics, xm, ym, a);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GUI, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
     }
 
     @Override

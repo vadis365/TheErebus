@@ -30,7 +30,7 @@ public final class EmptyErebusMapItem extends Item {
         if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
         var empty = player.getItemInHand(hand);
         var map = ErebusMapItem.createMap(server, player.getBlockX(), player.getBlockZ(), (byte) 4);
-        empty.shrink(1);
+        empty.consume(1, player);
         player.awardStat(Stats.ITEM_USED.get(this));
         server.playSound(null, player, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, player.getSoundSource(), 1, 1);
         if (empty.isEmpty()) return InteractionResult.SUCCESS.heldItemTransformedTo(map);

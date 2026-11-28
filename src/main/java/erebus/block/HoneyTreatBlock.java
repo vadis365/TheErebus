@@ -80,9 +80,10 @@ public class HoneyTreatBlock extends Block {
         if (stack.is(ItemTags.CANDLES) && state.getValue(BITES) == 0) {
             Block block = Block.byItem(item);
             if (block instanceof CandleBlock candle) {
+                BlockState candleTreat = CandleHoneyTreatBlock.byCandle(candle);
+                if (candleTreat == null || !level.setBlockAndUpdate(pos, candleTreat)) return InteractionResult.PASS;
                 stack.consume(1, player);
                 level.playSound(null, pos, SoundEvents.CAKE_ADD_CANDLE, SoundSource.BLOCKS, 1.0F, 1.0F);
-                level.setBlockAndUpdate(pos, CandleHoneyTreatBlock.byCandle(candle));
                 level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
                 player.awardStat(Stats.ITEM_USED.get(item));
                 return InteractionResult.SUCCESS;

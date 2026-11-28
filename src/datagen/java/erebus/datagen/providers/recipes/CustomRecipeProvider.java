@@ -1,14 +1,19 @@
 package erebus.datagen.providers.recipes;
 
+import erebus.item.BamBucketItem;
 import erebus.recipes.SprintLeggingsUpgradeRecipe;
 import erebus.recipes.WhetstoneUpgradeRecipe;
 import erebus.recipes.altar.OfferingAltarRecipeBuilder;
 import erebus.recipes.smoothie.SmoothieRecipeBuilder;
 import erebus.registries.ModFluids;
 import erebus.registries.blocks.ModBlocks;
+import erebus.registries.data.ModDataComponents;
 import erebus.registries.item.ModItems;
+import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.CustomCraftingRecipeBuilder;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -34,11 +39,16 @@ public class CustomRecipeProvider extends ErebusRecipeProvider {
     }
 
     public void buildRecipes() {
+        var antiVenom = BamBucketItem.antiVenomContents();
         for (boolean bamboo : new boolean[]{false, true}) {
-            var bucket = bamboo ? ModItems.ANTI_VENOM_BAMBUCKET : ModItems.ANTI_VENOM_BUCKET;
+            var hasBucket = bamboo
+                    ? inventoryTrigger(ItemPredicate.Builder.item().of(items, ModItems.FILLED_BAMBUCKET)
+                            .withComponents(DataComponentMatchers.Builder.components()
+                                    .exact(DataComponentExactPredicate.expect(ModDataComponents.BAMBUCKET_FLUID.get(), antiVenom)).build()))
+                    : has(ModItems.ANTI_VENOM_BUCKET);
             CustomCraftingRecipeBuilder.customCrafting(RecipeCategory.MISC,
                             (common, book) -> new erebus.recipes.AntiVenomBottlingRecipe(common, book, bamboo))
-                    .unlockedBy("has_anti_venom", has(bucket))
+                    .unlockedBy("has_anti_venom", hasBucket)
                     .save(output, "erebus:anti_venom_bottles_from_" + (bamboo ? "bambucket" : "bucket"));
         }
         for (var glider : new Item[]{ModItems.GLIDER_CHESTPLATE.get(), ModItems.GLIDER_CHESTPLATE_POWERED.get()}) {
@@ -187,7 +197,7 @@ public class CustomRecipeProvider extends ErebusRecipeProvider {
                 .unlockedBy("has_poison_gland", has(ModItems.POISON_GLAND))
                 .save(output);
 
-        SmoothieRecipeBuilder.smoothieRecipe(items, ModItems.ANTI_VENOM_BAMBUCKET)
+        SmoothieRecipeBuilder.smoothieRecipe(items, BamBucketItem.filledTemplate(antiVenom))
                 .requires(Ingredient.of(ModItems.BAMBUCKET))
                 .requires(ModFluids.BEETLE_JUICE_STILL.get())
                 .requires(Ingredient.of(ModItems.POISON_GLAND))
@@ -195,7 +205,7 @@ public class CustomRecipeProvider extends ErebusRecipeProvider {
                 .requires(Ingredient.of(ModItems.NETTLE_LEAVES))
                 .requires(Ingredient.of(ModItems.NETTLE_LEAVES))
                 .unlockedBy("has_poison_gland", has(ModItems.POISON_GLAND))
-                .save(output);
+                .save(output, "erebus:anti_venom_bambucket");
 
         SmoothieRecipeBuilder.smoothieRecipe(items, ModItems.ANTI_VENOM_BOTTLE)
                 .requires(Ingredient.of(Items.GLASS_BOTTLE))

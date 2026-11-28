@@ -1,9 +1,10 @@
 package erebus.inventory.server;
 
 import erebus.block.entity.BlenderBlockEntity;
+import erebus.client.ClientRecipeSync;
 import erebus.network.client.MachineFluidsPacket;
+import erebus.recipes.smoothie.SmoothieRecipe;
 import erebus.registries.client.ModMenuTypes;
-import erebus.registries.item.ModItems;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -14,7 +15,6 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import org.jetbrains.annotations.NotNull;
@@ -30,13 +30,14 @@ public class BlenderMenu extends AbstractContainerMenu {
     private List<FluidStack> lastFluids;
 
     public BlenderMenu(int id, Inventory inventory) {
-        this(id, inventory, new SimpleContainer(5), new SimpleContainerData(1), new FluidStacksResourceHandler(4, BlenderBlockEntity.TANK_CAPACITY));
+        this(id, inventory, new SimpleContainer(5), new SimpleContainerData(BlenderBlockEntity.DATA_COUNT),
+                new FluidStacksResourceHandler(BlenderBlockEntity.TANK_COUNT, BlenderBlockEntity.TANK_CAPACITY));
     }
 
     public BlenderMenu(int id, Inventory inventory, Container blender, ContainerData data, FluidStacksResourceHandler tanks) {
         super(ModMenuTypes.BLENDER.get(), id);
         checkContainerSize(blender, 5);
-        checkContainerDataCount(data, 1);
+        checkContainerDataCount(data, BlenderBlockEntity.DATA_COUNT);
         this.blender = blender;
         this.data = data;
         this.tanks = tanks;
@@ -56,7 +57,7 @@ public class BlenderMenu extends AbstractContainerMenu {
 
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return isContainer(stack);
+                return (getItem().isEmpty() || data.get(BlenderBlockEntity.DATA_FINISHED) == 0) && isContainer(stack);
             }
         });
 
@@ -70,8 +71,9 @@ public class BlenderMenu extends AbstractContainerMenu {
         }
     }
 
-    public static boolean isContainer(ItemStack stack) {
-        return stack.is(ModItems.SMOOTHIE_GLASS) || stack.is(ModItems.BAMBUCKET) || stack.is(Items.BUCKET) || stack.is(Items.GLASS_BOTTLE);
+    private boolean isContainer(ItemStack stack) {
+        return blender instanceof BlenderBlockEntity machine ? machine.acceptsContainer(stack)
+                : SmoothieRecipe.isContainer(ClientRecipeSync.recipes(), stack);
     }
 
     @Override
@@ -122,7 +124,7 @@ public class BlenderMenu extends AbstractContainerMenu {
     }
 
     public int getProgress() {
-        return data.get(0);
+        return data.get(BlenderBlockEntity.DATA_PROGRESS);
     }
 
     @Override

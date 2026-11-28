@@ -5,7 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class FluidRenderHelper {
@@ -21,6 +23,18 @@ public final class FluidRenderHelper {
         var model = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.getFluid().defaultFluidState());
         var sprite = model.stillMaterial().sprite();
         int color = model.fluidTintSource() == null ? -1 : ARGB.opaque(model.fluidTintSource().colorAsStack(fluid));
+        renderFluidVolume(sprite, color, pose, collector, xMin, xMax, yMin, yMax, zMin, zMax, light);
+    }
+
+    public static void renderTintedWater(int color, PoseStack pose, SubmitNodeCollector collector,
+                                        float xMin, float xMax, float yMin, float yMax, float zMin, float zMax, int light) {
+        var model = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(Fluids.WATER.defaultFluidState());
+        renderFluidVolume(model.stillMaterial().sprite(), ARGB.opaque(color), pose, collector,
+                xMin, xMax, yMin, yMax, zMin, zMax, light);
+    }
+
+    private static void renderFluidVolume(TextureAtlasSprite sprite, int color, PoseStack pose, SubmitNodeCollector collector,
+                                          float xMin, float xMax, float yMin, float yMax, float zMin, float zMax, int light) {
         float[][] corners = {{xMin, yMin, zMin}, {xMax, yMin, zMin}, {xMax, yMax, zMin}, {xMin, yMax, zMin},
                 {xMin, yMin, zMax}, {xMax, yMin, zMax}, {xMax, yMax, zMax}, {xMin, yMax, zMax}};
         collector.submitCustomGeometry(pose, RenderTypes.entityTranslucent(sprite.atlasLocation()), (matrix, buffer) -> {

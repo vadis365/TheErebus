@@ -117,9 +117,9 @@ public final class ArmorGliderModel extends EntityModel<HumanoidRenderState> {
                         : new String[]{side + "Top", side + "Middle", side + "Bottom"};
                 for (String name : parts) {
                     var wing = back.getChild(name);
-                    wing.zRot = data.active() ? (side.equals("Right") ? Mth.HALF_PI : -Mth.HALF_PI) : 0;
-                    wing.xRot = data.powered() ? 0.3F + Mth.cos(state.ageInTicks) * 4.8F * state.walkAnimationSpeed
-                            : data.active() ? 0 : state.walkAnimationSpeed > 0.01F ? 0.7F : 0;
+                    wing.zRot = state.isFallFlying ? (side.equals("Right") ? Mth.HALF_PI : -Mth.HALF_PI) : 0;
+                    wing.xRot = state.isFallFlying && data.powered() ? 0.3F + Mth.cos(state.ageInTicks) * 4.8F * state.walkAnimationSpeed
+                            : state.isFallFlying ? 0 : state.walkAnimationSpeed > 0.01F ? 0.7F : 0;
                 }
             }
         }

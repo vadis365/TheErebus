@@ -37,6 +37,7 @@ public class ComposterBlockEntity extends BlockEntityInventoryHelper implements 
     public int mouldDurationTicks;
     public int mouldMaxTime;
     public int compostingProgressTicks;
+    private ItemStack compostingInput = ItemStack.EMPTY;
 
     public ComposterBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.COMPOSTER.get(), 3, pos, state);
@@ -82,33 +83,35 @@ public class ComposterBlockEntity extends BlockEntityInventoryHelper implements 
             if (tile.mouldDurationTicks > 0)
                 tile.mouldDurationTicks--;
 
-            if (tile.mouldDurationTicks != 0 || !tile.getItems().get(1).isEmpty() && !tile.getItems().get(0).isEmpty()) {
-                if (tile.mouldDurationTicks == 0 && tile.canCompost()) {
-                    tile.mouldMaxTime = tile.mouldDurationTicks = getMouldUseTime(tile.getItems().get(1));
+            boolean canCompost = tile.canCompost();
+            if (tile.mouldDurationTicks == 0 && canCompost) {
+                var fuel = tile.getItem(tile.FUEL_SLOT);
+                int duration = getMouldUseTime(fuel);
+                if (duration > 0) {
+                    tile.mouldMaxTime = tile.mouldDurationTicks = duration;
+                    var remainder = fuel.getCraftingRemainder();
+                    fuel.shrink(1);
+                    if (fuel.isEmpty())
+                        tile.getItems().set(tile.FUEL_SLOT, remainder == null ? ItemStack.EMPTY : remainder.create());
+                    isDirty = true;
+                }
+            }
 
-                    if (tile.mouldDurationTicks > 0) {
-                        isDirty = true;
-
-                        if (!tile.getItems().get(1).isEmpty()) {
-                            ItemStack fuel = tile.getItems().get(1);
-                            var remainder = fuel.getItem().getCraftingRemainder(fuel);
-                            fuel.shrink(1);
-                            if (fuel.isEmpty())
-                                tile.getItems().set(1, remainder == null ? ItemStack.EMPTY : remainder.create());
-                        }
-                    }
+            if (tile.isComposting() && canCompost) {
+                var input = tile.getItem(tile.SMELT_SLOT);
+                if (!ItemStack.isSameItemSameComponents(tile.compostingInput, input)) {
+                    isDirty |= tile.compostingProgressTicks > 0;
+                    tile.compostingProgressTicks = 0;
+                    tile.compostingInput = input.copyWithCount(1);
                 }
 
-                if (tile.isComposting() && tile.canCompost()) {
-                    ++tile.compostingProgressTicks;
-
-                    if (tile.compostingProgressTicks == 200) {
-                        tile.compostingProgressTicks = 0;
-                        tile.compostItem();
-                        isDirty = true;
-                    }
-                } else
-                    tile.compostingProgressTicks = 0;
+                if (++tile.compostingProgressTicks >= 200) {
+                    tile.resetCompostingProgress();
+                    tile.compostItem();
+                    isDirty = true;
+                }
+            } else {
+                tile.resetCompostingProgress();
             }
 
             if (shouldUpdate != tile.mouldDurationTicks > 0) {
@@ -148,7 +151,12 @@ public class ComposterBlockEntity extends BlockEntityInventoryHelper implements 
     protected void loadAdditional(@NonNull ValueInput input) {
         super.loadAdditional(input);
         mouldDurationTicks = input.getIntOr("MouldDuration", 0);
-        compostingProgressTicks = input.getIntOr("CompostProgress", 0);
+        if (isComposting() && !getItem(SMELT_SLOT).isEmpty()) {
+            compostingProgressTicks = Math.clamp(input.getIntOr("CompostProgress", 0), 0, 199);
+            compostingInput = getItem(SMELT_SLOT).copyWithCount(compostingProgressTicks > 0 ? 1 : 0);
+        } else {
+            resetCompostingProgress();
+        }
         // Older saves lack the consumed fuel's original duration; keep their remaining budget.
         int fallback = Math.max(200, Math.max(mouldDurationTicks, getMouldUseTime(getItems().get(1))));
         mouldMaxTime = Math.max(1, input.getIntOr("MouldMaxTime", fallback));
@@ -158,7 +166,8 @@ public class ComposterBlockEntity extends BlockEntityInventoryHelper implements 
     protected void saveAdditional(@NonNull ValueOutput output) {
         super.saveAdditional(output);
         output.putInt("MouldDuration", mouldDurationTicks);
-        output.putInt("CompostProgress", compostingProgressTicks);
+        int progress = ItemStack.isSameItemSameComponents(compostingInput, getItem(SMELT_SLOT)) ? compostingProgressTicks : 0;
+        output.putInt("CompostProgress", progress);
         output.putInt("MouldMaxTime", mouldMaxTime);
     }
 
@@ -172,6 +181,11 @@ public class ComposterBlockEntity extends BlockEntityInventoryHelper implements 
 
     public boolean isComposting() {
         return mouldDurationTicks > 0;
+    }
+
+    private void resetCompostingProgress() {
+        compostingProgressTicks = 0;
+        compostingInput = ItemStack.EMPTY;
     }
 
     public void updateBlock() {

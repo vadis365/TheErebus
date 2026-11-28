@@ -1,12 +1,12 @@
 package erebus.block;
 
 import com.mojang.serialization.MapCodec;
+import erebus.block.entity.ErebusPortalBlockEntity;
 import erebus.block.entity.GaeanKeystoneBlockEntity;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.item.ModItems;
 import erebus.utils.AdvancedBlockPos;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -14,7 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,6 +25,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 
 public class GaeanKeystoneBlock extends BaseEntityBlock {
 
@@ -65,16 +65,15 @@ public class GaeanKeystoneBlock extends BaseEntityBlock {
     @Override
     protected @NotNull InteractionResult useItemOn(@NotNull ItemStack stack, BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hitResult) {
         if (level.isClientSide()) {
-            return state.getValue(ACTIVE) || stack.is(ModItems.PORTAL_ACTIVATOR)
+            return (state.getValue(ACTIVE) ? stack.isEmpty() : stack.is(ModItems.PORTAL_ACTIVATOR))
                     ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
+        if (!(level.getBlockEntity(pos) instanceof GaeanKeystoneBlockEntity keystone)) return InteractionResult.PASS;
         if (state.getValue(ACTIVE)) {
-            if (!stack.isEmpty()) {
-                return InteractionResult.SUCCESS;
-            }
-            breakPortal(level, pos);
-            level.setBlock(pos, state.setValue(ACTIVE, false), 3);
-            player.setItemInHand(hand, new ItemStack(ModItems.PORTAL_ACTIVATOR.get()));
+            if (!stack.isEmpty()) return InteractionResult.PASS;
+            if (!level.setBlockAndUpdate(pos, state.setValue(ACTIVE, false))) return InteractionResult.FAIL;
+            keystone.removePortal();
+            player.setItemInHand(hand, keystone.takeStaff());
             return InteractionResult.SUCCESS;
         }
 
@@ -82,57 +81,13 @@ public class GaeanKeystoneBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
 
-        if (makePortal(level, pos)) {
-            level.setBlock(pos, state.setValue(ACTIVE, true), 3);
-            player.setItemInHand(hand, ItemStack.EMPTY);
-        } else {
-            level.setBlock(pos, state.setValue(ACTIVE, false), 3);
-        }
-
+        if (!makePortal(level, keystone)) return InteractionResult.FAIL;
+        keystone.storeStaff(stack.split(1));
         return InteractionResult.SUCCESS;
     }
 
-    private void breakPortal(Level level, BlockPos pos) {
-        AdvancedBlockPos here = new AdvancedBlockPos(level, pos);
-        AdvancedBlockPos min = here.add(-LEAF_SEARCH, -LEAF_SEARCH, -LEAF_SEARCH);
-        AdvancedBlockPos max = here.add(LEAF_SEARCH, LEAF_SEARCH, LEAF_SEARCH);
-
-        here.iterateCube(min, max, at -> {
-            BlockState state = level.getBlockState(at);
-            if (!state.is(ModBlocks.PORTAL.get())) {
-                return false;
-            }
-
-            HashSet<AdvancedBlockPos> found = new HashSet<>();
-            ArrayList<AdvancedBlockPos> frontier = new ArrayList<>();
-            frontier.add(at);
-
-            while (!frontier.isEmpty()) {
-                AdvancedBlockPos f = frontier.removeLast();
-                found.add(f);
-                for (AdvancedBlockPos abp : f.neighbors()) {
-                    if (found.contains(abp)) continue;
-                    if (level.getBlockState(abp).is(ModBlocks.PORTAL)) frontier.add(abp);
-                }
-            }
-
-            for (AdvancedBlockPos abp : found) {
-                level.setBlockAndUpdate(abp, Blocks.AIR.defaultBlockState());
-            }
-            return true;
-        });
-    }
-
-    @Override
-    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-        if (state.getValue(ACTIVE)) {
-            breakPortal(level, pos);
-            Block.popResource(level, pos, new ItemStack(ModItems.PORTAL_ACTIVATOR.get()));
-        }
-    }
-
-    private boolean makePortal(Level level, BlockPos pos) {
+    private boolean makePortal(Level level, GaeanKeystoneBlockEntity blockEntity) {
+        var pos = blockEntity.getBlockPos();
         AdvancedBlockPos keystone = new AdvancedBlockPos(level, pos);
         AdvancedBlockPos min = keystone.add(-LEAF_SEARCH, -LEAF_SEARCH, -LEAF_SEARCH);
         AdvancedBlockPos max = keystone.add(LEAF_SEARCH, LEAF_SEARCH, LEAF_SEARCH);
@@ -161,10 +116,26 @@ public class GaeanKeystoneBlock extends BaseEntityBlock {
         }
 
         // Install the complete plane before notifying neighbors, as in the original leaf conversion.
+        var replacedLeaves = new LinkedHashMap<BlockPos, BlockState>();
         for (AdvancedBlockPos at : contig) {
-            level.setBlock(at, ModBlocks.PORTAL.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            var portalPos = new BlockPos(at.getX(), at.getY(), at.getZ());
+            var leaves = level.getBlockState(portalPos);
+            if (level.setBlock(portalPos, ModBlocks.PORTAL.get().defaultBlockState(), Block.UPDATE_CLIENTS)) {
+                replacedLeaves.put(portalPos, leaves);
+                if (level.getBlockEntity(portalPos) instanceof ErebusPortalBlockEntity portal) {
+                    portal.setKeystone(pos);
+                    continue;
+                }
+            }
+            replacedLeaves.forEach((placed, original) -> level.setBlock(placed, original, Block.UPDATE_CLIENTS));
+            return false;
         }
-        for (AdvancedBlockPos at : contig) {
+        if (!level.setBlockAndUpdate(pos, blockEntity.getBlockState().setValue(ACTIVE, true))) {
+            replacedLeaves.forEach((placed, original) -> level.setBlock(placed, original, Block.UPDATE_CLIENTS));
+            return false;
+        }
+        blockEntity.setPortalBlocks(replacedLeaves.keySet());
+        for (var at : replacedLeaves.keySet()) {
             level.updateNeighborsAt(at, ModBlocks.PORTAL.get());
         }
         return true;

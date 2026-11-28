@@ -116,6 +116,12 @@
         "maxCount": 4,
         "minCount": 3,
         "weight": 20
+      },
+      {
+        "type": "erebus:leech",
+        "maxCount": 5,
+        "minCount": 3,
+        "weight": 20
       }
     ],
     "underground_water_creature": [],

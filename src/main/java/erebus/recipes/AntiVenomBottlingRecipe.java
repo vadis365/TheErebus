@@ -2,6 +2,8 @@ package erebus.recipes;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import erebus.item.BamBucketItem;
+import erebus.registries.data.ModDataComponents;
 import erebus.registries.item.ModItems;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -14,6 +16,7 @@ import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
@@ -35,9 +38,11 @@ public final class AntiVenomBottlingRecipe extends NormalCraftingRecipe {
     public AntiVenomBottlingRecipe(Recipe.CommonInfo common, CraftingBookInfo book, boolean bamboo) {
         super(common, book);
         this.bamboo = bamboo;
+        var bucket = bamboo
+                ? DataComponentIngredient.of(ModDataComponents.BAMBUCKET_FLUID.get(), BamBucketItem.antiVenomContents(), ModItems.FILLED_BAMBUCKET)
+                : Ingredient.of(ModItems.ANTI_VENOM_BUCKET);
         delegate = new ShapelessRecipe(common, book, new ItemStackTemplate(ModItems.ANTI_VENOM_BOTTLE.get()),
-                List.of(Ingredient.of(bamboo ? ModItems.ANTI_VENOM_BAMBUCKET : ModItems.ANTI_VENOM_BUCKET),
-                        Ingredient.of(Items.GLASS_BOTTLE), Ingredient.of(Items.GLASS_BOTTLE)));
+                List.of(bucket, Ingredient.of(Items.GLASS_BOTTLE), Ingredient.of(Items.GLASS_BOTTLE)));
     }
 
     @Override
@@ -75,9 +80,12 @@ public final class AntiVenomBottlingRecipe extends NormalCraftingRecipe {
     @Override
     public @NonNull List<RecipeDisplay> display() {
         var bottle = new SlotDisplay.ItemSlotDisplay(ModItems.ANTI_VENOM_BOTTLE.get());
+        SlotDisplay bucket = bamboo
+                ? new SlotDisplay.ItemStackSlotDisplay(BamBucketItem.filledTemplate(BamBucketItem.antiVenomContents()))
+                : new SlotDisplay.ItemSlotDisplay(ModItems.ANTI_VENOM_BUCKET.get());
         return List.of(new ShapelessCraftingRecipeDisplay(List.of(
                 new SlotDisplay.WithRemainder(
-                        new SlotDisplay.ItemSlotDisplay((bamboo ? ModItems.ANTI_VENOM_BAMBUCKET : ModItems.ANTI_VENOM_BUCKET).get()),
+                        bucket,
                         new SlotDisplay.ItemSlotDisplay(bamboo ? ModItems.BAMBUCKET.get() : Items.BUCKET)),
                 new SlotDisplay.WithRemainder(new SlotDisplay.ItemSlotDisplay(Items.GLASS_BOTTLE), bottle),
                 new SlotDisplay.ItemSlotDisplay(Items.GLASS_BOTTLE)), bottle,

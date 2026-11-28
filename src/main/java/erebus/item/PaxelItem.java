@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -13,8 +14,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -46,7 +47,8 @@ public class PaxelItem extends Item {
 
     private static boolean playerHasShieldUseIntent(UseOnContext context) {
         Player player = context.getPlayer();
-        return context.getHand().equals(InteractionHand.MAIN_HAND) && player.getOffhandItem().is(Items.SHIELD) && !player.isSecondaryUseActive();
+        return player != null && context.getHand() == InteractionHand.MAIN_HAND
+                && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) && !player.isSecondaryUseActive();
     }
 
     public static BlockState getAxeStrippingState(BlockState state) {
@@ -86,9 +88,9 @@ public class PaxelItem extends Item {
         }
     }
 
-    public boolean canPerformAction(@NonNull ItemStack stack, @NonNull ItemAbility ability) {
-        if (ItemAbilities.DEFAULT_AXE_ACTIONS.contains(ability)) return true;
-        return ItemAbilities.DEFAULT_SHOVEL_ACTIONS.contains(ability);
+    @Override
+    public boolean canPerformAction(@NonNull ItemInstance stack, @NonNull ItemAbility ability) {
+        return ItemAbilities.DEFAULT_AXE_ACTIONS.contains(ability) || ItemAbilities.DEFAULT_SHOVEL_ACTIONS.contains(ability);
     }
 
     @Override

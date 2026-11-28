@@ -14,7 +14,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.NonNull;
@@ -62,7 +61,7 @@ public class UmberFurnaceMenu extends RecipeBookMenu {
         addSlot(new Slot(container, INGREDIENT_SLOT, 56, 17));
         addSlot(new UmberFurnaceFuelSlot(this, container, FUEL_SLOT, 56, 53));
         addSlot(new FurnaceResultSlot(inventory.player, container, RESULT_SLOT, 116, 35));
-        addSlot(new FluidContainerSlot(container, BUCKET_SLOT, 31, 35));
+        addSlot(new FluidContainerSlot(container, BUCKET_SLOT, 31, 35, UmberFurnaceBlockEntity::canLoadLava));
         addStandardInventorySlots(inventory, 8, 84);
         addDataSlots(data);
     }
@@ -140,7 +139,7 @@ public class UmberFurnaceMenu extends RecipeBookMenu {
             if (index == RESULT_SLOT) slot.onQuickCraft(stack, original);
         } else if (canSmelt(stack)) {
             if (!moveItemStackTo(stack, INGREDIENT_SLOT, INGREDIENT_SLOT + 1, false)) return ItemStack.EMPTY;
-        } else if (slots.get(BUCKET_SLOT).mayPlace(stack) && !stack.is(Items.BUCKET)) {
+        } else if (slots.get(BUCKET_SLOT).mayPlace(stack)) {
             if (!moveItemStackTo(stack, BUCKET_SLOT, BUCKET_SLOT + 1, false)) return ItemStack.EMPTY;
         } else if (isFuel(stack)) {
             if (!moveItemStackTo(stack, FUEL_SLOT, FUEL_SLOT + 1, false)) return ItemStack.EMPTY;

@@ -15,7 +15,7 @@ public class HoneyCombScreen extends ErebusScreen<HoneyCombMenu> {
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
         super.extractLabels(graphics, xm, ym);
-        graphics.text(font, Component.translatable("container.inventory"), 8, this.imageHeight - 94, 0xFF404040);
+        graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, DARK_LABEL, false);
     }
 
 }

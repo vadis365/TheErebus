@@ -1,7 +1,7 @@
 {
   "parent": "erebus:exploration/root",
   "criteria": {
-    "desert": {
+    "amber_thickets": {
       "conditions": {
         "player": [
           {
@@ -9,7 +9,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": "erebus:volcanic_desert"
+                "biomes": "erebus:amber_thickets"
               }
             }
           }
@@ -17,7 +17,23 @@
       },
       "trigger": "minecraft:location"
     },
-    "elysian": {
+    "cinder_scrub": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "erebus:cinder_scrub"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    },
+    "elysian_fields": {
       "conditions": {
         "player": [
           {
@@ -33,7 +49,39 @@
       },
       "trigger": "minecraft:location"
     },
-    "fungal": {
+    "elysian_forest": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "erebus:elysian_forest"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    },
+    "fossil_barrens": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "erebus:fossil_barrens"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    },
+    "fungal_forest": {
       "conditions": {
         "player": [
           {
@@ -49,7 +97,7 @@
       },
       "trigger": "minecraft:location"
     },
-    "jungle": {
+    "glowrot_groves": {
       "conditions": {
         "player": [
           {
@@ -57,7 +105,7 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": "erebus:underground_jungle"
+                "biomes": "erebus:glowrot_groves"
               }
             }
           }
@@ -65,23 +113,7 @@
       },
       "trigger": "minecraft:location"
     },
-    "outback": {
-      "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "location": {
-                "biomes": "erebus:ulterior_outback"
-              }
-            }
-          }
-        ]
-      },
-      "trigger": "minecraft:location"
-    },
-    "petrified": {
+    "petrified_forest": {
       "conditions": {
         "player": [
           {
@@ -97,7 +129,39 @@
       },
       "trigger": "minecraft:location"
     },
-    "savannah": {
+    "rootwater_marsh": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "erebus:rootwater_marsh"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    },
+    "submerged_swamp": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "erebus:submerged_swamp"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    },
+    "subterranean_savannah": {
       "conditions": {
         "player": [
           {
@@ -113,7 +177,7 @@
       },
       "trigger": "minecraft:location"
     },
-    "swamp": {
+    "ulterior_outback": {
       "conditions": {
         "player": [
           {
@@ -121,7 +185,39 @@
             "entity": "this",
             "predicate": {
               "location": {
-                "biomes": "erebus:submerged_swamp"
+                "biomes": "erebus:ulterior_outback"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    },
+    "underground_jungle": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "erebus:underground_jungle"
+              }
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:location"
+    },
+    "volcanic_desert": {
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "biomes": "erebus:volcanic_desert"
               }
             }
           }
@@ -144,28 +240,46 @@
   },
   "requirements": [
     [
-      "jungle"
+      "underground_jungle"
     ],
     [
-      "desert"
+      "volcanic_desert"
     ],
     [
-      "savannah"
+      "subterranean_savannah"
     ],
     [
-      "elysian"
+      "elysian_fields"
     ],
     [
-      "outback"
+      "elysian_forest"
     ],
     [
-      "fungal"
+      "ulterior_outback"
     ],
     [
-      "swamp"
+      "fungal_forest"
     ],
     [
-      "petrified"
+      "submerged_swamp"
+    ],
+    [
+      "petrified_forest"
+    ],
+    [
+      "rootwater_marsh"
+    ],
+    [
+      "cinder_scrub"
+    ],
+    [
+      "glowrot_groves"
+    ],
+    [
+      "amber_thickets"
+    ],
+    [
+      "fossil_barrens"
     ]
   ],
   "sends_telemetry_event": true

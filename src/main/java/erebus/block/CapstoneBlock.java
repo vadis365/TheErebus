@@ -51,13 +51,13 @@ public class CapstoneBlock extends Block {
     @Override
     protected @NonNull InteractionResult useItemOn(@NonNull ItemStack stack, @NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hit) {
         if (player.isShiftKeyDown()) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (state.getValue(ACTIVE) || !accepts(stack)) return InteractionResult.PASS;
         if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
         var current = server.getBlockState(pos);
-        if (!current.is(this)) return InteractionResult.PASS;
-        if (!current.getValue(ACTIVE) && accepts(stack) && server.setBlock(pos, current.setValue(ACTIVE, true), 3)) {
-            stack.consume(1, player);
-            tryOpen(server, pos);
-        }
+        if (!current.is(this) || current.getValue(ACTIVE) || !server.setBlock(pos, current.setValue(ACTIVE, true), 3))
+            return InteractionResult.PASS;
+        stack.consume(1, player);
+        tryOpen(server, pos);
         return InteractionResult.SUCCESS;
     }
 

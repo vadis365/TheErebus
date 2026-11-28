@@ -66,10 +66,10 @@ public class FluidJarBlock extends BaseEntityBlock {
             if (handler != null) {
                 if (player.getItemInHand(hand).isEmpty() || !FluidUtil.interactWithFluidHandler(player, hand, world, pos, hit.getDirection())) {
                     FluidResource resource = handler.getResource(0);
-                    if (!resource.isEmpty())
-                        player.sendOverlayMessage(Component.literal(resource.getHoverName().getString() + ": " + handler.getAmountAsInt(0) + "/" + FluidJarBlockEntity.MAX_CAPACITY));
-                    else
-                        player.sendOverlayMessage(Component.literal("Empty: 0/" + FluidJarBlockEntity.MAX_CAPACITY));
+                    player.sendOverlayMessage(resource.isEmpty()
+                            ? Component.translatable("message.erebus.fluid_jar.empty", FluidJarBlockEntity.MAX_CAPACITY)
+                            : Component.translatable("message.erebus.fluid_jar.filled", resource.getHoverName(),
+                                    handler.getAmountAsInt(0), FluidJarBlockEntity.MAX_CAPACITY));
                 }
             }
             return InteractionResult.SUCCESS;

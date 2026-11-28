@@ -15,6 +15,11 @@
     "erebus:nettle_leaves"
   ],
   "result": {
-    "id": "erebus:anti_venom_bambucket"
+    "components": {
+      "erebus:bambucket_fluid": {
+        "id": "erebus:anti_venom_still"
+      }
+    },
+    "id": "erebus:filled_bambucket"
   }
 }

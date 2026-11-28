@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "erebus:powered_glider_upgrade",
   "category": "equipment",
   "key": {
     "F": "erebus:elastic_fiber",

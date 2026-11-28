@@ -36,6 +36,7 @@ public class ModBlockEntityRendering {
     public static final ModelLayerLocation ALTAR_EXPERIENCE_GLASS = register("altar_experience", "glass");
     public static final ModelLayerLocation UMBER_GOLEM_STATUE = register("umber_golem_statue");
     public static final ModelLayerLocation LIQUIFIER = register("liquifier");
+    public static final ModelLayerLocation BLENDER_BLADE = register("blender", "blade");
     public static final ModelLayerLocation GLOWING_JAR = register("glowing_jar");
     public static final ModelLayerLocation BAMBOO_BRIDGE = register("bamboo_bridge");
     public static final ModelLayerLocation BAMBOO_EXTENDER = register("bamboo_extender");
@@ -58,6 +59,7 @@ public class ModBlockEntityRendering {
         event.registerLayerDefinition(ALTAR_EXPERIENCE_GLASS, ExperienceAltarGlassModel::createBodyLayer);
         event.registerLayerDefinition(UMBER_GOLEM_STATUE, UmberGolemStatueModel::createBodyLayer);
         event.registerLayerDefinition(LIQUIFIER, LiquifierModel::createBodyLayer);
+        event.registerLayerDefinition(BLENDER_BLADE, BlenderBladeModel::createBodyLayer);
         event.registerLayerDefinition(GLOWING_JAR, GlowingJarModel::createBodyLayer);
         event.registerLayerDefinition(BAMBOO_BRIDGE, BambooBridgeModel::createBodyLayer);
         event.registerLayerDefinition(BAMBOO_EXTENDER, BambooExtenderModel::createBodyLayer);
@@ -74,6 +76,7 @@ public class ModBlockEntityRendering {
         event.registerBlockEntityRenderer(ModBlockEntities.ALTAR_EXPERIENCE.get(), ExperienceAltarRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_JAR.get(), FluidJarRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.LIQUIFIER.get(), LiquifierRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.BLENDER.get(), BlenderRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GLOWING_JAR.get(), GlowingJarRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BAMBOO_BRIDGE.get(), BambooBridgeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BAMBOO_EXTENDER.get(), BambooExtenderRenderer::new);

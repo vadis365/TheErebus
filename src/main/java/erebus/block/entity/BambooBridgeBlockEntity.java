@@ -4,13 +4,12 @@ import erebus.registries.blocks.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.NonNull;
 
-public class BambooBridgeBlockEntity extends BlockEntity {
+public class BambooBridgeBlockEntity extends BambooExtensionBlockEntity {
 
     public boolean renderSide1, renderSide2;
 

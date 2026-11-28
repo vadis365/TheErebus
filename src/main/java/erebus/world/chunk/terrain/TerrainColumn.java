@@ -48,6 +48,7 @@ public class TerrainColumn {
     }
 
     public Stream<Holder<Biome>> getBiomes() {
+        if (biomes.isEmpty()) return Stream.of(keyBiome);
         return this.biomes.double2ObjectEntrySet().stream().map(Map.Entry::getValue);
     }
 

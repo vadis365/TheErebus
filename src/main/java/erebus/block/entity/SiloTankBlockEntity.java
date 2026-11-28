@@ -26,19 +26,24 @@ public class SiloTankBlockEntity extends BlockEntityInventoryHelper implements M
         return Component.translatable("erebus.container.silo").append(Component.literal(" X:" + getBlockPos().getX() + " Y:" + getBlockPos().getY() + " Z:" + getBlockPos().getZ()));
     }
 
+    public boolean isComplete() {
+        return !isRemoved() && level != null && getBlockState().getBlock() instanceof SiloTankBlock block
+                && block.isSiloComplete(level, worldPosition);
+    }
+
     @Override
     public boolean canPlaceItem(int slot, @NotNull ItemStack stack) {
-        return true;
+        return isComplete();
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int index, @NotNull ItemStack stack, Direction direction) {
-        return true;
+        return canPlaceItem(index, stack);
     }
 
     @Override
     public boolean canTakeItemThroughFace(int index, @NotNull ItemStack stack, @NotNull Direction direction) {
-        return true;
+        return isComplete();
     }
 
     @Override
@@ -54,9 +59,8 @@ public class SiloTankBlockEntity extends BlockEntityInventoryHelper implements M
 
     @Override
     public boolean stillValid(Player player) {
-        return !isRemoved() && level == player.level() && level.getBlockEntity(worldPosition) == this
-                && player.distanceToSqr(worldPosition.getCenter()) <= 64
-                && getBlockState().getBlock() instanceof SiloTankBlock block && block.isSiloComplete(level, worldPosition);
+        return isComplete() && level == player.level() && level.getBlockEntity(worldPosition) == this
+                && player.distanceToSqr(worldPosition.getCenter()) <= 64;
     }
 
 }

@@ -5,10 +5,10 @@ import erebus.item.armour.GliderItem;
 import erebus.network.server.GliderControls;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -19,16 +19,13 @@ import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = Erebus.MODID, value = Dist.CLIENT)
 public final class GliderKeyHandler {
-    private static final KeyMapping GLIDE = new KeyMapping("key.erebus.glide", GLFW.GLFW_KEY_G, KeyMapping.Category.GAMEPLAY);
     private static final KeyMapping POWER = new KeyMapping("key.erebus.poweredglide", GLFW.GLFW_KEY_H, KeyMapping.Category.GAMEPLAY);
     private static Player previousPlayer;
-    private static Item previousItem;
-    private static boolean sentGlide;
+    private static ClientLevel previousLevel;
     private static boolean sentPower;
 
     @SubscribeEvent
     public static void register(RegisterKeyMappingsEvent event) {
-        event.register(GLIDE);
         event.register(POWER);
     }
 
@@ -36,18 +33,16 @@ public final class GliderKeyHandler {
     public static void tick(ClientTickEvent.Pre event) {
         var client = Minecraft.getInstance();
         var player = client.player;
-        Item item = player == null ? null : player.getItemBySlot(EquipmentSlot.CHEST).getItem();
         boolean usable = player != null && client.screen == null && player.isAlive() && !player.isSpectator() && !player.isPassenger();
-        boolean glide = usable && item instanceof GliderItem && GLIDE.isDown();
-        boolean power = usable && item instanceof GliderItem glider && glider.powered() && POWER.isDown();
+        boolean power = usable && POWER.isDown()
+                && player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof GliderItem glider && glider.powered();
         if (player != null && client.getConnection() != null
-                && (player != previousPlayer || item != previousItem || glide != sentGlide || power != sentPower)) {
-            GliderFlightHandler.controls(player, glide, power);
-            client.getConnection().send(new GliderControls(glide, power));
+                && (player != previousPlayer || client.level != previousLevel || power != sentPower)) {
+            GliderFlightHandler.controls(player, power);
+            client.getConnection().send(new GliderControls(power));
         }
         previousPlayer = player;
-        previousItem = item;
-        sentGlide = glide;
+        previousLevel = client.level;
         sentPower = power;
     }
 
@@ -58,6 +53,7 @@ public final class GliderKeyHandler {
             event.getToolTip().add(Component.translatable("tooltip.erebus.powered_glider"));
             event.getToolTip().add(Component.translatable("tooltip.erebus.glider_powered_key").append(": ").append(POWER.getTranslatedKeyMessage()));
         }
-        event.getToolTip().add(Component.translatable("tooltip.erebus.glider_glide_key").append(": ").append(GLIDE.getTranslatedKeyMessage()));
+        var jump = Minecraft.getInstance().options.keyJump.getTranslatedKeyMessage();
+        event.getToolTip().add(Component.translatable("tooltip.erebus.glider_start", jump));
     }
 }

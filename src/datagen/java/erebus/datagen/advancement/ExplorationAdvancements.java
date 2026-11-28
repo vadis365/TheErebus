@@ -1,6 +1,7 @@
 package erebus.datagen.advancement;
 
 import erebus.Erebus;
+import erebus.item.BamBucketItem;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.data.ModDataComponents;
 import erebus.registries.entity.ModEntities;
@@ -112,7 +113,11 @@ public class ExplorationAdvancements extends ModAdvancementsHelper {
         antivenom = save(
                 getAdvancedBuilderWithParent(smoothie_blender, TASK, ModItems.ANTI_VENOM_BOTTLE, "antivenom")
                         .addCriterion("has_antivenom_bottle", hasItems(ModItems.ANTI_VENOM_BOTTLE))
-                        .addCriterion("has_antivenom_bambucket", hasItems(ModItems.ANTI_VENOM_BAMBUCKET))
+                        .addCriterion("has_antivenom_bambucket", InventoryChangeTrigger.TriggerInstance.hasItems(
+                                ItemPredicate.Builder.item().of(items, ModItems.FILLED_BAMBUCKET)
+                                        .withComponents(DataComponentMatchers.Builder.components()
+                                                .exact(DataComponentExactPredicate.expect(ModDataComponents.BAMBUCKET_FLUID.get(),
+                                                        BamBucketItem.antiVenomContents())).build())))
                         .addCriterion("has_antivenom_bucket", hasItems(ModItems.ANTI_VENOM_BUCKET))
                         .requirements(AdvancementRequirements.anyOf(List.of("has_antivenom_bottle", "has_antivenom_bambucket", "has_antivenom_bucket"))),
                 "antivenom"
@@ -153,13 +158,13 @@ public class ExplorationAdvancements extends ModAdvancementsHelper {
         );
 
         jade_set = save(
-                getAdvancedBuilderWithParent(jade_ore, GOAL, ModItems.JADE_CHESTPLATE, "jade_set")
+                getAdvancedBuilderWithParent(jade_ore, GOAL, ModItems.JADE_PAXEL, "jade_set")
                         .addCriterion("has_helm", hasItems(ModItems.JADE_HELMET))
                         .addCriterion("has_chest", hasItems(ModItems.JADE_CHESTPLATE))
                         .addCriterion("has_legs", hasItems(ModItems.JADE_LEGGINGS))
                         .addCriterion("has_boots", hasItems(ModItems.JADE_BOOTS))
-                        .addCriterion("has_shield", hasItems(ModItems.JADE_SHIELD))
-                        .requirements(AdvancementRequirements.allOf(List.of("has_helm", "has_chest", "has_legs", "has_boots", "has_shield"))),
+                        .addCriterion("has_paxel", hasItems(ModItems.JADE_PAXEL))
+                        .requirements(AdvancementRequirements.allOf(List.of("has_helm", "has_chest", "has_legs", "has_boots", "has_paxel"))),
                 "jade_set"
         );
         woodlouse = createSimpleAdvancementWithParent(entomology, TASK, ModBlocks.LOG_HOLLOW, "woodlouse", "killed_woodlouse", killed(entities, ModEntities.WOODLOUSE));
@@ -252,15 +257,16 @@ public class ExplorationAdvancements extends ModAdvancementsHelper {
         titan_stew = createSimpleAdvancementWithParent(titan_beetle, TASK, ModItems.TITAN_STEW_COOKED,
                 "titan_stew", "get_titan_stew", hasItems(ModItems.TITAN_STEW_COOKED));
         var biomes = provider.lookupOrThrow(Registries.BIOME);
-        traveller = save(getAdvancedBuilderWithParent(root, CHALLENGE, Items.FILLED_MAP, "traveller")
-                .addCriterion("jungle", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(biomes.getOrThrow(ModBiomes.UNDERGROUND_JUNGLE_KEY))))
-                .addCriterion("desert", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(biomes.getOrThrow(ModBiomes.VOLCANIC_DESERT_KEY))))
-                .addCriterion("savannah", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(biomes.getOrThrow(ModBiomes.SUBTERRANEAN_SAVANNAH_KEY))))
-                .addCriterion("elysian", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(biomes.getOrThrow(ModBiomes.ELYSIAN_FIELDS_KEY))))
-                .addCriterion("outback", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(biomes.getOrThrow(ModBiomes.ULTERIOR_OUTBACK_KEY))))
-                .addCriterion("fungal", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(biomes.getOrThrow(ModBiomes.FUNGAL_FOREST_KEY))))
-                .addCriterion("swamp", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(biomes.getOrThrow(ModBiomes.SUBMERGED_SWAMP_KEY))))
-                .addCriterion("petrified", PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(biomes.getOrThrow(ModBiomes.PETRIFIED_FOREST_KEY)))), "traveller");
+        var travel = getAdvancedBuilderWithParent(root, CHALLENGE, Items.FILLED_MAP, "traveller");
+        for (var biome : List.of(ModBiomes.UNDERGROUND_JUNGLE_KEY, ModBiomes.VOLCANIC_DESERT_KEY,
+                ModBiomes.SUBTERRANEAN_SAVANNAH_KEY, ModBiomes.ELYSIAN_FIELDS_KEY, ModBiomes.ELYSIAN_FOREST_KEY,
+                ModBiomes.ULTERIOR_OUTBACK_KEY, ModBiomes.FUNGAL_FOREST_KEY, ModBiomes.SUBMERGED_SWAMP_KEY,
+                ModBiomes.PETRIFIED_FOREST_KEY, ModBiomes.ROOTWATER_MARSH_KEY, ModBiomes.CINDER_SCRUB_KEY,
+                ModBiomes.GLOWROT_GROVES_KEY, ModBiomes.AMBER_THICKETS_KEY, ModBiomes.FOSSIL_BARRENS_KEY)) {
+            travel.addCriterion(biome.identifier().getPath(), PlayerTrigger.TriggerInstance.located(
+                    LocationPredicate.Builder.inBiome(biomes.getOrThrow(biome))));
+        }
+        traveller = save(travel, "traveller");
     }
 
     private Advancement.Builder addEntities(HolderGetter<EntityType<?>> holderGetter, Advancement.Builder builder, boolean isAll) {

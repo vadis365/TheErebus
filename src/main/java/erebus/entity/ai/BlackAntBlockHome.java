@@ -3,7 +3,6 @@ package erebus.entity.ai;
 import erebus.entity.BlackAnt;
 import erebus.utils.Spiral;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,7 +20,7 @@ public abstract class BlackAntBlockHome extends Goal {
      */
     private static final int CHECKS_PER_TICK = 3;
     private static final List<Point> SPIRAL = new Spiral(8, 8).spiral();
-    protected final Mob entity;
+    protected final BlackAnt entity;
     private final int eatSpeed;
     private final BlockState blockState;
     public boolean hasTarget;
@@ -32,7 +31,7 @@ public abstract class BlackAntBlockHome extends Goal {
     public boolean dropItem;
     private int spiralIndex;
 
-    public BlackAntBlockHome(Mob entity, BlockState state, double moveSpeed, int eatSpeed, boolean shouldDropItem) {
+    public BlackAntBlockHome(BlackAnt entity, BlockState state, double moveSpeed, int eatSpeed, boolean shouldDropItem) {
         this.entity = entity;
         this.blockState = state;
         this.eatSpeed = eatSpeed * 20;
@@ -44,12 +43,12 @@ public abstract class BlackAntBlockHome extends Goal {
 
     @Override
     public boolean canUse() {
-        return EventHooks.canEntityGrief(getServerLevel(entity.level()), entity) && eatTicks == 0;
+        return entity.getDropPoint().isPresent() && EventHooks.canEntityGrief(getServerLevel(entity.level()), entity) && eatTicks == 0;
     }
 
     @Override
     public boolean canContinueToUse() {
-        return hasTarget && isEntityReady() && canEatBlock(new BlockPos(targetX, targetY, targetZ), getTargetBlock())
+        return hasTarget && entity.getDropPoint().isPresent() && isEntityReady() && canEatBlock(new BlockPos(targetX, targetY, targetZ), getTargetBlock())
                 && EventHooks.canEntityGrief(getServerLevel(entity.level()), entity);
     }
 
@@ -68,13 +67,13 @@ public abstract class BlackAntBlockHome extends Goal {
     }
 
     public void tick() {
-        if (!isEntityReady() || !EventHooks.canEntityGrief(getServerLevel(entity.level()), entity)
+        BlockPos silo = entity.getDropPoint().orElse(null);
+        if (silo == null || !isEntityReady() || !EventHooks.canEntityGrief(getServerLevel(entity.level()), entity)
                 || hasTarget && !canEatBlock(new BlockPos(targetX, targetY, targetZ), getTargetBlock())) {
             stop();
             return;
         }
-        BlackAnt blackAnt = (BlackAnt) entity;
-        BlockPos blockUnderSilo = blackAnt.getDropPoint().below();
+        BlockPos blockUnderSilo = silo.below();
         int xCoord = blockUnderSilo.getX();
         int yCoord = blockUnderSilo.getY();
         int zCoord = blockUnderSilo.getZ();

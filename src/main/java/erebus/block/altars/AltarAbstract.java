@@ -6,6 +6,7 @@ import erebus.registries.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -66,20 +68,17 @@ public abstract class AltarAbstract extends HorizontalDirectionalBlock implement
         builder.add(FACING);
     }
 
-    protected <A extends AltarAbstractBlockEntity> InteractionResult activateAltar(Level level, ItemStack stack, Player player, A altar, BlockPos pos, net.minecraft.world.InteractionHand hand) {
-        if (!stack.isEmpty())
-            if (stack.getItem() == ModItems.WAND_OF_ANIMATION.get()) {
-                stack.hurtAndBreak(1, player, hand == net.minecraft.world.InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
-                if (!altar.active) {
-                    altar.setActive(true);
-                    altar.setSpawnTicks(12000);
-                } else {
-                    altar.setActive(false);
-                }
-                level.playSound(null, pos, ModSounds.ALTAR_CHANGE_STATE.get(), SoundSource.BLOCKS, 1.0F, 1.3F);
-                return InteractionResult.SUCCESS;
-            }
-        return InteractionResult.FAIL;
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                          Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(ModItems.WAND_OF_ANIMATION)) return InteractionResult.PASS;
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        if (!(level.getBlockEntity(pos) instanceof AltarAbstractBlockEntity altar)) return InteractionResult.PASS;
+        stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
+        altar.setActive(!altar.active);
+        if (altar.active) altar.setSpawnTicks(12000);
+        level.playSound(null, pos, ModSounds.ALTAR_CHANGE_STATE.get(), SoundSource.BLOCKS, 1.0F, 1.3F);
+        return InteractionResult.SUCCESS;
     }
 
 }

@@ -1,13 +1,27 @@
 package erebus.block;
 
 import erebus.block.entity.ErebusChestBlockEntity;
+import erebus.inventory.server.LargePetrifiedChestMenu;
 import erebus.registries.blocks.ModBlockEntities;
+import erebus.registries.blocks.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.CompoundContainer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DoubleBlockCombiner;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class ErebusChestBlock extends ChestBlock {
 
@@ -25,5 +39,47 @@ public class ErebusChestBlock extends ChestBlock {
     @Override
     public @NotNull BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return new ErebusChestBlockEntity(pos, state);
+    }
+
+    @Override
+    protected @Nullable MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+        return combine(state, level, pos, false).apply(new DoubleBlockCombiner.Combiner<ChestBlockEntity, MenuProvider>() {
+            @Override
+            public MenuProvider acceptDouble(ChestBlockEntity first, ChestBlockEntity second) {
+                var container = new CompoundContainer(first, second);
+                return new MenuProvider() {
+                    @Override
+                    public Component getDisplayName() {
+                        if (first.hasCustomName()) return first.getDisplayName();
+                        if (second.hasCustomName()) return second.getDisplayName();
+                        return Component.translatable("erebus.container.large." + unlocalizedName);
+                    }
+
+                    @Override
+                    public @Nullable AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+                        if (!first.canOpen(player) || !second.canOpen(player)) {
+                            var center = first.getBlockPos().getCenter().lerp(second.getBlockPos().getCenter(), 0.5);
+                            BaseContainerBlockEntity.sendChestLockedNotifications(center, player, getDisplayName());
+                            return null;
+                        }
+                        first.unpackLootTable(player);
+                        second.unpackLootTable(player);
+                        return state.is(ModBlocks.CHEST_PETRIFIED.get())
+                                ? new LargePetrifiedChestMenu(id, inventory, container)
+                                : ChestMenu.sixRows(id, inventory, container);
+                    }
+                };
+            }
+
+            @Override
+            public MenuProvider acceptSingle(ChestBlockEntity chest) {
+                return chest;
+            }
+
+            @Override
+            public @Nullable MenuProvider acceptNone() {
+                return null;
+            }
+        });
     }
 }

@@ -1,6 +1,7 @@
 package erebus.block.portal;
 
 import com.mojang.serialization.MapCodec;
+import erebus.block.entity.ErebusPortalBlockEntity;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModDimensionRegistries;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -30,7 +32,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 
-public class ErebusPortalBlock extends Block implements Portal {
+public class ErebusPortalBlock extends Block implements Portal, EntityBlock {
 
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     public static final MapCodec<ErebusPortalBlock> CODEC = simpleCodec(ErebusPortalBlock::new);
@@ -38,6 +40,11 @@ public class ErebusPortalBlock extends Block implements Portal {
     public ErebusPortalBlock(Properties properties) {
         super(properties);
         registerDefaultState(getStateDefinition().any().setValue(AXIS, Direction.Axis.X));
+    }
+
+    @Override
+    public ErebusPortalBlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new ErebusPortalBlockEntity(pos, state);
     }
 
     public static boolean obeysPortalRule(Level level, BlockPos pos, boolean actualPortal) {

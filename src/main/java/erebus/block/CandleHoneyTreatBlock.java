@@ -32,6 +32,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 
@@ -61,8 +62,9 @@ public class CandleHoneyTreatBlock extends AbstractCandleBlock {
         return hit.getLocation().y - hit.getBlockPos().getY() > 0.5F;
     }
 
-    public static BlockState byCandle(CandleBlock candle) {
-        return BY_CANDLE.get(candle).defaultBlockState();
+    public static @Nullable BlockState byCandle(CandleBlock candle) {
+        CandleHoneyTreatBlock treat = BY_CANDLE.get(candle);
+        return treat == null ? null : treat.defaultBlockState();
     }
 
     @Override

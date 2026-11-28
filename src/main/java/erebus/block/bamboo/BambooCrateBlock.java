@@ -9,10 +9,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.WorldlyContainerHolder;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
@@ -24,10 +28,11 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import javax.annotation.Nonnull;
 
-public class BambooCrateBlock extends Block implements EntityBlock {
+public class BambooCrateBlock extends Block implements EntityBlock, WorldlyContainerHolder {
 
     public static final EnumProperty<EnumCrateType> CRATE_TYPE = EnumProperty.create("crate_type", EnumCrateType.class);
 
@@ -61,6 +66,27 @@ public class BambooCrateBlock extends Block implements EntityBlock {
     @Override
     public BlockEntity newBlockEntity(@NonNull BlockPos pos, @NonNull BlockState state) {
         return new BambooCrateBlockEntity(pos, state);
+    }
+
+    @Override
+    public @Nullable WorldlyContainer getContainer(BlockState state, LevelAccessor level, BlockPos pos) {
+        if (!(level.getBlockEntity(pos) instanceof BambooCrateBlockEntity crate)) return null;
+        var inventory = crate.getColossalInventory();
+        return inventory != null ? inventory : crate;
+    }
+
+    @Override
+    public @NonNull BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        // Creative breaks skip the loot table, so drop filled crates explicitly.
+        if (!level.isClientSide() && player.preventsBlockDrops()
+                && level.getBlockEntity(pos) instanceof BambooCrateBlockEntity crate && !crate.isEmpty()) {
+            ItemStack stack = new ItemStack(this);
+            stack.applyComponents(crate.collectComponents());
+            ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+            drop.setDefaultPickUpDelay();
+            level.addFreshEntity(drop);
+        }
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override

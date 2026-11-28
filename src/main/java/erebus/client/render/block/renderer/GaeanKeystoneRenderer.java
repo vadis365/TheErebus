@@ -20,6 +20,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public class GaeanKeystoneRenderer implements BlockEntityRenderer<GaeanKeystoneBlockEntity, GaeanKeystoneBlockEntityRenderState> {
+    private static final int ROTATION_PERIOD_TICKS = 240;
 
     private final ItemModelResolver itemModelResolver;
 
@@ -36,7 +37,8 @@ public class GaeanKeystoneRenderer implements BlockEntityRenderer<GaeanKeystoneB
     public void extractRenderState(GaeanKeystoneBlockEntity blockEntity, GaeanKeystoneBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.now = (blockEntity.getLevel().getGameTime() & Short.MAX_VALUE) + partialTicks;
-        state.rotation = blockEntity.getRenderingRotation();
+        state.rotation = (blockEntity.getLevel().getGameTime() % ROTATION_PERIOD_TICKS + partialTicks)
+                * (360.0F / ROTATION_PERIOD_TICKS);
         itemModelResolver.updateForTopItem(
                 state.itemStackRenderState,
                 blockEntity.getBlockState().getValue(GaeanKeystoneBlock.ACTIVE) ? new ItemStack(ModItems.PORTAL_ACTIVATOR.get()) : ItemStack.EMPTY,

@@ -22,6 +22,7 @@ import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.model.ItemModelUtils;
 import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.SpecialModelWrapper;
 import net.minecraft.client.renderer.item.properties.numeric.CompassAngle;
@@ -273,37 +274,18 @@ public class ModItemModels {
         );
         itemModels.itemModelOutput.accept(ModItems.WOODLOUSE_BALL.get(), ItemModelUtils.plainModel(Erebus.prefix("item/woodlouse_ball")));
         normalItem(ModItems.NECTAR_COLLECTOR);
-        normalItem(ModItems.BAMBOO_SHOOT);
+        Item bambooShoot = ModItems.BAMBOO_SHOOT.get();
+        itemModels.itemModelOutput.accept(bambooShoot, ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(
+                ModelLocationUtils.getModelLocation(bambooShoot), TextureMapping.layer0(new Material(Erebus.prefix("block/sapling_bamboo"))),
+                itemModels.modelOutput)));
         normalItem(ModItems.ANT_TAMING_AMULET);
         normalItem(ModItems.BEE_TAMING_AMULET);
         normalItem(ModItems.ANTI_VENOM_BOTTLE);
         itemModels.itemModelOutput.accept(ModItems.DEATH_COMPASS.get(), ItemModelUtils.rangeSelect(
                 new CompassAngle(true, CompassAngleState.CompassTarget.LODESTONE), 32, itemModels.createCompassModels(ModItems.DEATH_COMPASS.get())));
         normalItem(ModItems.ROLLED_NEWSPAPER);
-        itemModels.itemModelOutput.accept(ModItems.BAMBUCKET.get(), new DynamicFluidContainerModel.Unbaked(
-                new DynamicFluidContainerModel.Textures(
-                        Optional.of(new Material(Erebus.prefix("item/bambucket"))),
-                        Optional.of(new Material(Erebus.prefix("item/bambucket"))),
-                        Optional.of(new Material(Erebus.prefix("item/bambucket_fluid"))),
-                        Optional.of(new Material(Erebus.prefix("item/bambucket_cover")))
-                ),
-                Fluids.EMPTY,
-                true,
-                true,
-                false
-        ));
-        itemModels.itemModelOutput.accept(ModItems.ANTI_VENOM_BAMBUCKET.get(), new DynamicFluidContainerModel.Unbaked(
-                new DynamicFluidContainerModel.Textures(
-                        Optional.of(new Material(Erebus.prefix("item/bambucket"))),
-                        Optional.of(new Material(Erebus.prefix("item/bambucket"))),
-                        Optional.of(new Material(Erebus.prefix("item/bambucket_fluid"))),
-                        Optional.of(new Material(Erebus.prefix("item/bambucket_cover")))
-                ),
-                ModFluids.ANTI_VENOM_STILL.get(),
-                true,
-                true,
-                false
-        ));
+        bambucket(ModItems.BAMBUCKET.get(), Fluids.EMPTY);
+        bambucket(ModItems.FILLED_BAMBUCKET.get(), Fluids.EMPTY);
         fluidBucket(ModItems.ANTI_VENOM_BUCKET.get(), ModFluids.ANTI_VENOM_STILL.get());
         fluidBucket(ModItems.BEETLE_JUICE_BUCKET.get(), ModFluids.BEETLE_JUICE_STILL.get());
         fluidBucket(ModItems.FORMIC_ACID_BUCKET.get(), ModFluids.FORMIC_ACID_STILL.get());
@@ -385,7 +367,8 @@ public class ModItemModels {
         normalItem(ModItems.HONEY_POT_ANT_SPAWN_EGG);
         normalItem(ModItems.JUMPING_SPIDER_SPAWN_EGG);
         normalItem(ModItems.LAVA_WEB_SPIDER_SPAWN_EGG);
-        normalItem(ModItems.LEECH_SPAWN_EGG);
+        itemModels.itemModelOutput.accept(ModItems.LEECH_SPAWN_EGG.get(),
+                ItemModelUtils.tintedModel(Identifier.withDefaultNamespace("item/silverfish_spawn_egg"), new Constant(0xFFBE635D)));
         normalItem(ModItems.LOCUST_SPAWN_EGG);
         normalItem(ModItems.MAGMA_CRAWLER_SPAWN_EGG);
         normalItem(ModItems.MIDGE_SWARM_SPAWN_EGG);
@@ -431,6 +414,21 @@ public class ModItemModels {
 
     private void toolItem(DeferredHolder<Item, ?> item) {
         itemModels.generateFlatItem(item.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+    }
+
+    private void bambucket(Item item, Fluid fluid) {
+        itemModels.itemModelOutput.accept(item, new DynamicFluidContainerModel.Unbaked(
+                new DynamicFluidContainerModel.Textures(
+                        Optional.of(new Material(Erebus.prefix("item/bambucket"))),
+                        Optional.of(new Material(Erebus.prefix("item/bambucket"))),
+                        Optional.of(new Material(Erebus.prefix("item/bambucket_fluid"))),
+                        Optional.of(new Material(Erebus.prefix("item/bambucket_cover")))
+                ),
+                fluid,
+                true,
+                true,
+                false
+        ));
     }
 
     private void fluidBucket(Item item, Fluid fluid) {

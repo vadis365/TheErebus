@@ -5,7 +5,12 @@
       "conditions": {
         "items": [
           {
-            "items": "erebus:anti_venom_bambucket"
+            "components": {
+              "erebus:bambucket_fluid": {
+                "id": "erebus:anti_venom_still"
+              }
+            },
+            "items": "erebus:filled_bambucket"
           }
         ]
       },

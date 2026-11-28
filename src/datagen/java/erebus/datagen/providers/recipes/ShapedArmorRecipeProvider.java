@@ -1,13 +1,20 @@
 package erebus.datagen.providers.recipes;
 
+import erebus.recipes.PoweredGliderUpgradeRecipe;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.data.tags.ModItemTags;
 import erebus.registries.item.ModItems;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.data.recipes.CustomCraftingRecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
+
+import java.util.Map;
 
 import static net.minecraft.data.recipes.RecipeCategory.COMBAT;
 
@@ -114,19 +121,19 @@ public class ShapedArmorRecipeProvider extends ErebusRecipeProvider {
                 .unlockedBy("has_rein_exo_chest", has(ModItems.REIN_EXOSKELETON_CHESTPLATE))
                 .save(output);
 
-        shaped(COMBAT, ModItems.GLIDER_CHESTPLATE_POWERED)
-                .pattern("W W")
-                .pattern("FGF")
-                .pattern(" V ")
-                .define('W', ModItems.ENHANCED_GLIDER_WING)
-                .define('F', ModItems.ELASTIC_FIBER)
-                .define('G', ModItems.GLIDER_CHESTPLATE)
-                .define('V', ModBlocks.VELOCITY_BLOCK)
+        var poweredGliderPattern = ShapedRecipePattern.of(Map.of(
+                'W', Ingredient.of(ModItems.ENHANCED_GLIDER_WING),
+                'F', Ingredient.of(ModItems.ELASTIC_FIBER),
+                'G', Ingredient.of(ModItems.GLIDER_CHESTPLATE),
+                'V', Ingredient.of(ModBlocks.VELOCITY_BLOCK)
+        ), "W W", "FGF", " V ");
+        CustomCraftingRecipeBuilder.customCrafting(COMBAT, (common, book) -> new PoweredGliderUpgradeRecipe(
+                        common, book, poweredGliderPattern, new ItemStackTemplate(ModItems.GLIDER_CHESTPLATE_POWERED.get())))
                 .unlockedBy("has_enhanced_glider_wing", has(ModItems.ENHANCED_GLIDER_WING))
                 .unlockedBy("has_elastic_fiber", has(ModItems.ELASTIC_FIBER))
                 .unlockedBy("has_glider_chestplate", has(ModItems.GLIDER_CHESTPLATE))
                 .unlockedBy("has_velocity_block", has(ModBlocks.VELOCITY_BLOCK))
-                .save(output);
+                .save(output, "erebus:glider_chestplate_powered");
 
         surround(ModItems.WATER_REPELLENT, ModItems.REIN_EXOSKELETON_BOOTS, ModItems.WATER_STRIDERS);
 

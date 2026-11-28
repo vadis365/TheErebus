@@ -1,6 +1,7 @@
 package erebus.compat.jei;
 
 import erebus.Erebus;
+import erebus.client.ClientRecipeSync;
 import erebus.recipes.altar.OfferingAltarRecipe;
 import erebus.recipes.smoothie.SmoothieRecipe;
 import erebus.registries.ModCustomRecipes;

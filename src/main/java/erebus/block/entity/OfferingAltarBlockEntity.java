@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +27,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 import javax.annotation.Nonnull;
+import java.util.List;
+import java.util.Objects;
 
 public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
     private static final int MAX_TIME = 450;
@@ -36,6 +39,8 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
     public int prevRotation;
     public boolean isCrafting = false;
     protected ItemStack output;
+    private Identifier activeRecipe;
+    private List<ItemStack> batchInputs = List.of();
 
     public OfferingAltarBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.OFFERING_ALTAR.get(), 4, pos, state);
@@ -61,15 +66,27 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
                 RecipeHolder<OfferingAltarRecipe> recipe = altar.getItem(3).isEmpty()
                         ? altar.quickCheck.getRecipeFor(input, (ServerLevel) level).orElse(null) : null;
                 // Rebuild the derived result after loading, and never replace an uncollected reward.
-                altar.output = recipe == null ? ItemStack.EMPTY : recipe.value().assemble(input);
-                if (altar.output.isEmpty()) {
+                ItemStack result = recipe == null ? ItemStack.EMPTY : recipe.value().assemble(input);
+                if (result.isEmpty()) {
+                    altar.output = ItemStack.EMPTY;
+                    altar.activeRecipe = null;
+                    altar.batchInputs = List.of();
                     if (altar.isCrafting || altar.time != 0) {
                         altar.time = 0;
                         altar.isCrafting = false;
                         altar.updateBlockWhenChanged();
                     }
                 } else {
-                    boolean starting = !altar.isCrafting;
+                    Identifier recipeId = recipe.id().identifier();
+                    boolean starting = !Objects.equals(altar.activeRecipe, recipeId)
+                            || !ItemStack.listMatches(altar.batchInputs, input.items())
+                            || !altar.output.isEmpty() && !ItemStack.matches(altar.output, result);
+                    if (starting) {
+                        altar.time = 0;
+                        altar.activeRecipe = recipeId;
+                        altar.batchInputs = input.items().stream().map(ItemStack::copy).toList();
+                    }
+                    altar.output = result;
                     altar.isCrafting = true;
                     altar.time = Math.min(MAX_TIME, altar.time + 1);
                     altar.setChanged();
@@ -88,6 +105,8 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
                             if (stack.isEmpty()) altar.getItems().set(i, ItemStack.EMPTY);
                         }
                         altar.output = ItemStack.EMPTY;
+                        altar.activeRecipe = null;
+                        altar.batchInputs = List.of();
                         altar.isCrafting = false;
                         altar.time = 0;
                         altar.updateBlockWhenChanged();
@@ -143,6 +162,8 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
         prevTime = time;
         output = ItemStack.EMPTY;
         isCrafting = input.getBooleanOr("isCrafting", false);
+        activeRecipe = input.read("active_recipe", Identifier.CODEC).orElse(null);
+        batchInputs = activeRecipe == null ? List.of() : getItems().subList(0, 3).stream().map(ItemStack::copy).toList();
     }
 
     public void loadCustomOnly(CompoundTag nbt) {
@@ -164,8 +185,10 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
     @Override
     protected void saveAdditional(@NonNull ValueOutput output) {
         super.saveAdditional(output);
-        output.putInt("time", time);
-        output.putBoolean("isCrafting", isCrafting);
+        boolean validBatch = activeRecipe != null && isCrafting && ItemStack.listMatches(batchInputs, getItems().subList(0, 3));
+        output.putInt("time", validBatch ? time : 0);
+        output.putBoolean("isCrafting", validBatch);
+        if (validBatch) output.store("active_recipe", Identifier.CODEC, activeRecipe);
     }
 
     public void updateBlockWhenChanged() {

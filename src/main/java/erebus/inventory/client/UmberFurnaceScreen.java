@@ -35,11 +35,19 @@ public class UmberFurnaceScreen extends AbstractRecipeBookScreen<UmberFurnaceMen
 
     public UmberFurnaceScreen(UmberFurnaceMenu menu, Inventory inventory, Component title) {
         super(menu, new UmberFurnaceRecipeBookComponent(menu, FILTER_NAME, TABS), inventory, title);
+        titleLabelX = 44;
+        inventoryLabelX = 44;
     }
 
     @Override
     protected @NonNull ScreenPosition getRecipeBookButtonPosition() {
         return new ScreenPosition(this.leftPos + 20, this.height / 2 - 49);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        graphics.text(font, title, titleLabelX, titleLabelY, ErebusScreen.LIGHT_LABEL);
+        graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, ErebusScreen.LIGHT_LABEL);
     }
 
     @Override

@@ -32,7 +32,8 @@ public class PlantFeatures extends ModFeatureHelpers {
     public static DarkFruitVinePopulationFeature DARK_FRUIT_VINE_POPULATION = new DarkFruitVinePopulationFeature();
     public static GiantFlowerPopulationFeature GIANT_FLOWER_POPULATION = new GiantFlowerPopulationFeature();
 
-    public static GiantMushroomPopulation GIANT_MUSHROOM_POPULATION = new GiantMushroomPopulation();
+    public static GiantMushroomPopulation GIANT_MUSHROOM_POPULATION = new GiantMushroomPopulation(false);
+    public static GiantMushroomPopulation GLOWROT_GIANT_MUSHROOM_POPULATION = new GiantMushroomPopulation(true);
     public static VanillaGiantMushroomPopulation VANILLA_GIANT_MUSHROOM_POPULATION = new VanillaGiantMushroomPopulation();
     public static GlowshroomPopulation GLOWSHROOM_POPULATION = new GlowshroomPopulation();
     public static FallenLogPopulationFeature FALLEN_LOG_POPULATION = new FallenLogPopulationFeature();
@@ -109,6 +110,7 @@ public class PlantFeatures extends ModFeatureHelpers {
         registerConfiguredFeatureWithConfig(GLOWSHROOM_POPULATION, GLOWSHROOM_POPULATION_CONFIG);
         registerConfiguredFeatureWithConfig(VANILLA_GIANT_MUSHROOM_POPULATION, VANILLA_GIANT_MUSHROOM_POPULATION_CONFIG);
         registerConfiguredFeatureWithConfig(GIANT_MUSHROOM_POPULATION, GIANT_MUSHROOM_POPULATION_CONFIG);
+        registerConfiguredFeatureWithConfig(GLOWROT_GIANT_MUSHROOM_POPULATION, GIANT_MUSHROOM_POPULATION_CONFIG);
         registerConfiguredFeatureWithConfig(ALGAE, ALGAE_CONFIG);
         registerConfiguredFeatureWithConfig(BAMBOO, BAMBOO_CONFIG);
         registerConfiguredFeatureWithConfig(BAMBOO_SAVANNAH, BAMBOO_SAVANNAH_CONFIG);
@@ -189,6 +191,7 @@ public class PlantFeatures extends ModFeatureHelpers {
         registerPlacedFeature(GLOWSHROOM_POPULATION);
         registerPlacedFeature(VANILLA_GIANT_MUSHROOM_POPULATION);
         registerPlacedFeature(GIANT_MUSHROOM_POPULATION);
+        registerPlacedFeature(GLOWROT_GIANT_MUSHROOM_POPULATION);
         registerPlacedFeature(ALGAE);
         registerPlacedFeature(BAMBOO);
         registerPlacedFeature(BAMBOO_SAVANNAH);

@@ -12,7 +12,6 @@ import erebus.world.layer.biome.BiomeLayerType;
 import erebus.world.layer.context.LazyAreaContext;
 import erebus.world.layer.context.RandomContext;
 import erebus.world.layer.trait.AreaTransformer1;
-import erebus.world.util.LevelUtils;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -27,10 +26,11 @@ import java.util.function.LongFunction;
 public record KeyBiomeLayer(List<ResourceKey<Biome>> keyBiomes) implements AreaTransformer1 {
     @Override
     public ResourceKey<Biome> applyPixel(RandomContext context, Area layer, int x, int z) {
-        final Random random = new Random(LevelUtils.getOverworldSeed() + (x & -4) * 2511L + (z & -4) * 151121L);
+        long seed = context.getSeed();
+        final Random random = new Random(seed + (x & -4) * 2511L + (z & -4) * 151121L);
         int ox = random.nextInt(2) + 1;
         int oz = random.nextInt(2) + 1;
-        random.setSeed(LevelUtils.getOverworldSeed() + (x / 8) * 2511L + (z / 8) * 151121L);
+        random.setSeed(seed + (x / 8) * 2511L + (z / 8) * 151121L);
         int offset = random.nextInt(3);
 
         if ((x & 3) == ox && (z & 3) == oz) {

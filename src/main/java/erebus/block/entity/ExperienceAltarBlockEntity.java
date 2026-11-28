@@ -36,8 +36,10 @@ public class ExperienceAltarBlockEntity extends AltarAbstractBlockEntity {
                 if (!altar.active) {
                     if (altar.animationTicks > 0)
                         altar.animationTicks--;
-                    if (altar.animationTicks == 1)
+                    if (altar.animationTicks == 1 || altar.animationTicks == 0 && altar.uses == CAPACITY) {
                         level.setBlockAndUpdate(pos, ModBlocks.ALTAR_BASE.get().defaultBlockState().setValue(AltarAbstract.FACING, altar.getBlockState().getValue(AltarAbstract.FACING)));
+                        return;
+                    }
                 }
                 if (altar.active || altar.spawnTicks > 0 || altar.prevAnimationTicks != altar.animationTicks) altar.setChanged();
                 if (altar.prevAnimationTicks != altar.animationTicks)

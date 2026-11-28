@@ -121,12 +121,13 @@ public class LocustShrinePiece extends ScatteredFeaturePiece implements TerrainC
             var current = level.getBlockState(pos);
             if (!current.isAir() && !(pos.getY() == center().getY() - 1 && soil(current))) continue;
             if (level.setBlock(pos, entry.getValue(), 2) && level.getBlockEntity(pos) instanceof BlockOfBonesBlockEntity bones) {
-                var lootRandom = RandomSource.create(shapeSeed ^ pos.asLong());
                 var params = new LootParams.Builder(level.getLevel())
                         .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
                         .create(LootContextParamSets.CHEST);
                 var table = level.getLevel().getServer().reloadableRegistries().getLootTable(ModLootTables.LOCUST_SHRINE);
-                for (var stack : table.getRandomItems(params, lootRandom)) bones.setItem(lootRandom.nextInt(bones.getContainerSize()), stack);
+                long lootSeed = shapeSeed ^ pos.asLong();
+                // A zero seed asks the loot table to use its shared random sequence.
+                table.fill(bones, params, lootSeed == 0 ? 1 : lootSeed);
             }
         }
     }

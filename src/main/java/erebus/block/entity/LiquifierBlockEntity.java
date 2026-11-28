@@ -44,6 +44,11 @@ public class LiquifierBlockEntity extends BlockEntityInventoryHelper implements 
     private static final int[] SLOTS = new int[]{0};
     public final FluidStacksResourceHandler tank = new FluidStacksResourceHandler(1, TANK_CAPACITY) {
         @Override
+        public boolean isValid(int index, FluidResource resource) {
+            return resource.is(ModFluids.HONEY_STILL.get());
+        }
+
+        @Override
         protected void onContentsChanged(int index, FluidStack previous) {
             setChanged();
         }

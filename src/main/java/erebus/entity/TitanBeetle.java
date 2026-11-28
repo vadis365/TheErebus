@@ -207,7 +207,7 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
 
     public boolean canUseCargo(Player player, boolean ender) {
         return isAlive() && isTame() && !isVehicle() && player.level() == level() && distanceToSqr(player) <= 64
-                && (ender ? hasEnderChest() : hasChest());
+                && (ender ? hasEnderChest() : hasChest() && isOwnedBy(player));
     }
 
     public void startViewing(Player player) {

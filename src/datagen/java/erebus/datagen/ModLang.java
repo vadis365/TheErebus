@@ -201,7 +201,7 @@ public class ModLang extends ModLangProvider {
         addItem(ModItems.DEATH_COMPASS, "Death Compass");
         addItem(ModItems.ROLLED_NEWSPAPER, "Rolled-up Newspaper");
         addItem(ModItems.BAMBUCKET, "Bambucket");
-        addItem(ModItems.ANTI_VENOM_BAMBUCKET, "Anti-venom Bambucket");
+        addItem(ModItems.FILLED_BAMBUCKET, "Bambucket of %s");
         addItem(ModItems.ANTI_VENOM_BUCKET, "Anti-venom Bucket");
         addItem(ModItems.BEETLE_JUICE_BUCKET, "Beetle Juice Bucket");
         addItem(ModItems.FORMIC_ACID_BUCKET, "Formic Acid Bucket");
@@ -905,6 +905,11 @@ public class ModLang extends ModLangProvider {
         add("tooltip.erebus.spray_can", "Use on the top of blocks to keep those pesky critters away.");
         add("tooltip.erebus.wand_of_preservation", "Shoots Amber stars and captures mobs. Silk touch the block to collect or break to free the mob.");
         add("tooltip.erebus.liquifier", "Turns Honey Drips in to Fluid Honey. Redstone activated.");
+        add("tooltip.erebus.fluid_jar.contents", "Contains: %s");
+        add("tooltip.erebus.fluid_jar.volume", "%s / %s mB");
+        add("tooltip.erebus.fluid_jar.capacity", "Holds %s mB (%s buckets)");
+        add("message.erebus.fluid_jar.empty", "Empty: 0 / %s mB");
+        add("message.erebus.fluid_jar.filled", "%s: %s / %s mB");
         add("tooltip.erebus.glow_gem", "Place on ANY side of a solid block as a light source. Right click to turn off and on.");
         add("tooltip.erebus.planticide", "Removes Plants, Leaves and Crops in a 5x5x5 area!");
         add("tooltip.erebus.night_vision", "Enables you to see in the dark.");
@@ -928,10 +933,9 @@ public class ModLang extends ModLangProvider {
         add("tooltip.erebus.heals", "Heals 10 Hearts when consumed. Always Edible.");
         add("tooltip.erebus.feeds", "Fills Hunger Bar when consumed. Always Edible.");
         add("tooltip.erebus.powered_glider", "Consumes one Redgem Block or Lamp every 4 seconds of powered flight.");
-        add("key.erebus.glide", "Glide");
-        add("key.erebus.poweredglide", "Glider Lift");
-        add("tooltip.erebus.glider_glide_key", "Gliding Key");
-        add("tooltip.erebus.glider_powered_key", "Flying Key");
+        add("key.erebus.poweredglide", "Glider Boost");
+        add("tooltip.erebus.glider_start", "Press %s while airborne to glide.");
+        add("tooltip.erebus.glider_powered_key", "Boost Key");
         add("tooltip.erebus.mush_helm", "Keeps you fed whilst worn at the cost of durability. Repaired in Anvil with Big Mushroom Blocks.");
         add("tooltip.erebus.healing_hearts", "Heals you a small amount when consumed.");
         add("tooltip.erebus.water_striders", "Enables you to Walk on Water.");
@@ -978,7 +982,7 @@ public class ModLang extends ModLangProvider {
         addExploration("antivenom", "Just Open Your Mouth", "Brew some Anti-venom in the Smoothie Maker.");
         addExploration("jade_ore", "What Shade of Green Is This?", "Obtain Jade.");
         addExploration("jade_set", "Extremely Jaded", "Obtain all four pieces of the Jade armour set and the Jade Paxel.");
-        addExploration("petrified_chest", "I Love Big Chests", "Craft a Petrified Wood Chest, an expensive but more spaceous chest.");
+        addExploration("petrified_chest", "I Love Big Chests", "Craft a Petrified Wood Chest, an expensive but more spacious chest.");
         addExploration("petrified_wood", "Very Hard Wood", "Acquire Petrified Wood.");
         addExploration("entomology", "Aggressive Entomology", "Slay a creature native to the Erebus.");
         addExploration("kill_all", "Pest Control", "Kill all regular mobs the Erebus has to offer.");

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "erebus:item/bamboo_shoot"
+    "layer0": "erebus:block/sapling_bamboo"
   }
 }

@@ -43,6 +43,11 @@ public final class ErebusMapItem extends MapItem {
         if (biome.is(ModBiomes.UNDERGROUND_JUNGLE_KEY)) return MapColor.PLANT.getPackedId(MapColor.Brightness.HIGH);
         if (biome.is(ModBiomes.ULTERIOR_OUTBACK_KEY)) return MapColor.COLOR_ORANGE.getPackedId(MapColor.Brightness.NORMAL);
         if (biome.is(ModBiomes.VOLCANIC_DESERT_KEY)) return MapColor.SAND.getPackedId(MapColor.Brightness.NORMAL);
+        if (biome.is(ModBiomes.ROOTWATER_MARSH_KEY)) return MapColor.COLOR_CYAN.getPackedId(MapColor.Brightness.LOW);
+        if (biome.is(ModBiomes.CINDER_SCRUB_KEY)) return MapColor.TERRACOTTA_RED.getPackedId(MapColor.Brightness.LOW);
+        if (biome.is(ModBiomes.GLOWROT_GROVES_KEY)) return MapColor.COLOR_LIGHT_BLUE.getPackedId(MapColor.Brightness.LOW);
+        if (biome.is(ModBiomes.AMBER_THICKETS_KEY)) return MapColor.GOLD.getPackedId(MapColor.Brightness.NORMAL);
+        if (biome.is(ModBiomes.FOSSIL_BARRENS_KEY)) return MapColor.TERRACOTTA_WHITE.getPackedId(MapColor.Brightness.NORMAL);
         return MapColor.GRASS.getPackedId(MapColor.Brightness.NORMAL);
     }
 

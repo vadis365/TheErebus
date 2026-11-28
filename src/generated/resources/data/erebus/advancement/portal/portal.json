@@ -8,7 +8,10 @@
             "condition": "minecraft:location_check",
             "predicate": {
               "block": {
-                "blocks": "erebus:gaean_keystone"
+                "blocks": "erebus:gaean_keystone",
+                "state": {
+                  "active": "true"
+                }
               }
             }
           },

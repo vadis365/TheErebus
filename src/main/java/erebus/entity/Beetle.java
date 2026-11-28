@@ -1,5 +1,6 @@
 package erebus.entity;
 
+import erebus.item.BamBucketItem;
 import erebus.registries.ModSounds;
 import erebus.registries.entity.ModEntities;
 import erebus.registries.item.ModItems;
@@ -115,7 +116,8 @@ public class Beetle extends Animal {
         var stack = player.getItemInHand(hand);
         if (stack.is(Items.BUCKET) || stack.is(ModItems.BAMBUCKET)) {
             if (!level().isClientSide()) {
-                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(ModItems.BEETLE_JUICE_BUCKET.get())));
+                var juice = stack.is(ModItems.BAMBUCKET) ? BamBucketItem.beetleJuice() : ModItems.BEETLE_JUICE_BUCKET.toStack();
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, juice));
                 level().playSound(null, blockPosition(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1, 1);
                 gameEvent(GameEvent.ENTITY_INTERACT, player);
             }

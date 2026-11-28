@@ -1,6 +1,7 @@
 package erebus.registries;
 
 import erebus.Erebus;
+import erebus.item.BamBucketItem;
 import erebus.network.data.SprintLeggingsData;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.data.ModDataComponents;
@@ -417,7 +418,7 @@ public class ModTabs {
                         output.accept(ModItems.JADE_UMBERGOLEM);
                         output.accept(ModItems.BAMBUCKET);
                         output.accept(ModItems.ANTI_VENOM_BOTTLE);
-                        output.accept(ModItems.ANTI_VENOM_BAMBUCKET);
+                        output.accept(BamBucketItem.filledTemplate(BamBucketItem.antiVenomContents()).create());
                         output.accept(ModItems.WHETSTONE);
                         for (int level = 1; level <= 5; level++) {
                             var whetstone = new ItemStack(ModItems.WHETSTONE.get());

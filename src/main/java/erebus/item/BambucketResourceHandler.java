@@ -1,6 +1,6 @@
 package erebus.item;
 
-import erebus.registries.ModFluids;
+import erebus.registries.data.ModDataComponents;
 import erebus.registries.item.ModItems;
 import net.minecraft.world.item.BucketItem;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -19,6 +19,9 @@ public final class BambucketResourceHandler extends ItemAccessResourceHandler<Fl
 
     @Override
     protected @NonNull FluidResource getResourceFrom(ItemResource item, int index) {
+        if (item.is(ModItems.FILLED_BAMBUCKET.get())) {
+            return FluidResource.of(item.get(ModDataComponents.BAMBUCKET_FLUID));
+        }
         return item.getItem() instanceof BucketItem bucket ? FluidResource.of(bucket.content) : FluidResource.EMPTY;
     }
 
@@ -31,9 +34,8 @@ public final class BambucketResourceHandler extends ItemAccessResourceHandler<Fl
     protected ItemResource update(@NonNull ItemResource item, int index, @NonNull FluidResource fluid, int amount) {
         if (amount == 0) return ItemResource.of(ModItems.BAMBUCKET.get());
         if (amount != FluidType.BUCKET_VOLUME) return ItemResource.EMPTY;
-        if (fluid.is(ModFluids.ANTI_VENOM_STILL.get())) return ItemResource.of(ModItems.ANTI_VENOM_BAMBUCKET.get());
         var stack = fluid.toStack(amount);
-        return ItemResource.of(stack.getFluidType().getBucket(stack));
+        return ItemResource.of(BamBucketItem.fill(fluid, stack.getFluidType().getBucket(stack)));
     }
 
     @Override

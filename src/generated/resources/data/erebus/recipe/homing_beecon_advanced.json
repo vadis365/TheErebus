@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "equipment",
+  "input": "erebus:homing_beecon",
+  "material": "minecraft:ender_eye",
+  "result": {
+    "id": "erebus:homing_beecon_advanced"
+  }
+}

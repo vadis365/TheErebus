@@ -46,13 +46,10 @@ public class TempleSealBlock extends Block {
 
     @Override
     public @NonNull InteractionResult useItemOn(@NonNull ItemStack stack, @NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hit) {
-        if (player.isShiftKeyDown()) return InteractionResult.TRY_WITH_EMPTY_HAND;
+        if (player.isShiftKeyDown() || state.getValue(ACTIVE) || !accepts(stack)) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        BlockState current = level.getBlockState(pos);
-        if (!current.is(this)) return InteractionResult.PASS;
-        if (!current.getValue(ACTIVE) && accepts(stack) && level.setBlock(pos, current.setValue(ACTIVE, true), 3)) {
-            if (!player.getAbilities().instabuild) stack.shrink(1);
-        }
+        if (!level.setBlock(pos, state.setValue(ACTIVE, true), 3)) return InteractionResult.PASS;
+        stack.consume(1, player);
         return InteractionResult.SUCCESS;
     }
 }

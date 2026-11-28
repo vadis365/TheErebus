@@ -6,13 +6,13 @@
   "mixins": [
     "BasinTerrainMixin",
     "FallenLogTreeClearanceMixin",
+    "FurnaceBambucketMixin",
     "NoiseGeneratorAccessor",
     "StructureManagerAccessor",
     "WaterStridersCollisionMixin"
   ],
   "client": [
-    "EntityLightMixin",
-    "GliderPoseMixin"
+    "EntityLightMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -20,7 +20,7 @@ public class MaxSpeedBowItem extends BowItem {
     public static final float DRAW_SPEED = 5.0F;
 
     public MaxSpeedBowItem() {
-        super(new Properties().durability(500).rarity(Rarity.RARE)
+        super(new Properties().durability(500).enchantable(1).rarity(Rarity.RARE)
                 .setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("max_speed_bow"))));
     }
 
@@ -48,7 +48,7 @@ public class MaxSpeedBowItem extends BowItem {
         if (level instanceof ServerLevel server) {
             var projectiles = draw(bow, ammo, player);
             if (projectiles.isEmpty()) return false;
-            shoot(server, player, player.getUsedItemHand(), bow, projectiles, power * 3, 1, power == 1, null);
+            shoot(server, player, player.getUsedItemHand(), bow, projectiles, power * 3, 1, charge >= DRAW_SPEED, null);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS,
                     1, 1 / (player.getRandom().nextFloat() * 0.4F + 1.2F) + power * 0.5F);
             player.awardStat(Stats.ITEM_USED.get(this));

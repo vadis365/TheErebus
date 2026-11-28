@@ -11,7 +11,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
@@ -26,7 +25,7 @@ import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
-import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
+import net.neoforged.neoforge.transfer.item.ItemStackResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,6 +35,18 @@ public class UmberFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     private static final int[] SLOTS_FOR_UP = {0};
     private static final int[] SLOTS_FOR_DOWN = {2, 3, 1};
     private static final int[] SLOTS_FOR_SIDES = {3, 1, 0};
+    // Empty remainders must be able to replace the input without going through the external insertion filter.
+    private final ItemStackResourceHandler reservoirInput = new ItemStackResourceHandler() {
+        @Override
+        protected ItemStack getStack() {
+            return getItem(BUCKET_SLOT);
+        }
+
+        @Override
+        protected void setStack(ItemStack stack) {
+            setItem(BUCKET_SLOT, stack, true);
+        }
+    };
     private final FluidStacksResourceHandler tank = new FluidStacksResourceHandler(1, TANK_CAPACITY) {
         @Override
         public boolean isValid(int index, FluidResource resource) {
@@ -69,7 +80,7 @@ public class UmberFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
 
     public static void serverTick(ServerLevel level, BlockPos pos, BlockState state, UmberFurnaceBlockEntity furnace) {
         if (!furnace.getItem(BUCKET_SLOT).isEmpty()) {
-            var access = ItemAccess.forHandlerIndexStrict(VanillaContainerWrapper.of(furnace), BUCKET_SLOT);
+            var access = ItemAccess.forHandlerIndexStrict(furnace.reservoirInput, 0);
             var source = access.getCapability(Capabilities.Fluid.ITEM);
             try (var transaction = Transaction.openRoot()) {
                 if (ResourceHandlerUtil.move(source, furnace.tank, resource -> resource.is(Fluids.LAVA), FluidType.BUCKET_VOLUME, transaction) == FluidType.BUCKET_VOLUME) {
@@ -127,7 +138,24 @@ public class UmberFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return slot == BUCKET_SLOT ? stack.getCapability(Capabilities.Fluid.ITEM, null) != null : super.canPlaceItem(slot, stack);
+        return slot == BUCKET_SLOT ? canLoadLava(stack) : super.canPlaceItem(slot, stack);
+    }
+
+    public static boolean canLoadLava(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        var contents = ItemAccess.forStack(stack).oneByOne().getCapability(Capabilities.Fluid.ITEM);
+        if (contents == null) return false;
+        for (int index = 0; index < contents.size(); index++) {
+            var resource = contents.getResource(index);
+            if (!resource.is(Fluids.LAVA)) continue;
+            long amount = contents.getAmountAsInt(index);
+            if (amount >= FluidType.BUCKET_VOLUME) return true;
+            for (int next = index + 1; next < contents.size(); next++) {
+                if (resource.equals(contents.getResource(next))) amount += contents.getAmountAsInt(next);
+                if (amount >= FluidType.BUCKET_VOLUME) return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -137,7 +165,7 @@ public class UmberFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        if (slot == BUCKET_SLOT) return stack.is(Items.BUCKET);
+        if (slot == BUCKET_SLOT) return !canLoadLava(stack);
         return super.canTakeItemThroughFace(slot, stack, side);
     }
 }

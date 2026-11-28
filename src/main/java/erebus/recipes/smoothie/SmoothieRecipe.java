@@ -1,9 +1,11 @@
 package erebus.recipes.smoothie;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import erebus.registries.ModCustomRecipes;
+import erebus.block.entity.BlenderBlockEntity;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -20,7 +22,7 @@ import java.util.List;
 
 public class SmoothieRecipe implements Recipe<SmoothieRecipeInput> {
 
-    public static final MapCodec<SmoothieRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<SmoothieRecipe> MAP_CODEC = RecordCodecBuilder.<SmoothieRecipe>mapCodec(
             (instance) -> instance.group(
                             CommonInfo.MAP_CODEC.forGetter((recipe) -> recipe.info),
                             CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter((recipe) -> recipe.bookInfo),
@@ -33,7 +35,9 @@ public class SmoothieRecipe implements Recipe<SmoothieRecipeInput> {
                                     .forGetter((recipe) -> recipe.fluidIngredients)
                     )
                     .apply(instance, SmoothieRecipe::new)
-    );
+    ).validate(recipe -> recipe.fluidIngredients.stream().mapToLong(SizedFluidIngredient::amount).sum()
+            <= (long) BlenderBlockEntity.TANK_COUNT * BlenderBlockEntity.TANK_CAPACITY
+            ? DataResult.success(recipe) : DataResult.error(() -> "Smoothie recipe exceeds the Blender's total fluid capacity"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SmoothieRecipe> STREAM_CODEC = StreamCodec.composite(
             CommonInfo.STREAM_CODEC,
@@ -61,7 +65,7 @@ public class SmoothieRecipe implements Recipe<SmoothieRecipeInput> {
         this.bookInfo = bookInfo;
         this.result = result;
         this.ingredients = List.copyOf(ingredients);
-        this.fluidIngredients = fluidIngredients;
+        this.fluidIngredients = List.copyOf(fluidIngredients);
     }
 
     @Override
@@ -81,7 +85,7 @@ public class SmoothieRecipe implements Recipe<SmoothieRecipeInput> {
 
     @Override
     public boolean matches(@NotNull SmoothieRecipeInput input, @NotNull Level level) {
-        return itemConsumption(input) != null && fluidAssignments(input) != null;
+        return itemConsumption(input) != null && fluidConsumption(input) != null;
     }
 
     public int[] itemConsumption(SmoothieRecipeInput input) {
@@ -104,24 +108,42 @@ public class SmoothieRecipe implements Recipe<SmoothieRecipeInput> {
         return false;
     }
 
-    public int[] fluidAssignments(SmoothieRecipeInput input) {
-        int[] remaining = input.fluids().stream().mapToInt(FluidStack::getAmount).toArray();
-        int[] assignments = new int[fluidIngredients.size()];
-        return matchFluids(input, 0, remaining, assignments) ? assignments : null;
+    public int[] fluidConsumption(SmoothieRecipeInput input) {
+        int[] available = input.fluids().stream().mapToInt(FluidStack::getAmount).toArray();
+        int[] remaining = matchFluids(input.fluids(), 0, available);
+        if (remaining == null) return null;
+        int[] used = new int[available.length];
+        for (int tank = 0; tank < used.length; tank++) used[tank] = available[tank] - remaining[tank];
+        return used;
     }
 
-    private boolean matchFluids(SmoothieRecipeInput input, int ingredient, int[] remaining, int[] assignments) {
-        if (ingredient == fluidIngredients.size()) return true;
+    private int[] matchFluids(List<FluidStack> tanks, int ingredient, int[] remaining) {
+        if (ingredient == fluidIngredients.size()) return remaining;
         var required = fluidIngredients.get(ingredient);
-        for (int tank = 0; tank < remaining.length; tank++) {
-            if (remaining[tank] >= required.amount() && required.test(input.fluids().get(tank))) {
-                remaining[tank] -= required.amount();
-                assignments[ingredient] = tank;
-                if (matchFluids(input, ingredient + 1, remaining, assignments)) return true;
-                remaining[tank] += required.amount();
+        for (int candidate = 0; candidate < remaining.length; candidate++) {
+            var fluid = tanks.get(candidate);
+            if (remaining[candidate] == 0 || !required.ingredient().test(fluid)) continue;
+            int needed = required.amount();
+            int[] after = remaining.clone();
+            // A tag can match several fluids, but one ingredient takes a single fluid and component combination.
+            for (int tank = 0; tank < after.length && needed > 0; tank++) {
+                if (FluidStack.isSameFluidSameComponents(fluid, tanks.get(tank))) {
+                    int taken = Math.min(needed, after[tank]);
+                    after[tank] -= taken;
+                    needed -= taken;
+                }
+            }
+            if (needed == 0) {
+                int[] matched = matchFluids(tanks, ingredient + 1, after);
+                if (matched != null) return matched;
             }
         }
-        return false;
+        return null;
+    }
+
+    public static boolean isContainer(RecipeMap recipes, ItemStack stack) {
+        return !stack.isEmpty() && recipes.byType(ModCustomRecipes.SMOOTHIE_RECIPE.get()).stream()
+                .anyMatch(recipe -> recipe.value().getContainerIngredient().test(stack));
     }
 
     @Override

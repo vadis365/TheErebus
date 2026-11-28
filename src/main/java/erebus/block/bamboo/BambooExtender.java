@@ -32,6 +32,7 @@ import javax.annotation.Nullable;
 public class BambooExtender extends DirectionalBlock implements EntityBlock {
 
     public static final MapCodec<BambooExtender> CODEC = simpleCodec(BambooExtender::new);
+    public static final BooleanProperty DEPLOYED = BooleanProperty.create("deployed");
     public static final BooleanProperty POWERED = BooleanProperty.create("powered");
 
     public BambooExtender(Properties properties) {

@@ -4,7 +4,7 @@ import erebus.Erebus;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.data.ModDataComponents;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -27,11 +27,12 @@ public class AntTamingAmulet extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @NonNull TooltipContext context, @NonNull TooltipDisplay display, @NonNull Consumer<Component> lines, @NonNull TooltipFlag flag) {
-        BlockPos target = stack.get(ModDataComponents.ANT_TAMING_AMULET);
+        GlobalPos target = stack.get(ModDataComponents.ANT_TAMING_AMULET);
         if (target != null) {
-            lines.accept(Component.translatable("tooltip.erebus.silo_x", target.getX()).withStyle(ChatFormatting.YELLOW));
-            lines.accept(Component.translatable("tooltip.erebus.silo_y", target.getY()).withStyle(ChatFormatting.YELLOW));
-            lines.accept(Component.translatable("tooltip.erebus.silo_z", target.getZ()).withStyle(ChatFormatting.YELLOW));
+            lines.accept(Component.translatable("tooltip.erebus.dimension", target.dimension().identifier().toString()).withStyle(ChatFormatting.YELLOW));
+            lines.accept(Component.translatable("tooltip.erebus.silo_x", target.pos().getX()).withStyle(ChatFormatting.YELLOW));
+            lines.accept(Component.translatable("tooltip.erebus.silo_y", target.pos().getY()).withStyle(ChatFormatting.YELLOW));
+            lines.accept(Component.translatable("tooltip.erebus.silo_z", target.pos().getZ()).withStyle(ChatFormatting.YELLOW));
         } else {
             lines.accept(Component.translatable("tooltip.erebus.ant_taming_amulet_1").withStyle(ChatFormatting.YELLOW));
             lines.accept(Component.translatable("tooltip.erebus.ant_taming_amulet_2").withStyle(ChatFormatting.YELLOW));
@@ -45,7 +46,7 @@ public class AntTamingAmulet extends Item {
         ItemStack stack = context.getItemInHand();
         if (player == null || !level.getBlockState(context.getClickedPos()).is(ModBlocks.SILO_TANK)) return InteractionResult.PASS;
         if (!level.isClientSide()) {
-            stack.set(ModDataComponents.ANT_TAMING_AMULET, context.getClickedPos().immutable());
+            stack.set(ModDataComponents.ANT_TAMING_AMULET, GlobalPos.of(level.dimension(), context.getClickedPos().immutable()));
             stack.hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
         }
         return InteractionResult.SUCCESS;

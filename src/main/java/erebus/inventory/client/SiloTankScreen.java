@@ -14,8 +14,8 @@ public class SiloTankScreen extends ErebusScreen<SiloTankMenu> {
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
-        super.extractLabels(graphics, xm, ym);
-        graphics.text(font, Component.translatable("container.inventory"), 48, this.imageHeight - 94, 0xFF404040);
+        graphics.centeredText(font, title, imageWidth / 2, titleLabelY, LIGHT_LABEL);
+        graphics.text(font, playerInventoryTitle, 48, inventoryLabelY, LIGHT_LABEL);
     }
 
 }

@@ -8,6 +8,7 @@ import erebus.registries.data.ModDataComponents;
 import erebus.registries.item.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -49,16 +50,14 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jspecify.annotations.NonNull;
 
-import java.util.Optional;
-
 public class WorkerBee extends Animal {
-    private static final EntityDataAccessor<BlockPos> DROP_POINT = SynchedEntityData.defineId(WorkerBee.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Integer> NECTAR_POINTS = SynchedEntityData.defineId(WorkerBee.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> TAME_STATE = SynchedEntityData.defineId(WorkerBee.class, EntityDataSerializers.BOOLEAN);
     public boolean beeFlying;
     public boolean beePollinating = false;
     public boolean beeCollecting = false;
     private FlyingWanderGoal aiFlyingWander;
+    private GlobalPos dropPoint;
 
     public WorkerBee(EntityType<? extends WorkerBee> type, Level level) {
         super(type, level);
@@ -83,7 +82,6 @@ public class WorkerBee extends Animal {
     @Override
     protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DROP_POINT, this.blockPosition());
         builder.define(NECTAR_POINTS, 0);
         builder.define(TAME_STATE, false);
     }
@@ -138,24 +136,37 @@ public class WorkerBee extends Animal {
                 if (!isTamedBee())
                     goalSelector.addGoal(3, aiFlyingWander);
 
-            if (beeCollecting && !beePollinating && isTamedBee() && getTarget() == null) {
-                getNavigation().moveTo(getNavigation().createPath(getDropPoint().above(), 0), 1D);
-
-                if (distanceToSqr(getDropPoint().getCenter()) <= 1D) {
-                    if (getNectarPoints() > 0)
-                        addHoneyToInventory(getDropPoint());
-                    setBeeCollecting(getNectarPoints() > 0);
-                    getNavigation().stop();
-                }
-            }
+            if (beeCollecting && !beePollinating && getTarget() == null) deliverNectar();
 
             if (isInWater())
                 getNavigation().moveTo(getX(), getY() + 1D, getZ(), 0.5D);
         }
     }
 
+    private void deliverNectar() {
+        if (dropPoint == null || !dropPoint.dimension().equals(level().dimension())) {
+            setBeeCollecting(false);
+            getNavigation().stop();
+            return;
+        }
+        BlockPos home = dropPoint.pos();
+        if (!level().hasChunkAt(home)) return;
+        if (!(level().getBlockEntity(home) instanceof HoneyCombBlockEntity)) {
+            dropPoint = null;
+            setBeeCollecting(false);
+            getNavigation().stop();
+            return;
+        }
+        if (distanceToSqr(home.getCenter()) <= 1D) {
+            if (getNectarPoints() > 0) addHoneyToInventory(home);
+            setBeeCollecting(getNectarPoints() > 0);
+            getNavigation().stop();
+        } else {
+            getNavigation().moveTo(getNavigation().createPath(home.above(), 0), 1D);
+        }
+    }
+
     private void addHoneyToInventory(BlockPos pos) {
-        if (!(level().getBlockEntity(pos) instanceof HoneyCombBlockEntity)) return;
         var target = level().getCapability(Capabilities.Item.BLOCK, pos, Direction.UP);
         if (target == null) return;
         int inserted;
@@ -175,7 +186,7 @@ public class WorkerBee extends Animal {
     }
 
     public void setBeeCollecting(boolean state) {
-        beeCollecting = state;
+        beeCollecting = state && isTamedBee() && dropPoint != null && dropPoint.dimension().equals(level().dimension());
     }
 
     @Override
@@ -226,27 +237,22 @@ public class WorkerBee extends Animal {
             return InteractionResult.SUCCESS;
         }
 
-        if (!stack.isEmpty() && stack.getItem() == ModItems.BEE_TAMING_AMULET.get() && stack.has(ModDataComponents.BEE_TAMING_AMULET)) {
+        if (stack.is(ModItems.BEE_TAMING_AMULET)) {
+            GlobalPos target = stack.get(ModDataComponents.BEE_TAMING_AMULET);
+            if (target == null || !target.dimension().equals(level().dimension())) return InteractionResult.FAIL;
             if (!level().isClientSide()) {
-                BlockPos dataBlockPos = stack.getComponents().get(ModDataComponents.BEE_TAMING_AMULET.get());
-                setDropPoint(dataBlockPos);
+                if (!level().hasChunkAt(target.pos()) || !(level().getBlockEntity(target.pos()) instanceof HoneyCombBlockEntity)) return InteractionResult.FAIL;
+                dropPoint = target;
                 setTameState(true);
+                setBeeCollecting(getNectarPoints() > 0);
                 goalSelector.removeGoal(aiFlyingWander);
+                getNavigation().stop();
                 setTarget(null);
+                level().broadcastEntityEvent(this, (byte) 18);
             }
-            level().broadcastEntityEvent(this, (byte) 18);
-            player.swing(hand);
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
-    }
-
-    public BlockPos getDropPoint() {
-        return entityData.get(DROP_POINT);
-    }
-
-    public void setDropPoint(BlockPos pos) {
-        entityData.set(DROP_POINT, pos.immutable());
     }
 
     public void setTameState(boolean state) {
@@ -275,7 +281,7 @@ public class WorkerBee extends Animal {
         super.addAdditionalSaveData(output);
         output.putInt("nectarPoints", getNectarPoints());
         output.putBoolean("tameState", isTamedBee());
-        output.store("dropPoint", BlockPos.CODEC, getDropPoint());
+        if (dropPoint != null) output.store("dropPoint", GlobalPos.CODEC, dropPoint);
     }
 
     @Override
@@ -283,8 +289,7 @@ public class WorkerBee extends Animal {
         super.readAdditionalSaveData(input);
         setNectarPoints(input.getIntOr("nectarPoints", 0));
         setTameState(input.getBooleanOr("tameState", false));
-        Optional<BlockPos> dropPoint = input.read("dropPoint", BlockPos.CODEC);
-        setDropPoint(dropPoint.orElse(BlockPos.ZERO));
+        dropPoint = input.read("dropPoint", GlobalPos.CODEC).orElse(null);
         setBeeCollecting(isTamedBee() && getNectarPoints() > 0);
     }
 

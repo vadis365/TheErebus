@@ -1,5 +1,6 @@
 package erebus.datagen.advancement;
 
+import erebus.block.GaeanKeystoneBlock;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.item.ModItems;
 import net.minecraft.advancements.AdvancementHolder;
@@ -8,6 +9,7 @@ import net.minecraft.advancements.criterion.BlockPredicate;
 import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger;
 import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -67,7 +69,8 @@ public class PortalAdvancements extends ModAdvancementsHelper {
                 "portal",
                 "portal_activate",
                 ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
-                        LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(blocks, ModBlocks.GAEAN_KEYSTONE.get())),
+                        LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(blocks, ModBlocks.GAEAN_KEYSTONE.get())
+                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(GaeanKeystoneBlock.ACTIVE, true))),
                         ItemPredicate.Builder.item().of(items, ModItems.PORTAL_ACTIVATOR.get())
                 )
         );

@@ -7,6 +7,7 @@ import erebus.registries.data.tags.ModItemTags;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -17,6 +18,7 @@ public final class GliderItem extends Item {
 
     public GliderItem(boolean powered) {
         super(new Properties().humanoidArmor(ModArmorMaterials.REIN_EXOSKELETON, ArmorType.CHESTPLATE)
+                .component(DataComponents.GLIDER, Unit.INSTANCE)
                 .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.CHEST)
                         .setEquipSound(ModArmorMaterials.REIN_EXOSKELETON.equipSound())
                         .setAsset(powered ? ModEquipmentAssets.POWERED_GLIDER : ModEquipmentAssets.GLIDER).build())
