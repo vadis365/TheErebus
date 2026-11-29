@@ -22,8 +22,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.access.ItemAccess;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -86,8 +84,7 @@ public class BlenderBlock extends BaseEntityBlock {
     }
 
     private static boolean isBlenderTool(ItemStack stack) {
-        return stack.is(Items.BOOK) || !stack.isEmpty()
-                && ItemAccess.forStack(stack).oneByOne().getCapability(Capabilities.Fluid.ITEM) != null;
+        return stack.is(Items.BOOK) || FluidJarBlock.isFluidContainer(stack);
     }
 
     @Override

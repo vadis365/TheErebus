@@ -7,6 +7,7 @@ import erebus.registries.blocks.ModBlockEntities;
 import erebus.registries.blocks.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -24,10 +25,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
+import java.util.UUID;
+
 public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implements MenuProvider {
     private boolean extending;
     private Direction deployedDirection = Direction.NORTH;
     private int deployedLength;
+    private UUID deployment = UUID.randomUUID();
+    private boolean checkSavedDirection;
 
     public BambooExtenderBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.BAMBOO_EXTENDER.get(), 6, pos, state);
@@ -37,6 +42,10 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
         if (!(entity instanceof BambooExtenderBlockEntity tile)) return;
         Direction facing = state.getValue(BambooExtender.FACING);
         tile.setExtending(state.getValue(BambooExtender.POWERED));
+        if (tile.checkSavedDirection) {
+            tile.resolveSavedDirection(level, pos);
+            tile.checkSavedDirection = false;
+        }
         if (tile.deployedLength > 0 && (!tile.extending || tile.deployedDirection != facing)) {
             tile.retract(level, pos);
         } else if (tile.extending) {
@@ -50,7 +59,7 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
         while (distance <= deployedLength) {
             BlockPos segment = pos.relative(direction, distance);
             if (!available(level, segment)) return;
-            if (!isOwnedSegment(level, segment, extension)) break;
+            if (!isOwnedSegment(level, segment, extension, distance)) break;
             distance++;
         }
         BlockPos target = pos.relative(direction, distance);
@@ -58,7 +67,8 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
         for (ItemStack stack : getItems()) {
             if (!stack.is(extension.getBlock().asItem())) continue;
             if (level.setBlock(target, extension, 3) && level.getBlockEntity(target) instanceof BambooExtensionBlockEntity segment) {
-                segment.setExtender(pos);
+                if (deployedLength == 0) deployment = UUID.randomUUID();
+                segment.setExtender(deployment, distance);
                 stack.shrink(1);
                 deployedDirection = direction;
                 deployedLength = Math.max(distance, deployedLength);
@@ -70,11 +80,32 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
         }
     }
 
+    private void resolveSavedDirection(Level level, BlockPos pos) {
+        if (hasOwnedSegment(level, pos, deployedDirection)) return;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            if (direction != deployedDirection && hasOwnedSegment(level, pos, direction)) {
+                deployedDirection = direction;
+                setChanged();
+                return;
+            }
+        }
+    }
+
+    private boolean hasOwnedSegment(Level level, BlockPos pos, Direction direction) {
+        var state = extensionState(direction);
+        for (int distance = 1; distance <= deployedLength; distance++) {
+            var segment = pos.relative(direction, distance);
+            if (!available(level, segment)) break;
+            if (isOwnedSegment(level, segment, state, distance)) return true;
+        }
+        return false;
+    }
+
     private void retract(Level level, BlockPos pos) {
         BlockPos tip = pos.relative(deployedDirection, deployedLength);
         if (!available(level, tip)) return;
         BlockState extension = extensionState(deployedDirection);
-        if (!isOwnedSegment(level, tip, extension)) {
+        if (!isOwnedSegment(level, tip, extension, deployedLength)) {
             deployedLength--;
             setChanged();
             return;
@@ -97,10 +128,10 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
         }
     }
 
-    private boolean isOwnedSegment(Level level, BlockPos segment, BlockState state) {
+    private boolean isOwnedSegment(Level level, BlockPos segment, BlockState state, int distance) {
         return level.getBlockState(segment) == state
                 && level.getBlockEntity(segment) instanceof BambooExtensionBlockEntity blockEntity
-                && blockEntity.belongsTo(worldPosition);
+                && blockEntity.belongsTo(deployment, distance);
     }
 
     private static BlockState extensionState(Direction direction) {
@@ -126,6 +157,8 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
         output.putBoolean("extending", extending);
         if (deployedLength > 0) {
             output.putInt("deployed_length", deployedLength);
+            output.store("deployment", UUIDUtil.CODEC, deployment);
+            output.store("facing_at_save", Direction.CODEC, getBlockState().getValue(BambooExtender.FACING));
             output.store("deployed_direction", Direction.CODEC, deployedDirection);
         }
     }
@@ -135,7 +168,12 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
         super.loadAdditional(input);
         extending = input.getBooleanOr("extending", false);
         deployedLength = Math.max(0, input.getIntOr("deployed_length", 0));
-        deployedDirection = input.read("deployed_direction", Direction.CODEC).orElse(getBlockState().getValue(BambooExtender.FACING));
+        var facing = getBlockState().getValue(BambooExtender.FACING);
+        var savedFacing = input.read("facing_at_save", Direction.CODEC).orElse(facing);
+        deployedDirection = input.read("deployed_direction", Direction.CODEC).orElse(savedFacing);
+        checkSavedDirection = deployedLength > 0 && deployedDirection != savedFacing && deployedDirection.getAxis().isHorizontal();
+        if (deployedDirection == savedFacing) deployedDirection = facing;
+        deployment = input.read("deployment", UUIDUtil.CODEC).orElseGet(UUID::randomUUID);
     }
 
     @Override

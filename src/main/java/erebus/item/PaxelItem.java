@@ -101,55 +101,51 @@ public class PaxelItem extends Item {
 
         if (playerHasShieldUseIntent(context)) {
             return InteractionResult.PASS;
-        } else {
-            if (context.getClickedFace() == Direction.DOWN) {
-                return InteractionResult.PASS;
-            } else {
-                Player player = context.getPlayer();
-                BlockState shovelState = state.getToolModifiedState(context, ItemAbilities.SHOVEL_FLATTEN, false);
-                BlockState path;
+        }
+        Player player = context.getPlayer();
+        BlockState shovelState = state.getToolModifiedState(context, ItemAbilities.SHOVEL_FLATTEN, false);
+        BlockState path;
 
-                Optional<BlockState> checkAxe = this.evaluateNewBlockState(level, pos, player, level.getBlockState(pos), context);
+        Optional<BlockState> checkAxe = this.evaluateNewBlockState(level, pos, player, state, context);
 
-                if (checkAxe.isEmpty()) {
-                    if (shovelState != null && level.getBlockState(pos.above()).isAir()) {
-                        level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
-                        path = shovelState;
-                    } else if ((path = state.getToolModifiedState(context, ItemAbilities.SHOVEL_DOUSE, false)) != null && !level.isClientSide()) {
-                        level.levelEvent(null, 1009, pos, 0);
-                    }
+        if (checkAxe.isEmpty()) {
+            if (context.getClickedFace() == Direction.DOWN) return InteractionResult.PASS;
+            if (shovelState != null && level.getBlockState(pos.above()).isAir()) {
+                level.playSound(player, pos, SoundEvents.SHOVEL_FLATTEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+                path = shovelState;
+            } else if ((path = state.getToolModifiedState(context, ItemAbilities.SHOVEL_DOUSE, false)) != null && !level.isClientSide()) {
+                level.levelEvent(null, 1009, pos, 0);
+            }
 
-                    if (path != null) {
-                        if (!level.isClientSide()) {
-                            level.setBlock(pos, path, 11);
-                            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, path));
-
-                            if (player != null) {
-                                context.getItemInHand().hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
-                            }
-                        }
-
-                        return InteractionResult.SUCCESS;
-                    } else {
-                        return InteractionResult.PASS;
-                    }
-                } else {
-                    ItemStack stack = context.getItemInHand();
-
-                    if (player instanceof ServerPlayer) {
-                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
-                    }
-
-                    level.setBlock(pos, checkAxe.get(), 11);
-                    level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, checkAxe.get()));
+            if (path != null) {
+                if (!level.isClientSide()) {
+                    level.setBlock(pos, path, 11);
+                    level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, path));
 
                     if (player != null) {
-                        stack.hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
+                        context.getItemInHand().hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
                     }
-
-                    return InteractionResult.SUCCESS;
                 }
+
+                return InteractionResult.SUCCESS;
+            } else {
+                return InteractionResult.PASS;
             }
+        } else {
+            ItemStack stack = context.getItemInHand();
+
+            if (player instanceof ServerPlayer) {
+                CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer) player, pos, stack);
+            }
+
+            level.setBlock(pos, checkAxe.get(), 11);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, checkAxe.get()));
+
+            if (player != null) {
+                stack.hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
+            }
+
+            return InteractionResult.SUCCESS;
         }
     }
 }

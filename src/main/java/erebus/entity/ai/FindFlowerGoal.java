@@ -4,6 +4,7 @@ import erebus.utils.Spiral;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -18,6 +19,8 @@ public abstract class FindFlowerGoal extends Goal {
      * The bigger you make this value the faster the AI will be. But performance will also decrease so be sensible
      */
     private static final int CHECKS_PER_TICK = 6;
+    private static final int POLLINATION_PROGRESS_PER_TICK = 6;
+    private static final int APPROACH_TIMEOUT = 100;
     private static final List<Point> SPIRAL = new Spiral(32, 32).spiral();
     protected final Mob entity;
     private final int collectSpeed;
@@ -28,6 +31,7 @@ public abstract class FindFlowerGoal extends Goal {
     protected boolean hasTarget;
     private int spiralIndex;
     private int collectTicks;
+    private int approachTicks;
 
     public FindFlowerGoal(Mob entity, BlockState state, int pollinateSpeed) {
         this.entity = entity;
@@ -40,7 +44,25 @@ public abstract class FindFlowerGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return !hasTarget && collectTicks == 0;
+        if (!isEntityReady()) return false;
+        var level = entity.level();
+        var origin = entity.blockPosition();
+        for (int i = 0; i < CHECKS_PER_TICK; i++) {
+            Point offset = SPIRAL.get(spiralIndex);
+            spiralIndex = (spiralIndex + 1) % SPIRAL.size();
+            var column = origin.offset(offset.x, 0, offset.y);
+            if (!level.hasChunkAt(column)) continue;
+            for (int y = 15; y >= -16; y--) {
+                var pos = column.above(y);
+                if (!canPolinate(level.getBlockState(pos))) continue;
+                flowerX = pos.getX();
+                flowerY = pos.getY();
+                flowerZ = pos.getZ();
+                hasTarget = true;
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -57,70 +79,37 @@ public abstract class FindFlowerGoal extends Goal {
     public void stop() {
         hasTarget = false;
         collectTicks = 0;
+        approachTicks = 0;
         entity.getNavigation().stop();
         pollinationInterupted();
     }
 
     public void tick() {
-        if (!isEntityReady() || hasTarget && !canPolinate(getTargetBlock())) {
+        if (!canContinueToUse()) {
             stop();
             return;
         }
-        int xCoord = entity.blockPosition().getX();
-        int yCoord = entity.blockPosition().getY();
-        int zCoord = entity.blockPosition().getZ();
-
-        for (int i = 0; i < CHECKS_PER_TICK; i++)
-            if (!hasTarget) {
-                increment();
-
-                Point p = getNextPoint();
-                for (int y = -16; y < 16; y++)
-                    if (canPolinate(entity.level().getBlockState(new BlockPos(xCoord + p.x, yCoord + y, zCoord + p.y)))) {
-                        flowerX = xCoord + p.x;
-                        flowerY = yCoord + y;
-                        flowerZ = zCoord + p.y;
-                        hasTarget = true;
-                    }
-            } else if (isEntityReady()) {
-                AABB blockbounds = getBlockAABB(flowerX, flowerY, flowerZ);
-                boolean flag = entity.getBoundingBox().maxY >= blockbounds.minY && entity.getBoundingBox().minY <= blockbounds.maxY + 0.25D && entity.getBoundingBox().maxX >= blockbounds.minX && entity.getBoundingBox().minX <= blockbounds.maxX && entity.getBoundingBox().maxZ >= blockbounds.minZ && entity.getBoundingBox().minZ <= blockbounds.maxZ;
-                if (!flag && canPolinate(getTargetBlock()))
-                    moveToLocation();
-                entity.getLookControl().setLookAt(flowerX + 0.5D, flowerY + 0.5D, flowerZ + 0.5D, 30.0F, 8.0F);
-
-                if (flag && canPolinate(getTargetBlock())) {
-                    entity.getNavigation().stop();
-                    prepareToPollinate();
-                    collectTicks++;
-
-                    if (collectSpeed <= collectTicks) {
-                        hasTarget = false;
-                        collectTicks = 0;
-                        afterPollination();
-                        return;
-                    }
-                } else if (collectTicks > 0) {
-                    stop();
-                    return;
-                }
-            }
-    }
-
-
-    private void increment() {
-        spiralIndex++;
-        if (spiralIndex >= SPIRAL.size())
-            spiralIndex = 0;
-    }
-
-    private Point getNextPoint() {
-        return SPIRAL.get(spiralIndex);
+        entity.getLookControl().setLookAt(flowerX + 0.5D, flowerY + 0.5D, flowerZ + 0.5D, 30.0F, 8.0F);
+        var flowerBounds = new AABB(flowerX, flowerY, flowerZ, flowerX + 1, flowerY + 1.25, flowerZ + 1);
+        if (!entity.getBoundingBox().intersects(flowerBounds)) {
+            boolean needsPath = approachTicks == 0 || entity.getNavigation().isDone();
+            if (collectTicks > 0 || approachTicks++ >= APPROACH_TIMEOUT || needsPath && !moveToLocation()) stop();
+            return;
+        }
+        entity.getNavigation().stop();
+        prepareToPollinate();
+        collectTicks += POLLINATION_PROGRESS_PER_TICK;
+        if (collectTicks >= collectSpeed) {
+            hasTarget = false;
+            collectTicks = 0;
+            approachTicks = 0;
+            afterPollination();
+        }
     }
 
     public BlockState getTargetBlock() {
-        BlockState state = entity.level().getBlockState(new BlockPos(flowerX, flowerY, flowerZ));
-        return state;
+        var pos = new BlockPos(flowerX, flowerY, flowerZ);
+        return entity.level().hasChunkAt(pos) ? entity.level().getBlockState(pos) : Blocks.AIR.defaultBlockState();
     }
 
     protected boolean canPolinate(BlockState state) {
@@ -129,7 +118,7 @@ public abstract class FindFlowerGoal extends Goal {
 
     protected abstract boolean isEntityReady();
 
-    protected abstract void moveToLocation();
+    protected abstract boolean moveToLocation();
 
     protected abstract void prepareToPollinate();
 
@@ -137,7 +126,4 @@ public abstract class FindFlowerGoal extends Goal {
 
     protected abstract void afterPollination();
 
-    protected AABB getBlockAABB(int x, int y, int z) {
-        return new AABB(flowerX, flowerY, flowerZ, flowerX + 1.0D, flowerY + 1.0D, flowerZ + 1.0D);
-    }
 }

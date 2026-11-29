@@ -32,15 +32,23 @@ public final class AdaptedStructureTerrain {
     }
 
     public static boolean clearable(BlockState state, int aboveFloor) {
+        return clearable(state, aboveFloor, MAX_CUT);
+    }
+
+    static boolean clearable(BlockState state, int aboveFloor, int maxCut) {
         return !state.hasBlockEntity() && (state.isAir()
                 || (state.canBeReplaced() || state.getBlock() instanceof VegetationBlock
                 || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS))
                 && state.getFluidState().isEmpty()
-                || aboveFloor <= MAX_CUT && (ground(state) || state.getFluidState().is(FluidTags.WATER)));
+                || aboveFloor <= maxCut && (ground(state) || state.getFluidState().is(FluidTags.WATER)));
     }
 
     public static boolean supported(BlockPos floor, Function<BlockPos, BlockState> blocks, Predicate<BlockPos> inBounds) {
-        for (int depth = 0; depth <= MAX_FILL; depth++) {
+        return supported(floor, blocks, inBounds, MAX_FILL);
+    }
+
+    static boolean supported(BlockPos floor, Function<BlockPos, BlockState> blocks, Predicate<BlockPos> inBounds, int maxFill) {
+        for (int depth = 0; depth <= maxFill; depth++) {
             var pos = floor.below(depth);
             if (!inBounds.test(pos)) return false;
             var state = blocks.apply(pos);
@@ -52,8 +60,13 @@ public final class AdaptedStructureTerrain {
 
     public static void prepareColumn(WorldGenLevel level, BoundingBox clip, BlockPos floor, int clearance,
                                      BlockState surface, BlockState fill) {
+        prepareColumn(level, clip, floor, clearance, MAX_FILL, MAX_CUT, surface, fill);
+    }
+
+    static void prepareColumn(WorldGenLevel level, BoundingBox clip, BlockPos floor, int clearance, int maxFill, int maxCut,
+                              BlockState surface, BlockState fill) {
         if (!clip.isInside(floor)) return;
-        for (int depth = 0; depth <= MAX_FILL; depth++) {
+        for (int depth = 0; depth <= maxFill; depth++) {
             var target = floor.below(depth);
             if (level.isOutsideBuildHeight(target)) break;
             var current = level.getBlockState(target);
@@ -64,7 +77,7 @@ public final class AdaptedStructureTerrain {
         for (int height = 1; height <= clearance; height++) {
             var target = floor.above(height);
             var current = level.getBlockState(target);
-            if (!current.isAir() && clearable(current, height))
+            if (!current.isAir() && clearable(current, height, maxCut))
                 level.setBlock(target, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }

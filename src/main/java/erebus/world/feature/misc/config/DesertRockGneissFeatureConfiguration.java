@@ -1,6 +1,7 @@
 package erebus.world.feature.misc.config;
 
 import erebus.registries.blocks.ModBlocks;
+import erebus.world.feature.structure.AntlionDungeon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -9,6 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashMap;
@@ -29,6 +31,7 @@ public class DesertRockGneissFeatureConfiguration extends Feature<NoneFeatureCon
         BlockPos pos = context.origin();
         RandomSource random = context.random();
 
+        if (AntlionDungeon.overlaps(level, BoundingBox.fromCorners(pos.offset(-3, 0, -3), pos.offset(3, 5, 3)))) return false;
         for (int x = pos.getX() - 3; x <= pos.getX() + 3; x++) {
             for (int z = pos.getZ() - 3; z <= pos.getZ() + 3; z++) {
                 var ground = new BlockPos(x, pos.getY(), z);
@@ -93,13 +96,13 @@ public class DesertRockGneissFeatureConfiguration extends Feature<NoneFeatureCon
     }
 
     private void generateEllipsoidAt(Map<BlockPos, BlockState> planned, RandomSource random, int x, int y, int z, float randX, float randY, float randZ) {
-        for (float xf = x - randX; xf <= x + randX; xf++) {
-            for (float zf = z - randZ; zf <= z + randZ; zf++) {
-                for (float yf = y - randY; yf <= y + randY; yf++) {
-                    double a = Math.pow(xf - x, 2) / (randX * randX);
-                    double b = Math.pow(yf - y, 2) / (randY * randY);
-                    double c = Math.pow(zf - z, 2) / (randZ * randZ);
-                    BlockPos pos = new BlockPos((int) Math.floor(xf), (int) Math.floor(yf), (int) Math.floor(zf));
+        for (double xf = -randX; xf <= randX; xf++) {
+            for (double zf = -randZ; zf <= randZ; zf++) {
+                for (double yf = -randY; yf <= randY; yf++) {
+                    double a = xf * xf / (randX * randX);
+                    double b = yf * yf / (randY * randY);
+                    double c = zf * zf / (randZ * randZ);
+                    BlockPos pos = new BlockPos(x + (int) Math.floor(xf), y + (int) Math.floor(yf), z + (int) Math.floor(zf));
                     if (a + b + c <= 1.1) {
                         BlockState state = random.nextInt(6) == 0 ? ModBlocks.GNEISS_VENT.get().defaultBlockState() : ModBlocks.GNEISS.get().defaultBlockState();
                         planned.put(pos, state);

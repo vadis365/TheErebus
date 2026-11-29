@@ -57,6 +57,7 @@ public class SmoothieRecipe implements Recipe<SmoothieRecipeInput> {
     protected final CommonInfo info;
     protected final CraftingRecipe.CraftingBookInfo bookInfo;
     private final ItemStackTemplate result;
+    private ItemStack validatedResult;
     private final List<Ingredient> ingredients;
     private final List<SizedFluidIngredient> fluidIngredients;
 
@@ -85,7 +86,7 @@ public class SmoothieRecipe implements Recipe<SmoothieRecipeInput> {
 
     @Override
     public boolean matches(@NotNull SmoothieRecipeInput input, @NotNull Level level) {
-        return itemConsumption(input) != null && fluidConsumption(input) != null;
+        return itemConsumption(input) != null && fluidConsumption(input) != null && !validatedResult().isEmpty();
     }
 
     public int[] itemConsumption(SmoothieRecipeInput input) {
@@ -146,9 +147,20 @@ public class SmoothieRecipe implements Recipe<SmoothieRecipeInput> {
                 .anyMatch(recipe -> recipe.value().getContainerIngredient().test(stack));
     }
 
+    public static boolean isIngredient(RecipeMap recipes, ItemStack stack) {
+        return recipes.byType(ModCustomRecipes.SMOOTHIE_RECIPE.get()).stream()
+                .anyMatch(recipe -> recipe.value().getItemIngredients().stream().anyMatch(ingredient -> ingredient.test(stack)));
+    }
+
     @Override
     public @NonNull ItemStack assemble(SmoothieRecipeInput input) {
-        return result.create();
+        return validatedResult().copy();
+    }
+
+    private ItemStack validatedResult() {
+        // Recipe decoding can precede item component binding.
+        if (validatedResult == null) validatedResult = result.create();
+        return validatedResult;
     }
 
     @Override

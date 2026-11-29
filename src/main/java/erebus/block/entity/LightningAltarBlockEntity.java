@@ -1,12 +1,10 @@
 package erebus.block.entity;
 
-import erebus.block.altars.AltarAbstract;
 import erebus.client.particle.ClientParticles;
 import erebus.network.client.AltarAnimationTimerPacket;
 import erebus.network.client.LightningAltarRenderPacket;
 import erebus.registries.ModSounds;
 import erebus.registries.blocks.ModBlockEntities;
-import erebus.registries.blocks.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -36,6 +34,7 @@ public class LightningAltarBlockEntity extends AltarAbstractBlockEntity {
         if (blockEntity instanceof LightningAltarBlockEntity altar) {
             altar.prevAnimationTicks = altar.animationTicks;
             if (!level.isClientSide()) {
+                if (altar.lowerOrRestoreBase()) return;
                 if (altar.spawnTicks > 0) altar.spawnTicks--;
                 if (altar.active) {
                     if (altar.animationTicks == 20)
@@ -43,12 +42,7 @@ public class LightningAltarBlockEntity extends AltarAbstractBlockEntity {
                     if (altar.animationTicks < 20)
                         altar.animationTicks++;
                 }
-                if (!altar.active) {
-                    if (altar.animationTicks > 0)
-                        altar.animationTicks--;
-                    if (altar.animationTicks == 1)
-                        level.setBlockAndUpdate(pos, ModBlocks.ALTAR_BASE.get().defaultBlockState().setValue(AltarAbstract.FACING, altar.getBlockState().getValue(AltarAbstract.FACING)));
-                }
+
                 if (altar.active && altar.spawnTicks == 0) {
                     altar.setActive(false);
                     level.playSound(null, pos, ModSounds.ALTAR_CHANGE_STATE.get(), SoundSource.BLOCKS, 1.0F, 1.3F);
@@ -103,11 +97,10 @@ public class LightningAltarBlockEntity extends AltarAbstractBlockEntity {
                 if (entity != null)
                     if (entity instanceof LivingEntity target)
                         if (target.is(EntityTypeTags.ARTHROPOD) && entity.invulnerableTime == 0) {
-                            float a = (float) entity.getX();
-                            float b = (float) (entity.getY() + entity.getBbHeight() * 0.5F);
-                            float c = (float) entity.getZ();
-
-                            targetVector = new Vector3f().add(a - getBlockPos().getX() - 0.5F, b - getBlockPos().getY() - 1.6F, c - getBlockPos().getZ() - 0.5F);
+                            BlockPos origin = getBlockPos();
+                            targetVector = new Vector3f((float) (entity.getX() - origin.getX() - 0.5D),
+                                    (float) (entity.getY() + entity.getBbHeight() * 0.5D - origin.getY() - 1.6D),
+                                    (float) (entity.getZ() - origin.getZ() - 0.5D));
 
                             PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) level, net.minecraft.world.level.ChunkPos.containing(getBlockPos()),
                                     new LightningAltarRenderPacket(

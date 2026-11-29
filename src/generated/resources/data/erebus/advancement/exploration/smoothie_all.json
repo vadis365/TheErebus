@@ -71,6 +71,26 @@
       },
       "trigger": "minecraft:inventory_changed"
     },
+    "has_melonade": {
+      "conditions": {
+        "items": [
+          {
+            "items": "erebus:melonade"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_melonade_sparkly": {
+      "conditions": {
+        "items": [
+          {
+            "items": "erebus:melonade_sparkly"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "has_money_honey": {
       "conditions": {
         "items": [
@@ -144,6 +164,12 @@
     ],
     [
       "has_bryufs_brew"
+    ],
+    [
+      "has_melonade"
+    ],
+    [
+      "has_melonade_sparkly"
     ]
   ],
   "sends_telemetry_event": true

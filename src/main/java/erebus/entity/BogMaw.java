@@ -71,7 +71,7 @@ public class BogMaw extends Monster {
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         if (!(target instanceof LivingEntity living) || !getSensing().hasLineOfSight(living)
-                || !living.hurtServer(level, damageSources().cactus(), 4)) return false;
+                || !living.hurtServer(level, damageSources().mobAttack(this), 4)) return false;
         living.addEffect(new MobEffectInstance(MobEffects.POISON, 50, 0), this);
         living.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 50, 0), this);
         return true;

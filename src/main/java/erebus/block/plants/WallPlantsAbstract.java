@@ -14,6 +14,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -75,6 +77,16 @@ public abstract class WallPlantsAbstract extends DirectionalBlock implements ISh
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction direction = context.getClickedFace();
         return this.defaultBlockState().setValue(FACING, direction);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
     @Override
@@ -145,8 +157,6 @@ public abstract class WallPlantsAbstract extends DirectionalBlock implements ISh
             if (!level.getBlockTicks().hasScheduledTick(pos, this))
                 level.scheduleTick(pos, this, getScheduledTickRate());
 
-        random.nextInt(25);
-
         BlockPos.MutableBlockPos checkPos = new BlockPos.MutableBlockPos();
         byte radius = 2;
         int maxNearby = 6;
@@ -173,6 +183,7 @@ public abstract class WallPlantsAbstract extends DirectionalBlock implements ISh
                     level.setBlockAndUpdate(blockToGrowOnPos.relative(randomiseSide), this.defaultBlockState().setValue(FACING, randomiseSide));
             }
         }
+        if (random.nextInt(25) == 0) level.removeBlock(pos, false);
     }
 
     private void tickNatural(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {

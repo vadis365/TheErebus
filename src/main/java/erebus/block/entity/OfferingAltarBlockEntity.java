@@ -1,6 +1,6 @@
 package erebus.block.entity;
 
-import erebus.network.client.OfferingAltarTimerPacket;
+import erebus.client.particle.ClientParticles;
 import erebus.recipes.altar.MultiStackInput;
 import erebus.recipes.altar.OfferingAltarRecipe;
 import erebus.registries.ModCustomRecipes;
@@ -14,15 +14,20 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
+import net.neoforged.neoforge.transfer.transaction.RootCommitJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
@@ -39,7 +44,10 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
     public int prevRotation;
     public boolean isCrafting = false;
     protected ItemStack output;
+    private final RootCommitJournal inventoryChanges = new RootCommitJournal(this::updateBlockWhenChanged);
     private Identifier activeRecipe;
+    private OfferingAltarRecipe lastResultRecipe;
+    private ItemStack lastRecipeResult = ItemStack.EMPTY;
     private List<ItemStack> batchInputs = List.of();
 
     public OfferingAltarBlockEntity(BlockPos pos, BlockState state) {
@@ -53,20 +61,39 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
                 altar.prevRotation = altar.rotation;
                 altar.prevTime = altar.time;
                 altar.rotation += 2;
+                if (level.getGameTime() % 2 == 0) {
+                    for (int slot = 0; slot < 3 && altar.getItem(3).isEmpty(); slot++) {
+                        ItemStack ingredient = altar.getItem(slot);
+                        if (ingredient.isEmpty()) continue;
+                        var particle = ingredient.is(Items.DIAMOND) ? ClientParticles.ParticleType.SWAMPFLAME
+                                : ingredient.is(Items.EMERALD) ? ClientParticles.ParticleType.SWAMPFLAME_GREEN
+                                : ingredient.is(Blocks.OBSIDIAN.asItem()) ? ClientParticles.ParticleType.SWAMPFLAME_PURPLE
+                                : ClientParticles.ParticleType.FLAME;
+                        double angle = Math.toRadians(120 * (slot + 1) + altar.rotation);
+                        double radius = Math.cos(Math.toRadians(altar.time));
+                        ClientParticles.spawnParticles(particle, pos.getX() + 0.5 + Math.cos(angle) * radius,
+                                pos.getY() + 1.5 + (level.getRandom().nextDouble() - 0.5) * 0.1,
+                                pos.getZ() + 0.5 - Math.sin(angle) * radius, 0, 0, 0);
+                    }
+                }
                 if (altar.rotation >= 360) {
                     altar.rotation -= 360;
                     altar.prevRotation -= 360;
                 }
                 if (altar.isCrafting)
-                    altar.time++;
+                    altar.time = Math.min(MAX_TIME, altar.time + 1);
                 else
                     altar.time = 0;
             } else {
                 MultiStackInput input = new MultiStackInput(altar.getItems().subList(0, 3));
                 RecipeHolder<OfferingAltarRecipe> recipe = altar.getItem(3).isEmpty()
                         ? altar.quickCheck.getRecipeFor(input, (ServerLevel) level).orElse(null) : null;
-                // Rebuild the derived result after loading, and never replace an uncollected reward.
-                ItemStack result = recipe == null ? ItemStack.EMPTY : recipe.value().assemble(input);
+                OfferingAltarRecipe match = recipe == null ? null : recipe.value();
+                if (match != altar.lastResultRecipe) {
+                    altar.lastResultRecipe = match;
+                    altar.lastRecipeResult = match == null ? ItemStack.EMPTY : match.assemble(input);
+                }
+                ItemStack result = altar.lastRecipeResult;
                 if (result.isEmpty()) {
                     altar.output = ItemStack.EMPTY;
                     altar.activeRecipe = null;
@@ -89,11 +116,8 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
                     altar.output = result;
                     altar.isCrafting = true;
                     altar.time = Math.min(MAX_TIME, altar.time + 1);
-                    altar.setChanged();
+                    level.blockEntityChanged(pos);
                     if (starting) altar.updateBlockWhenChanged();
-                    PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) level,
-                            net.minecraft.world.level.ChunkPos.containing(pos),
-                            new OfferingAltarTimerPacket(pos.getX(), pos.getY(), pos.getZ(), altar.time, true));
                     if (altar.time == 90 || altar.time == 270 || altar.time == 450)
                         level.levelEvent(2011, pos.above(), 15);
                     if (altar.time >= MAX_TIME) {
@@ -101,8 +125,12 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
                         altar.getItems().set(3, altar.output.copy());
                         for (int i = 0; i < 3; i++) {
                             var stack = altar.getItem(i);
-                            stack.shrink(1);
-                            if (stack.isEmpty()) altar.getItems().set(i, ItemStack.EMPTY);
+                            if (stack.isEmpty()) continue;
+                            var template = stack.getCraftingRemainder();
+                            var remainder = template == null ? ItemStack.EMPTY : template.create();
+                            altar.getItems().set(i, remainder.copyWithCount(1));
+                            if (remainder.getCount() > 1)
+                                Block.popResource(level, pos.above(), remainder.copyWithCount(remainder.getCount() - 1));
                         }
                         altar.output = ItemStack.EMPTY;
                         altar.activeRecipe = null;
@@ -200,8 +228,42 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
 
     @Override
     public void setItem(int slot, ItemStack stack) {
-        super.setItem(slot, stack);
-        updateBlockWhenChanged();
+        setItem(slot, stack, false);
+    }
+
+    @Override
+    public void setItem(int slot, ItemStack stack, boolean insideTransaction) {
+        getItems().set(slot, stack.getCount() > 1 && slot < 3 ? stack.copyWithCount(1) : stack);
+        if (!insideTransaction) updateBlockWhenChanged();
+    }
+
+    @Override
+    public void onTransfer(int slot, int amount, TransactionContext transaction) {
+        inventoryChanges.updateSnapshots(transaction);
+    }
+
+    public WorldlyContainerWrapper itemHandler(Direction side) {
+        return new WorldlyContainerWrapper(this, side) {
+            @Override
+            public long getCapacityAsLong(int slot, ItemResource resource) {
+                return slot < 3 ? Math.min(1, super.getCapacityAsLong(slot, resource))
+                        : super.getCapacityAsLong(slot, resource);
+            }
+
+            @Override
+            public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+                if (slot < 3) {
+                    if (!getItem(slot).isEmpty()) return 0;
+                    amount = Math.min(1, amount);
+                }
+                return super.insert(slot, resource, amount, transaction);
+            }
+
+            @Override
+            public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+                return slot == 3 ? super.extract(slot, resource, amount, transaction) : 0;
+            }
+        };
     }
 
     @Override
@@ -215,11 +277,6 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
     public void clearContent() {
         super.clearContent();
         updateBlockWhenChanged();
-    }
-
-    @Override
-    public int getMaxStackSize() {
-        return 1;
     }
 
     @Override

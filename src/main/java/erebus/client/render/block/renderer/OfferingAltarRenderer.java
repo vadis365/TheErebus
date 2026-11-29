@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import erebus.Erebus;
 import erebus.block.entity.OfferingAltarBlockEntity;
-import erebus.client.particle.ClientParticles;
 import erebus.client.render.block.model.OfferingAltarModel;
 import erebus.client.render.block.renderer.state.OfferingAltarBlockEntityRenderState;
 import erebus.registries.client.ModBlockEntityRendering;
@@ -22,8 +21,6 @@ import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -48,8 +45,6 @@ public class OfferingAltarRenderer implements BlockEntityRenderer<OfferingAltarB
         state.prevTime = blockEntity.prevTime;
         state.rotation = blockEntity.rotation;
         state.prevRotation = blockEntity.prevRotation;
-        state.random = blockEntity.getLevel().getRandom();
-        state.blockPos = blockEntity.getBlockPos();
 
         for (int c = 0; c < 4; c++) {
             ItemStack stack = blockEntity.getItem(c);
@@ -67,7 +62,6 @@ public class OfferingAltarRenderer implements BlockEntityRenderer<OfferingAltarB
         }
 
         state.canCraft = blockEntity.getItem(3).isEmpty();
-        state.shouldSpawnParticles = blockEntity.getLevel().getGameTime() % 2 == 0;
     }
 
     @Override
@@ -120,11 +114,6 @@ public class OfferingAltarRenderer implements BlockEntityRenderer<OfferingAltarB
                     state.itemStackRenderStates[c].submit(pose, submit, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
                     pose.popPose();
 
-                    double a = -Math.toRadians((float) 120 * (c + 1) + renderRotation - 90);
-                    double offSetX = -Math.sin(a) * Math.cos(Math.toRadians(angle));
-                    double offSetZ = Math.cos(a) * Math.cos(Math.toRadians(angle));
-                    if (state.shouldSpawnParticles)
-                        ClientParticles.spawnParticles(getParticleType(item), state.blockPos.getX() + 0.5F - offSetX, state.blockPos.getY() + 1.5F + (state.random.nextFloat() - state.random.nextFloat()) * 0.1F, state.blockPos.getZ() + 0.5F - offSetZ, 0.0D, 0.0D, 0.0D);
                 }
             }
         } else {
@@ -139,13 +128,4 @@ public class OfferingAltarRenderer implements BlockEntityRenderer<OfferingAltarB
         }
     }
 
-    public ClientParticles.ParticleType getParticleType(ItemStack stack) {
-        if (stack.is(Blocks.OBSIDIAN.asItem()))
-            return ClientParticles.ParticleType.SWAMPFLAME_PURPLE;
-        if (stack.is(Items.DIAMOND))
-            return ClientParticles.ParticleType.SWAMPFLAME;
-        if (stack.is(Items.EMERALD))
-            return ClientParticles.ParticleType.SWAMPFLAME_GREEN;
-        return ClientParticles.ParticleType.FLAME;
-    }
 }

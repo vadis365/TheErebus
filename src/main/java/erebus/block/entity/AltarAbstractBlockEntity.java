@@ -1,5 +1,7 @@
 package erebus.block.entity;
 
+import erebus.block.altars.AltarAbstract;
+import erebus.registries.blocks.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -41,6 +43,16 @@ public abstract class AltarAbstractBlockEntity extends BlockEntity {
         setChanged();
         if (level != null && !level.isClientSide())
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+
+    protected boolean lowerOrRestoreBase() {
+        if (active || (animationTicks == 0 && spawnTicks == 0)) return false;
+        if (animationTicks > 1) {
+            animationTicks--;
+            return false;
+        }
+        return level.setBlockAndUpdate(worldPosition, ModBlocks.ALTAR_BASE.get().defaultBlockState()
+                .setValue(AltarAbstract.FACING, getBlockState().getValue(AltarAbstract.FACING)));
     }
 
     @Override

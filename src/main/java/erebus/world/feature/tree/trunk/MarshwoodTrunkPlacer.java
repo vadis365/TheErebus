@@ -58,7 +58,8 @@ public class MarshwoodTrunkPlacer extends TrunkPlacer {
     }
 
     private int sampleSpread(RandomSource random) {
-        return random.nextInt(heightRandA) + heightRandB;
+        int variation = heightRandA == 0 ? 0 : random.nextInt(heightRandA);
+        return Math.max(1, variation + heightRandB);
     }
 
     private final class Placement {

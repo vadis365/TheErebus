@@ -30,7 +30,7 @@ public record KeyBiomeLayer(List<ResourceKey<Biome>> keyBiomes) implements AreaT
         final Random random = new Random(seed + (x & -4) * 2511L + (z & -4) * 151121L);
         int ox = random.nextInt(2) + 1;
         int oz = random.nextInt(2) + 1;
-        random.setSeed(seed + (x / 8) * 2511L + (z / 8) * 151121L);
+        random.setSeed(seed + Math.floorDiv(x, 8) * 2511L + Math.floorDiv(z, 8) * 151121L);
         int offset = random.nextInt(3);
 
         if ((x & 3) == ox && (z & 3) == oz) {

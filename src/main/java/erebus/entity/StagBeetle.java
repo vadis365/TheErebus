@@ -150,7 +150,7 @@ public class StagBeetle extends TamableAnimal implements PlayerRideable {
             }
             return InteractionResult.SUCCESS;
         }
-        if (isTame() && stack.is(ModItems.BEETLE_RIDING_KIT) && !hasSaddle()) {
+        if (isTame() && isOwnedBy(player) && stack.is(ModItems.BEETLE_RIDING_KIT) && !hasSaddle()) {
             if (!level().isClientSide()) {
                 entityData.set(SADDLED, true);
                 stack.consume(1, player);
@@ -166,7 +166,7 @@ public class StagBeetle extends TamableAnimal implements PlayerRideable {
             }
             return InteractionResult.SUCCESS;
         }
-        if (stack.isEmpty() && hasSaddle() && isTame() && !isVehicle() && !isBaby()) {
+        if (stack.isEmpty() && hasSaddle() && isTame() && isOwnedBy(player) && !isVehicle() && !isBaby()) {
             if (!level().isClientSide()) {
                 setTarget(null);
                 getNavigation().stop();
@@ -184,7 +184,7 @@ public class StagBeetle extends TamableAnimal implements PlayerRideable {
 
     @Override
     public @Nullable LivingEntity getControllingPassenger() {
-        return isTame() && hasSaddle() && getFirstPassenger() instanceof Player player ? player : null;
+        return isTame() && hasSaddle() && getFirstPassenger() instanceof Player player && isOwnedBy(player) ? player : null;
     }
 
     @Override

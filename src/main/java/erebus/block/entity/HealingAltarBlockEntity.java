@@ -1,11 +1,9 @@
 package erebus.block.entity;
 
-import erebus.block.altars.AltarAbstract;
 import erebus.client.particle.ClientParticles;
 import erebus.network.client.AltarAnimationTimerPacket;
 import erebus.registries.ModSounds;
 import erebus.registries.blocks.ModBlockEntities;
-import erebus.registries.blocks.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -34,18 +32,14 @@ public class HealingAltarBlockEntity extends AltarAbstractBlockEntity {
         if (blockEntity instanceof HealingAltarBlockEntity altar) {
             altar.prevAnimationTicks = altar.animationTicks;
             if (!level.isClientSide()) {
+                if (altar.lowerOrRestoreBase()) return;
                 if (altar.spawnTicks > 0) altar.spawnTicks--;
                 if (altar.active) {
                     altar.findPlayerToHeal();
                     if (altar.animationTicks < 20)
                         altar.animationTicks++;
                 }
-                if (!altar.active) {
-                    if (altar.animationTicks > 0)
-                        altar.animationTicks--;
-                    if (altar.animationTicks == 1)
-                        level.setBlockAndUpdate(pos, ModBlocks.ALTAR_BASE.get().defaultBlockState().setValue(AltarAbstract.FACING, altar.getBlockState().getValue(AltarAbstract.FACING)));
-                }
+
                 if (altar.active && altar.spawnTicks == 0) {
                     altar.setActive(false);
                     level.playSound(null, pos, ModSounds.ALTAR_CHANGE_STATE.get(), SoundSource.BLOCKS, 1.0F, 1.3F);

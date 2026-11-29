@@ -3,9 +3,11 @@ package erebus.block.portal;
 import com.mojang.serialization.MapCodec;
 import erebus.block.entity.ErebusPortalBlockEntity;
 import erebus.registries.blocks.ModBlocks;
+import erebus.registries.data.ModAttachmentTypes;
 import erebus.registries.world.ModDimensionRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -60,6 +62,7 @@ public class ErebusPortalBlock extends Block implements Portal, EntityBlock {
             final int atY = y + direction.getStepY();
             final int atZ = z + direction.getStepZ();
             BlockPos neighborPos = new BlockPos(atX, atY, atZ);
+            if (!actualPortal && !level.hasChunkAt(neighborPos)) return false;
             BlockState state = level.getBlockState(neighborPos);
             if (!isSubstrate(state, actualPortal)) {
                 continue;
@@ -69,6 +72,7 @@ public class ErebusPortalBlock extends Block implements Portal, EntityBlock {
             final int opY = y - direction.getStepY();
             final int opZ = z - direction.getStepZ();
             BlockPos opPos = new BlockPos(opX, opY, opZ);
+            if (!actualPortal && !level.hasChunkAt(opPos)) return false;
             BlockState stateOpposite = level.getBlockState(opPos);
 
             if (!isSubstrate(stateOpposite, actualPortal) && !stateOpposite.isCollisionShapeFullBlock(level, opPos)) {
@@ -117,8 +121,14 @@ public class ErebusPortalBlock extends Block implements Portal, EntityBlock {
 
     @Override
     public TeleportTransition getPortalDestination(ServerLevel level, @NonNull Entity entity, @NonNull BlockPos pos) {
-        ResourceKey<Level> dimension = level.dimension() != ModDimensionRegistries.DIMENSION_KEY ? ModDimensionRegistries.DIMENSION_KEY : Level.OVERWORLD;
+        boolean returning = level.dimension() == ModDimensionRegistries.DIMENSION_KEY;
+        GlobalPos origin = returning ? entity.getExistingDataOrNull(ModAttachmentTypes.EREBUS_PORTAL_ORIGIN) : null;
+        ResourceKey<Level> dimension = returning ? (origin == null ? Level.OVERWORLD : origin.dimension()) : ModDimensionRegistries.DIMENSION_KEY;
         ServerLevel server = level.getServer().getLevel(dimension);
+        if (server == null && returning) {
+            origin = null;
+            server = level.getServer().overworld();
+        }
 
         if (server == null) {
             return null;
@@ -126,8 +136,19 @@ public class ErebusPortalBlock extends Block implements Portal, EntityBlock {
 
         WorldBorder border = server.getWorldBorder();
         double scale = DimensionType.getTeleportationScale(level.dimensionType(), server.dimensionType());
-        BlockPos exitPos = border.clampToBounds(pos.getX() * scale, pos.getY(), pos.getZ() * scale);
-        return ErebusPortalForcer.getDestination(server, entity, exitPos);
+        BlockPos exitPos = origin == null ? border.clampToBounds(pos.getX() * scale, pos.getY(), pos.getZ() * scale)
+                : border.clampToBounds(origin.pos().getX(), origin.pos().getY(), origin.pos().getZ());
+        var transition = ErebusPortalForcer.getDestination(server, entity, exitPos);
+        if (transition == null) return null;
+
+        GlobalPos departure = GlobalPos.of(level.dimension(), pos.immutable());
+        TeleportTransition.PostTeleportTransition rememberOrigin = arrived -> {
+            if (returning) arrived.removeData(ModAttachmentTypes.EREBUS_PORTAL_ORIGIN);
+            else arrived.setData(ModAttachmentTypes.EREBUS_PORTAL_ORIGIN, departure);
+        };
+        return new TeleportTransition(transition.newLevel(), transition.position(), transition.deltaMovement(),
+                transition.yRot(), transition.xRot(), transition.missingRespawnBlock(), transition.asPassenger(),
+                transition.relatives(), transition.postTeleportTransition().then(rememberOrigin));
     }
 
     @Override

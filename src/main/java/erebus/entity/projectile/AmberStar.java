@@ -16,11 +16,31 @@ import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.NonNull;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import org.jetbrains.annotations.NotNull;
 
 public class AmberStar extends ThrowableProjectile implements ItemSupplier {
+    private ItemStack castingWand = ItemStack.EMPTY;
+
+    public void setCastingWand(ItemStack wand) {
+        castingWand = wand.copyWithCount(1);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        if (!castingWand.isEmpty()) output.store("casting_wand", ItemStack.CODEC, castingWand);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
+        super.readAdditionalSaveData(input);
+        castingWand = input.read("casting_wand", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+    }
 
     public AmberStar(EntityType<? extends AmberStar> type, Level level) {
         super(type, level);
@@ -38,7 +58,7 @@ public class AmberStar extends ThrowableProjectile implements ItemSupplier {
     protected void onHitBlock(@NotNull BlockHitResult result) {
         if (level().isClientSide()) return;
         BlockPos pos = result.getBlockPos().relative(result.getDirection());
-        if (canPlaceAt(pos)) level().setBlock(pos, ModBlocks.AMBER.get().defaultBlockState(), Block.UPDATE_ALL);
+        if (canPlaceAt(pos, result.getDirection())) level().setBlock(pos, ModBlocks.AMBER.get().defaultBlockState(), Block.UPDATE_ALL);
         discard();
     }
 
@@ -48,7 +68,7 @@ public class AmberStar extends ThrowableProjectile implements ItemSupplier {
         if (level.isClientSide()) return;
         Entity entity = result.getEntity();
         BlockPos pos = entity.blockPosition();
-        if (!(entity instanceof Player) && entity.isAlive() && !entity.isPassenger() && !entity.isVehicle() && canTrap(entity) && canPlaceAt(pos)) {
+        if (!(entity instanceof Player) && entity.isAlive() && !entity.isPassenger() && !entity.isVehicle() && canTrap(entity) && canPlaceAt(pos, Direction.UP)) {
             var previousState = level.getBlockState(pos);
             if (level.setBlock(pos, ModBlocks.PRESERVED_AMBER_GLASS.get().defaultBlockState(), Block.UPDATE_ALL)) {
                 if (level.getBlockEntity(pos) instanceof PreservedBlockEntity preserved && preserved.setTrappedEntity(entity)) {
@@ -61,12 +81,13 @@ public class AmberStar extends ThrowableProjectile implements ItemSupplier {
         discard();
     }
 
-    private boolean canPlaceAt(BlockPos pos) {
-        if (!level().getWorldBorder().isWithinBounds(pos) || !level().getBlockState(pos).canBeReplaced() || level().getBlockState(pos).hasBlockEntity()) return false;
-        if (getOwner() instanceof Player player) {
-            return level().mayInteract(player, pos) && player.mayUseItemAt(pos, Direction.UP, player.getMainHandItem());
+    private boolean canPlaceAt(BlockPos pos, Direction face) {
+        if (!level().isInWorldBounds(pos) || !level().getWorldBorder().isWithinBounds(pos) || !level().getBlockState(pos).canBeReplaced() || level().getBlockState(pos).hasBlockEntity()) return false;
+        Entity caster = getOwner();
+        if (caster instanceof Player player) {
+            return player.level() == level() && level().mayInteract(player, pos) && player.mayUseItemAt(pos, face, castingWand);
         }
-        return true;
+        return castingWand.isEmpty() && (owner == null || caster != null);
     }
 
     private boolean canTrap(Entity entity) {

@@ -95,7 +95,7 @@ public class GaeanKeystoneBlock extends BaseEntityBlock {
         HashSet<AdvancedBlockPos> contig = new HashSet<>();
 
         keystone.iterateCube(min, max, at -> {
-            if (!at.isLeaf()) {
+            if (!at.isLoaded() || !at.isLeaf()) {
                 return false;
             }
             if (badLeaves.contains(at)) {
@@ -149,14 +149,14 @@ public class GaeanKeystoneBlock extends BaseEntityBlock {
             AdvancedBlockPos at = frontier.removeLast();
 
             for (AdvancedBlockPos pos : at.neighbors()) {
-                if (!pos.isLeaf()) {
+                if (!pos.isLoaded() || !pos.isLeaf()) {
                     continue;
                 }
                 if (invalidLeaves.contains(pos)) {
                     return false;
                 }
                 if (contig.add(pos)) {
-                    if (!pos.isValidLeafPortal()) {
+                    if (contig.size() >= MAX_PORTAL_SIZE || !pos.isValidLeafPortal()) {
                         invalidLeaves.addAll(frontier);
                         return false;
                     }

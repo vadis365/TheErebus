@@ -14,6 +14,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.entity.FuelValues;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,13 +31,26 @@ public class BambooCrateItem extends BlockItem {
     }
 
     @Override
+    public boolean canFitInsideContainerItems(ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType, FuelValues fuels) {
+        return stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems().iterator().hasNext()
+                ? 0 : super.getBurnTime(stack, recipeType, fuels);
+    }
+
+    @Override
     public void appendHoverText(ItemStack stack, @NonNull TooltipContext context, @NonNull TooltipDisplay display, Consumer<Component> builder, @NonNull TooltipFlag tooltipFlag) {
-        builder.accept(Component.literal("Stores Items When Broken"));
+        builder.accept(Component.translatable("tooltip.erebus.bamboo_crate.storage"));
         if (stack.has(DataComponents.CONTAINER)) {
             ItemContainerContents contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-            for (int i = 0; i < contents.getSlots(); i++)
-                if (!contents.getStackInSlot(i).isEmpty())
-                    builder.accept(Component.literal("Slot " + (i + 1) + ": " + contents.getStackInSlot(i).getHoverName().getString() + " x " + contents.getStackInSlot(i).getCount()).withStyle(ChatFormatting.GREEN));
+            for (int i = 0; i < contents.getSlots(); i++) {
+                var item = contents.getStackInSlot(i);
+                if (!item.isEmpty()) builder.accept(Component.translatable("tooltip.erebus.bamboo_crate.slot",
+                        i + 1, item.getHoverName(), item.getCount()).withStyle(ChatFormatting.GREEN));
+            }
         }
     }
 

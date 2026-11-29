@@ -39,11 +39,14 @@ public class BeePollinateGoal extends FindFlowerGoal {
     }
 
     @Override
-    protected void moveToLocation() {
+    protected boolean moveToLocation() {
+        var navigation = bee.getNavigation();
+        var path = navigation.createPath(new BlockPos(flowerX, flowerY + 1, flowerZ), 0);
+        if (path == null || !path.canReach() || !navigation.moveTo(path, 1D)) return false;
         if (bee.isTamedBee())
             bee.setBeeCollecting(false);
         bee.setBeePollinating(true);
-        bee.getNavigation().moveTo(bee.getNavigation().createPath(new BlockPos(flowerX, flowerY + 1, flowerZ), 0), 1D);
+        return true;
     }
 
     @Override

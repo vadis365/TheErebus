@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -45,7 +44,12 @@ public class OfferingAltar extends Block implements EntityBlock {
 
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
-        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
+        if (!(level.getBlockEntity(pos) instanceof OfferingAltarBlockEntity altar)) return 0;
+        int occupied = 0;
+        for (var stack : altar.getItems()) {
+            if (!stack.isEmpty()) occupied++;
+        }
+        return occupied == 0 ? 0 : 1 + 14 * occupied / altar.getContainerSize();
     }
 
     @Override

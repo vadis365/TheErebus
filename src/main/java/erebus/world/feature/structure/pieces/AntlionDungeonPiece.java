@@ -18,6 +18,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -55,7 +56,8 @@ public final class AntlionDungeonPiece extends ScatteredFeaturePiece {
     }
 
     private static boolean replaceable(BlockState state) {
-        return !state.hasBlockEntity() && state.getFluidState().isEmpty() && (state.canBeReplaced() || state.isAir()
+        return !state.hasBlockEntity() && !state.is(BlockTags.FEATURES_CANNOT_REPLACE)
+                && (state.getBlock() instanceof LiquidBlock || state.canBeReplaced() || state.isAir()
                 || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.DIRT) || state.is(BlockTags.SAND)
                 || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.SANDSTONE) || state.is(Blocks.RED_SANDSTONE)
                 || state.is(ModBlocks.UMBERSTONE) || state.is(ModBlocks.VOLCANIC_ROCK));

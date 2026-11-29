@@ -4,6 +4,7 @@ import erebus.Erebus;
 import erebus.item.*;
 import erebus.item.armour.*;
 import erebus.item.blocks.BambooCrateItem;
+import erebus.item.blocks.AlgaeBlockItem;
 import erebus.item.blocks.FluidJarBlockItem;
 import erebus.item.blocks.LiquifierBlockItem;
 import erebus.item.shield.ErebusShieldItem;
@@ -249,7 +250,7 @@ public class ModItems extends ModItemHelpers {
     public static final DeferredItem<Item> STAG_HEART_RAW = registerFoodItem("stag_heart_raw", ModFoods.STAG_HEART_RAW, ModConsumables.STAG_HEART_RAW);
     public static final DeferredItem<Item> STAG_HEART_COOKED = registerFoodItem("stag_heart_cooked", ModFoods.STAG_HEART_COOKED, ModConsumables.food().build());
     // MARK: Spawn Eggs
-//    public static final DeferredItem<Item> BLOOD_SNAIL_SPAWN_EGG = registerSpawnEgg("blood_snail", ModEntities.BLOOD_SNAIL);
+    public static final DeferredItem<Item> BLOOD_SNAIL_SPAWN_EGG = registerSpawnEgg("blood_snail", ModEntities.BLOOD_SNAIL);
     public static final DeferredItem<Item> ANTLION_BOSS_SPAWN_EGG = registerSpawnEgg("antlion_boss", ModEntities.ANTLION_BOSS);
     public static final DeferredItem<Item> ANTLION_MINI_BOSS_SPAWN_EGG = registerSpawnEgg("antlion_mini_boss", ModEntities.ANTLION_MINI_BOSS);
     public static final DeferredItem<Item> ANTLION_SPAWN_EGG = registerSpawnEgg("antlion", ModEntities.ANTLION);
@@ -318,6 +319,8 @@ public class ModItems extends ModItemHelpers {
                     .usingConvertsTo(Items.BUCKET).component(DataComponents.CONSUMABLE, Consumables.MILK_BUCKET).stacksTo(1)));
     // MARK: Block Items
     public static final DeferredItem<BlockItem> FLUID_JAR = ITEMS.register("fluid_jar", () -> new FluidJarBlockItem(ModBlocks.FLUID_JAR.get(), FluidType.BUCKET_VOLUME * 32, new Item.Properties().useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("fluid_jar")))));
+    public static final DeferredItem<BlockItem> ALGAE = ITEMS.registerItem("algae",
+            properties -> new AlgaeBlockItem(ModBlocks.ALGAE.get(), properties.useBlockDescriptionPrefix()));
     public static final DeferredItem<BlockItem> LIQUIFIER = ITEMS.register("liquifier", () -> new LiquifierBlockItem(ModBlocks.LIQUIFIER.get(), FluidType.BUCKET_VOLUME * 8, new Item.Properties().useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("liquifier")))));
     public static final DeferredItem<BlockItem> BAMBOO_CRATE = ITEMS.register("bamboo_crate", () -> new BambooCrateItem(ModBlocks.BAMBOO_CRATE.get(), new Item.Properties().useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, Erebus.prefix("bamboo_crate")))));
 

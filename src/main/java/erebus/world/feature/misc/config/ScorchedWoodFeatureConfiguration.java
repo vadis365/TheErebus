@@ -1,6 +1,7 @@
 package erebus.world.feature.misc.config;
 
 import erebus.registries.blocks.ModBlocks;
+import erebus.world.feature.structure.AntlionDungeon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.RandomSource;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 
 public class ScorchedWoodFeatureConfiguration extends Feature<NoneFeatureConfiguration> {
@@ -37,6 +39,7 @@ public class ScorchedWoodFeatureConfiguration extends Feature<NoneFeatureConfigu
         BlockState ground = level.getBlockState(origin);
         if (!ground.is(ModBlocks.VOLCANIC_ROCK) && !ground.is(Blocks.SAND) && !ground.is(Blocks.RED_SAND)) return false;
         if (level.getBlockState(origin.below(2)).isAir()) return false;
+        if (AntlionDungeon.overlaps(level, BoundingBox.fromCorners(origin.offset(-1, 0, -1), origin.offset(1, height - 1, 1)))) return false;
 
         for (int testY = y + 1; testY <= y + height; testY++) {
             for (int testX = x - 1; testX <= x + 1; testX++) {

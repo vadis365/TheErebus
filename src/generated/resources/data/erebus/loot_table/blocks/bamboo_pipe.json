@@ -14,6 +14,16 @@
           "name": "erebus:bamboo_pipe"
         }
       ],
+      "functions": [
+        {
+          "function": "minecraft:copy_components",
+          "include": [
+            "erebus:fluid",
+            "erebus:fluid_amount"
+          ],
+          "source": "block_entity"
+        }
+      ],
       "rolls": 1.0
     }
   ],

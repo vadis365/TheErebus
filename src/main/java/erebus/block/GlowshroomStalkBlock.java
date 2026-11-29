@@ -12,6 +12,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
@@ -20,6 +22,8 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.NonNull;
+
+import java.util.function.UnaryOperator;
 
 public class GlowshroomStalkBlock extends Block {
     public static final MapCodec<GlowshroomStalkBlock> CODEC = simpleCodec(GlowshroomStalkBlock::new);
@@ -38,6 +42,24 @@ public class GlowshroomStalkBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(PART);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return transformPart(state, rotation::rotate);
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return transformPart(state, mirror::mirror);
+    }
+
+    private static BlockState transformPart(BlockState state, UnaryOperator<Direction> transform) {
+        String part = state.getValue(PART).name();
+        int split = part.indexOf('_');
+        if (split < 0) return state;
+        Direction direction = Direction.valueOf(part.substring(0, split));
+        return state.setValue(PART, EnumGlowshroomPart.valueOf(transform.apply(direction).name() + part.substring(split)));
     }
 
     @Override

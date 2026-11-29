@@ -9,13 +9,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 import java.util.EnumSet;
-import java.util.List;
 
 public class SandThrowAttackGoal extends Goal {
 
@@ -56,6 +54,11 @@ public class SandThrowAttackGoal extends Goal {
     @Override
     public void tick() {
         --attackTime;
+        if (jumpAttack && boss.onGround() && boss.getDeltaMovement().y <= 0) {
+            jumpAttack = false;
+            areaOfEffect();
+            boss.spawnBlamParticles();
+        }
         LivingEntity target = boss.getTarget();
         if (target == null || !target.isAlive()) return;
         double distance = boss.distanceToSqr(target);
@@ -64,8 +67,9 @@ public class SandThrowAttackGoal extends Goal {
             if (attackTime <= 0 && boss.hasLineOfSight(target)) {
                 attackTime = 20;
                 boss.level().playSound(null, boss.getOnPos(), ModSounds.ANTLION_GROWL.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
-                target.hurtServer(level, boss.damageSources().mobAttack(boss), 8);
-                target.push(-Mth.sin(boss.getYRot() * Mth.PI / 180.0F) * 0.3F, 0.1D, Mth.cos(boss.getYRot() * Mth.PI / 180.0F) * 0.3F);
+                if (target.hurtServer(level, boss.damageSources().mobAttack(boss), 8)) {
+                    target.push(-Mth.sin(boss.getYRot() * Mth.PI / 180.0F) * 0.3F, 0.1D, Mth.cos(boss.getYRot() * Mth.PI / 180.0F) * 0.3F);
+                }
             }
 
             boss.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), boss.getAttributeValue(Attributes.MOVEMENT_SPEED));
@@ -100,7 +104,7 @@ public class SandThrowAttackGoal extends Goal {
             if (attackTime <= 0) {
                 int x = level.getRandom().nextInt(4);
 
-                if (x == 0) {
+                if (x == 0 && !jumpAttack && boss.onGround()) {
                     attackTime = 60;
                     boss.setDeltaMovement(boss.getDeltaMovement().x, 0.61999998688697815D, boss.getDeltaMovement().z);
                     jumpAttack = true;
@@ -111,11 +115,6 @@ public class SandThrowAttackGoal extends Goal {
                 }
             }
 
-            if (jumpAttack && boss.verticalCollision && !(boss.getDeltaMovement().y > 0.0D)) {
-                areaOfEffect();
-                boss.spawnBlamParticles();
-                jumpAttack = false;
-            }
             boss.lookAt(target, 10, 10);
             boss.getNavigation().stop();
             boss.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), boss.getAttributeValue(Attributes.MOVEMENT_SPEED));
@@ -124,19 +123,14 @@ public class SandThrowAttackGoal extends Goal {
     }
 
     protected void areaOfEffect() {
-        List<Entity> list = level.getEntities(boss, boss.getBoundingBox().inflate(8, 1, 8));
-
-        for (Entity entity : list) {
-            if (entity != null) {
-                if (entity instanceof LivingEntity target && !(target instanceof AntlionBoss)) {
-                    target.hurtServer(level, boss.damageSources().mobAttack(boss), 8);
-                    target.push(-Mth.sin(boss.getYRot() * Mth.PI / 180.0F), 0.4D, Mth.cos(boss.getYRot() * Mth.PI / 180.0F));
-                    boss.level().playSound(null, boss.getOnPos(), ModSounds.ANTLION_SLAM.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
-                    boss.level().playSound(null, boss.getOnPos(), ModSounds.ANTLION_EXPLODE.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
-                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 0));
-                    target.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 160, 0));
-                }
-            }
+        level.playSound(null, boss.getOnPos(), ModSounds.ANTLION_SLAM.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
+        level.playSound(null, boss.getOnPos(), ModSounds.ANTLION_EXPLODE.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, boss.getBoundingBox().inflate(8, 1, 8),
+                entity -> !(entity instanceof AntlionBoss))) {
+            if (!target.hurtServer(level, boss.damageSources().mobAttack(boss), 8)) continue;
+            target.push(-Mth.sin(boss.getYRot() * Mth.PI / 180.0F), 0.4D, Mth.cos(boss.getYRot() * Mth.PI / 180.0F));
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 0));
+            target.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 160, 0));
         }
     }
 }

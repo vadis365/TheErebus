@@ -18,6 +18,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -37,12 +39,12 @@ import javax.annotation.Nullable;
 
 public class BambooPipeExtract extends DirectionalBlock implements EntityBlock {
     public static final MapCodec<BambooPipeExtract> CODEC = simpleCodec(BambooPipeExtract::new);
-    public static final BooleanProperty CONNECTED_DOWN = BooleanProperty.create("connected_down");
-    public static final BooleanProperty CONNECTED_UP = BooleanProperty.create("connected_up");
-    public static final BooleanProperty CONNECTED_NORTH = BooleanProperty.create("connected_north");
-    public static final BooleanProperty CONNECTED_SOUTH = BooleanProperty.create("connected_south");
-    public static final BooleanProperty CONNECTED_WEST = BooleanProperty.create("connected_west");
-    public static final BooleanProperty CONNECTED_EAST = BooleanProperty.create("connected_east");
+    public static final BooleanProperty CONNECTED_DOWN = BambooPipe.CONNECTED_DOWN;
+    public static final BooleanProperty CONNECTED_UP = BambooPipe.CONNECTED_UP;
+    public static final BooleanProperty CONNECTED_NORTH = BambooPipe.CONNECTED_NORTH;
+    public static final BooleanProperty CONNECTED_SOUTH = BambooPipe.CONNECTED_SOUTH;
+    public static final BooleanProperty CONNECTED_WEST = BambooPipe.CONNECTED_WEST;
+    public static final BooleanProperty CONNECTED_EAST = BambooPipe.CONNECTED_EAST;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     public BambooPipeExtract(Properties properties) {
@@ -75,47 +77,23 @@ public class BambooPipeExtract extends DirectionalBlock implements EntityBlock {
     @Nonnull
     @Override
     public VoxelShape getShape(BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos, @Nonnull CollisionContext context) {
-        float minX = 5F, minY = 5F, minZ = 5F;
-        float maxX = 11F, maxY = 11F, maxZ = 11F;
-        if (state.getValue(FACING) == Direction.UP) maxY = 16.0F;
-        if (state.getValue(FACING) == Direction.DOWN) minY = 0.0F;
-        if (state.getValue(FACING) == Direction.SOUTH) maxZ = 16.0F;
-        if (state.getValue(FACING) == Direction.NORTH) minZ = 0.0F;
-        if (state.getValue(FACING) == Direction.WEST) minX = 0.0F;
-        if (state.getValue(FACING) == Direction.EAST) maxX = 16.0F;
-
-        if (state.getValue(CONNECTED_UP)) maxY = 16.0F;
-        if (state.getValue(CONNECTED_DOWN)) minY = 0.0F;
-        if (state.getValue(CONNECTED_SOUTH)) maxZ = 16.0F;
-        if (state.getValue(CONNECTED_NORTH)) minZ = 0.0F;
-        if (state.getValue(CONNECTED_WEST)) minX = 0.0F;
-        if (state.getValue(CONNECTED_EAST)) maxX = 16.0F;
-
-        VoxelShape voxelshape = Block.box(minX, minY, minZ, maxX, maxY, maxZ);
-        return voxelshape;
+        return BambooPipeConnections.shape(state);
     }
 
     @Nonnull
     @Override
     public VoxelShape getInteractionShape(BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos) {
-        float minX = 5F, minY = 5F, minZ = 5F;
-        float maxX = 11F, maxY = 11F, maxZ = 11F;
-        if (state.getValue(FACING) == Direction.UP) maxY = 16.0F;
-        if (state.getValue(FACING) == Direction.DOWN) minY = 0.0F;
-        if (state.getValue(FACING) == Direction.SOUTH) maxZ = 16.0F;
-        if (state.getValue(FACING) == Direction.NORTH) minZ = 0.0F;
-        if (state.getValue(FACING) == Direction.WEST) minX = 0.0F;
-        if (state.getValue(FACING) == Direction.EAST) maxX = 16.0F;
+        return BambooPipeConnections.shape(state);
+    }
 
-        if (state.getValue(CONNECTED_UP)) maxY = 16.0F;
-        if (state.getValue(CONNECTED_DOWN)) minY = 0.0F;
-        if (state.getValue(CONNECTED_SOUTH)) maxZ = 16.0F;
-        if (state.getValue(CONNECTED_NORTH)) minZ = 0.0F;
-        if (state.getValue(CONNECTED_WEST)) minX = 0.0F;
-        if (state.getValue(CONNECTED_EAST)) maxX = 16.0F;
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return BambooPipeConnections.transform(state, rotation::rotate);
+    }
 
-        VoxelShape voxelshape = Block.box(minX, minY, minZ, maxX, maxY, maxZ);
-        return voxelshape;
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return BambooPipeConnections.transform(state, mirror::mirror);
     }
 
     @Override
@@ -145,7 +123,10 @@ public class BambooPipeExtract extends DirectionalBlock implements EntityBlock {
 
     @Override
     public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        return stack.is(ModItems.BAMBOO_PIPE_WRENCH) ? InteractionResult.PASS : toggle(state, level, pos);
+        if (stack.is(ModItems.BAMBOO_PIPE_WRENCH)
+                || hand == InteractionHand.MAIN_HAND && player.getOffhandItem().is(ModItems.BAMBOO_PIPE_WRENCH))
+            return InteractionResult.PASS;
+        return toggle(state, level, pos);
     }
 
     @Override

@@ -1,19 +1,12 @@
 package erebus.network.data;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-public record GliderData(boolean powered, int fuelTicks) {
-    public static final GliderData EMPTY = new GliderData(false, 0);
+public record GliderData(boolean powered) {
+    public static final GliderData EMPTY = new GliderData(false);
 
-    public static final Codec<GliderData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.intRange(0, 79).optionalFieldOf("fuel_ticks", 0).forGetter(GliderData::fuelTicks)
-    ).apply(instance, ticks -> new GliderData(false, ticks)));
-
-    public static final StreamCodec<ByteBuf, GliderData> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL, GliderData::powered,
-            ByteBufCodecs.VAR_INT, GliderData::fuelTicks, GliderData::new);
+    public static final StreamCodec<ByteBuf, GliderData> STREAM_CODEC =
+            ByteBufCodecs.BOOL.map(GliderData::new, GliderData::powered);
 }

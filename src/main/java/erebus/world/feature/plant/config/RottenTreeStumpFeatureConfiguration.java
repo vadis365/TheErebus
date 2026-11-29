@@ -33,13 +33,19 @@ public class RottenTreeStumpFeatureConfiguration extends Feature<NoneFeatureConf
         RandomSource random = context.random();
         BlockState log = ModBlocks.LOG_ROTTEN.get().defaultBlockState();
 
+        int clearance = Math.max(height, 1);
         for (int x = -baseRadius - 1; x <= baseRadius; x++) {
-            for (int y = 0; y <= height; y++) {
+            for (int y = 0; y <= clearance; y++) {
                 for (int z = -baseRadius - 1; z <= baseRadius; z++) {
                     BlockPos target = pos.offset(x, y, z);
                     if (level.isOutsideBuildHeight(target) || !level.isEmptyBlock(target)) return false;
                 }
             }
+        }
+
+        if (baseRadius >= maxRadius && clearance < 3) {
+            BlockPos upperWeb = pos.above(3);
+            if (level.isOutsideBuildHeight(upperWeb) || !level.isEmptyBlock(upperWeb)) return false;
         }
 
         if (!level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK)
@@ -159,8 +165,8 @@ public class RottenTreeStumpFeatureConfiguration extends Feature<NoneFeatureConf
 
         setBlock(level, chest2Pos, chest);
         setBlock(level, chest3Pos, chest);
-        setBlock(level, chest2Pos.above(), log);
-        setBlock(level, chest3Pos.above(), log);
+        setBlock(level, chest2Pos.above(), Blocks.AIR.defaultBlockState());
+        setBlock(level, chest3Pos.above(), Blocks.AIR.defaultBlockState());
 
         ChestBlockEntity chest2 = (ChestBlockEntity) level.getBlockEntity(chest2Pos);
         ChestBlockEntity chest3 = (ChestBlockEntity) level.getBlockEntity(chest3Pos);

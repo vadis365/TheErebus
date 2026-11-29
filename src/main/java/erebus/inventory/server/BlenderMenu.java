@@ -76,6 +76,11 @@ public class BlenderMenu extends AbstractContainerMenu {
                 : SmoothieRecipe.isContainer(ClientRecipeSync.recipes(), stack);
     }
 
+    private boolean isIngredient(ItemStack stack) {
+        return blender instanceof BlenderBlockEntity machine ? machine.acceptsIngredient(stack)
+                : SmoothieRecipe.isIngredient(ClientRecipeSync.recipes(), stack);
+    }
+
     @Override
     public @NotNull ItemStack quickMoveStack(@NotNull Player player, int slotIndex) {
         ItemStack resultStack = ItemStack.EMPTY;
@@ -88,17 +93,12 @@ public class BlenderMenu extends AbstractContainerMenu {
 
             // Moving from player inventory to blender
             if (slotIndex > 4) {
-                if (isContainer(stackInSlot)) {
-                    // Smoothie glass goes to output slot (slot 4)
-                    if (!moveItemStackTo(stackInSlot, 4, 5, false)) {
-                        return ItemStack.EMPTY;
-                    }
-                } else {
-                    // Other items go to input slots (slots 0-3)
-                    if (!moveItemStackTo(stackInSlot, 0, 4, false)) {
-                        return ItemStack.EMPTY;
-                    }
+                boolean vessel = isContainer(stackInSlot);
+                boolean moved = vessel && moveItemStackTo(stackInSlot, 4, 5, false);
+                if (!moved && (!vessel || isIngredient(stackInSlot))) {
+                    moved = moveItemStackTo(stackInSlot, 0, 4, false);
                 }
+                if (!moved) return ItemStack.EMPTY;
             }
             // Moving from blender to player inventory
             else if (!moveItemStackTo(stackInSlot, 5, slots.size(), false)) {

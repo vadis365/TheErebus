@@ -25,6 +25,8 @@ import java.util.function.Predicate;
 public class TarantulaDungeon extends TerrainCheckedStructure {
 
     public static final MapCodec<TarantulaDungeon> CODEC = simpleCodec(TarantulaDungeon::new);
+    // Four chunks between centers leaves space between the 31-block footprints.
+    private static final int PLACEMENT_RADIUS = 3;
 
     public TarantulaDungeon(StructureSettings settings) {
         super(settings);
@@ -32,8 +34,8 @@ public class TarantulaDungeon extends TerrainCheckedStructure {
 
     public static boolean isPlacementChunk(long seed, ChunkPos chunk) {
         long own = priority(seed, chunk.x(), chunk.z());
-        for (int dx = -6; dx <= 6; dx++)
-            for (int dz = -6; dz <= 6; dz++) {
+        for (int dx = -PLACEMENT_RADIUS; dx <= PLACEMENT_RADIUS; dx++)
+            for (int dz = -PLACEMENT_RADIUS; dz <= PLACEMENT_RADIUS; dz++) {
                 if (dx == 0 && dz == 0) continue;
                 int otherX = chunk.x() + dx, otherZ = chunk.z() + dz;
                 int comparison = Long.compareUnsigned(priority(seed, otherX, otherZ), own);
@@ -52,7 +54,9 @@ public class TarantulaDungeon extends TerrainCheckedStructure {
 
     public static Optional<BlockPos> selectCandidate(ChunkPos chunk, int minY, Function<BlockPos, BlockState> terrain, Predicate<BlockPos> inBounds) {
         for (int y = 16; y <= 80; y++) {
-            var base = new BlockPos(chunk.getMinBlockX() + 16, minY + y, chunk.getMinBlockZ() + 16);
+            // Keep the guardian's full hitbox in the start chunk so its spawn
+            // does not depend on which neighboring chunks decorate first.
+            var base = new BlockPos(chunk.getMiddleBlockX(), minY + y, chunk.getMiddleBlockZ());
             if (!AdaptedStructureTerrain.ground(terrain.apply(base)) || !terrain.apply(base.above()).isAir()) continue;
             if (TarantulaDungeonPiece.canAdaptSite(base, terrain, inBounds)) return Optional.of(base);
         }

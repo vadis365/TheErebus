@@ -105,7 +105,7 @@ public class RegisterCapabilitiesEventHandler {
         event.registerBlockEntity(
                 Capabilities.Item.BLOCK,
                 ModBlockEntities.OFFERING_ALTAR.get(),
-                WorldlyContainerWrapper::new
+                (altar, side) -> altar.itemHandler(side)
         );
 
         event.registerBlockEntity(

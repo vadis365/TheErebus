@@ -36,6 +36,10 @@ public class AdvancedBlockPos extends BlockPos {
         }
     }
 
+    public boolean isLoaded() {
+        return level.hasChunkAt(pos);
+    }
+
     public boolean isLeaf() {
         return level.getBlockState(pos).is(BlockTags.LEAVES);
     }

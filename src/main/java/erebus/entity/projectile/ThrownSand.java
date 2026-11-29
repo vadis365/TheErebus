@@ -31,8 +31,10 @@ public final class ThrownSand extends ThrowableItemProjectile {
         super.onHitEntity(hit);
         if (!(level() instanceof ServerLevel server)) return;
         var target = hit.getEntity();
-        if (target instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40), getOwner());
-        target.hurtServer(server, damageSources().thrown(this, getOwner()), 4);
+        if (target.hurtServer(server, damageSources().thrown(this, getOwner()), 4)
+                && target instanceof LivingEntity living) {
+            living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40), getOwner());
+        }
         server.levelEvent(2001, blockPosition(), Block.getId(Blocks.SAND.defaultBlockState()));
     }
 

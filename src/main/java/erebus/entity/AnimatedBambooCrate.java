@@ -4,16 +4,13 @@ import erebus.block.bamboo.BambooCrateBlock;
 import erebus.block.entity.BambooCrateBlockEntity;
 import erebus.block.types.EnumCrateType;
 import erebus.inventory.server.BambooCrateMenu;
-import erebus.registries.ModSounds;
+import erebus.item.wand.WandOfAnimationItem;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.client.ModMenuTypes;
 import erebus.registries.entity.ModEntities;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -39,23 +36,8 @@ public class AnimatedBambooCrate extends AnimatedContainer {
         if (crate == null) return InteractionResult.FAIL;
         crate.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         crate.setOwnerId(player.getUUID());
-        if (!level.addFreshEntity(crate)) return InteractionResult.FAIL;
-        if (level.getBlockEntity(pos) != source || !level.getBlockState(pos).equals(state)) {
-            crate.discard();
-            return InteractionResult.FAIL;
-        }
-        crate.copyContents(source);
-        source.clearContent();
-        if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3)) {
-            for (int slot = 0; slot < crate.getContainerSize(); slot++) source.setItem(slot, crate.getItem(slot));
-            crate.clearContent();
-            crate.discard();
-            return InteractionResult.FAIL;
-        }
-        var hand = context.getHand();
-        context.getItemInHand().hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
-        level.playSound(null, pos, ModSounds.ALTAR_OFFERING.get(), SoundSource.BLOCKS, 0.2F, 1);
-        return InteractionResult.SUCCESS_SERVER;
+        return WandOfAnimationItem.completeAnimation(context, Blocks.AIR.defaultBlockState(), crate,
+                () -> crate.copyContents(source));
     }
 
     @Override

@@ -7,6 +7,7 @@ import erebus.registries.entity.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +24,7 @@ final class AntlionArenaRitual {
     }
 
     static boolean release(ServerLevel level, BlockPos seal) {
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
         var base = seal.offset(-16, 1, -27);
         if (!level.hasChunksAt(base.offset(11, -8, 11), base.offset(32, 3, 32))) return false;
         var boss = ModEntities.ANTLION_BOSS.get().create(level, EntitySpawnReason.TRIGGERED);

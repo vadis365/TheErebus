@@ -1,7 +1,8 @@
 package erebus.events;
 
-import erebus.registries.data.tags.ModBiomeTags;
+import erebus.registries.world.ModDimensionRegistries;
 import erebus.registries.entity.ModEntities;
+import net.minecraft.world.Difficulty;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -39,7 +40,9 @@ public class BedPlaceEventHandler {
         if (context == null || event.getEntity() != context.getPlayer()
                 || !(event.getLevel() instanceof ServerLevel level)
                 || !event.getPlacedBlock().is(BlockTags.BEDS)
-                || !level.getBiome(event.getPos()).is(ModBiomeTags.IS_EREBUS)) return;
+                || !level.dimension().equals(ModDimensionRegistries.DIMENSION_KEY)
+                || level.getDifficulty() == Difficulty.PEACEFUL
+                || event.isCanceled()) return;
         // Native cancellation restores both bed halves and sends inventory/block
         // corrections. Keep native infinite-material behavior for Creative.
         event.setCanceled(true);

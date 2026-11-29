@@ -52,6 +52,7 @@ public class OfferingAltarRecipe implements Recipe<MultiStackInput> {
     protected final CommonInfo info;
     protected final CraftingRecipe.CraftingBookInfo bookInfo;
     private final ItemStackTemplate result;
+    private ItemStack validatedResult;
     private final List<Ingredient> ingredients;
     private final boolean isSimple;
 
@@ -75,7 +76,7 @@ public class OfferingAltarRecipe implements Recipe<MultiStackInput> {
 
     @Override
     public boolean matches(MultiStackInput input, @NonNull Level level) {
-        if (input.ingredientCount() != this.ingredients.size()) {
+        if (input.ingredientCount() != this.ingredients.size() || validatedResult().isEmpty()) {
             return false;
         } else if (!this.isSimple) {
             ArrayList<ItemStack> nonEmptyItems = new ArrayList<>(input.ingredientCount());
@@ -94,11 +95,17 @@ public class OfferingAltarRecipe implements Recipe<MultiStackInput> {
 
     @Override
     public @NonNull ItemStack assemble(@NonNull MultiStackInput multiStackInput) {
-        return result.create();
+        return validatedResult().copy();
     }
 
     public List<Ingredient> getIngredients() {
         return ingredients;
+    }
+
+    private ItemStack validatedResult() {
+        // Recipe decoding can precede item component binding.
+        if (validatedResult == null) validatedResult = result.create();
+        return validatedResult;
     }
 
     public ItemStackTemplate getResult() {

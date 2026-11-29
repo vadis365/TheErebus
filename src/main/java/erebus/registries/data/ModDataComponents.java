@@ -34,7 +34,7 @@ public class ModDataComponents {
                     .networkSynchronized(FluidStackTemplate.fixedAmountStreamCodec(FluidType.BUCKET_VOLUME)).build());
 
     public static final Supplier<DataComponentType<GliderData>> GLIDER = DATA_COMPONENT_REGISTRY.register("glider",
-            () -> DataComponentType.<GliderData>builder().persistent(GliderData.CODEC)
+            () -> DataComponentType.<GliderData>builder()
                     .networkSynchronized(GliderData.STREAM_CODEC).build());
 
     public static final Supplier<DataComponentType<Integer>> WHETSTONE_LEVEL = DATA_COMPONENT_REGISTRY.register("whetstone_level",

@@ -23,11 +23,11 @@ public class ColossalCrateScreen extends ErebusScreen<ColossalCrateMenu> {
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(new GuiInvisibleButton(leftPos + 7, topPos + 4, 17, 11, Component.literal(""), (button) -> {
+        addRenderableWidget(new GuiInvisibleButton(leftPos + 7, topPos + 4, 17, 11, Component.translatable("erebus.container.colossal_crate.previous"), (button) -> {
             Minecraft.getInstance().getConnection().send(new ColossalCratePage(Math.floorMod(getPageNumber() - 2, 3) + 1));
         }));
 
-        addRenderableWidget(new GuiInvisibleButton(leftPos + 205, topPos + 4, 17, 11, Component.literal(""), (button) -> {
+        addRenderableWidget(new GuiInvisibleButton(leftPos + 205, topPos + 4, 17, 11, Component.translatable("erebus.container.colossal_crate.next"), (button) -> {
             Minecraft.getInstance().getConnection().send(new ColossalCratePage(getPageNumber() % 3 + 1));
         }));
     }

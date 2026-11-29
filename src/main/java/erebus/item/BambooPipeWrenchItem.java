@@ -62,34 +62,22 @@ public class BambooPipeWrenchItem extends Item {
         if (!level.isClientSide() && player != null) {
             BlockPos pos = context.getClickedPos();
             BlockState state = level.getBlockState(pos);
-            if (state != null && state.getBlock() == ModBlocks.BAMBOO_PIPE.get()) {
-                if (!player.isShiftKeyDown()) {
-                    BlockState stateNew = cycleState(state, BambooPipe.FACING);
-                    level.setBlock(pos, ((BambooPipe) state.getBlock()).withConnections(stateNew, level, pos), Block.UPDATE_ALL);
-                    return InteractionResult.SUCCESS;
-                } else {
-                    level.removeBlockEntity(pos);
-                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                    ItemStack stackDrop = new ItemStack(ModBlocks.BAMBOO_PIPE.get());
-                    Block.popResource(level, pos, stackDrop);
+            if (state.is(ModBlocks.BAMBOO_PIPE) || state.is(ModBlocks.BAMBOO_PIPE_EXTRACT)) {
+                if (player.isShiftKeyDown()) {
+                    ItemStack pipeStack = new ItemStack(state.getBlock());
+                    var pipe = level.getBlockEntity(pos);
+                    if (pipe != null) pipeStack.applyComponents(pipe.collectComponents());
+                    if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL)) return InteractionResult.FAIL;
+                    Block.popResource(level, pos, pipeStack);
                     level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 2.0F);
-                    return InteractionResult.SUCCESS;
+                } else if (state.getBlock() instanceof BambooPipe pipe) {
+                    var rotated = cycleState(state, BambooPipe.FACING);
+                    level.setBlock(pos, pipe.withConnections(rotated, level, pos), Block.UPDATE_ALL);
+                } else if (state.getBlock() instanceof BambooPipeExtract pipe) {
+                    var rotated = cycleState(state, BambooPipeExtract.FACING);
+                    level.setBlock(pos, pipe.withConnections(rotated, level, pos), Block.UPDATE_ALL);
                 }
-            }
-
-            if (state != null && state.getBlock() == ModBlocks.BAMBOO_PIPE_EXTRACT.get()) {
-                if (!player.isShiftKeyDown()) {
-                    BlockState stateNew = cycleState(state, BambooPipeExtract.FACING);
-                    level.setBlock(pos, ((BambooPipeExtract) state.getBlock()).withConnections(stateNew, level, pos), Block.UPDATE_ALL);
-                    return InteractionResult.SUCCESS;
-                } else {
-                    level.removeBlockEntity(pos);
-                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                    ItemStack stackDrop = new ItemStack(ModBlocks.BAMBOO_PIPE_EXTRACT.get());
-                    Block.popResource(level, pos, stackDrop);
-                    level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5F, 2.0F);
-                    return InteractionResult.SUCCESS;
-                }
+                return InteractionResult.SUCCESS;
             }
 
             if (state != null && state.getBlock() == ModBlocks.BAMBOO_EXTENDER.get()) {

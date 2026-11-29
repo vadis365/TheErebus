@@ -12,6 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -65,7 +67,9 @@ public class BambooExtender extends DirectionalBlock implements EntityBlock {
     @Override
     public @NonNull InteractionResult useItemOn(@Nonnull ItemStack stack, @Nonnull BlockState state, Level level, @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand, @Nonnull BlockHitResult hit) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (stack.is(ModItems.BAMBOO_PIPE_WRENCH)) return InteractionResult.PASS;
+        if (stack.is(ModItems.BAMBOO_PIPE_WRENCH)
+                || hand == InteractionHand.MAIN_HAND && player.getOffhandItem().is(ModItems.BAMBOO_PIPE_WRENCH))
+            return InteractionResult.PASS;
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         } else if (blockEntity instanceof BambooExtenderBlockEntity extender) {
@@ -81,6 +85,16 @@ public class BambooExtender extends DirectionalBlock implements EntityBlock {
         if (direction == Direction.UP || direction == Direction.DOWN)
             return this.defaultBlockState().setValue(FACING, direction.getOpposite()).setValue(POWERED, context.getLevel().hasNeighborSignal(context.getClickedPos()));
         return this.defaultBlockState().setValue(FACING, direction).setValue(POWERED, context.getLevel().hasNeighborSignal(context.getClickedPos()));
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
     }
 
     @Override

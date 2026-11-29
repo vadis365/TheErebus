@@ -161,7 +161,7 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
             }
             return InteractionResult.SUCCESS;
         }
-        if (isTame() && !hasSaddle() && stack.is(ModItems.BEETLE_RIDING_KIT)) {
+        if (isTame() && isOwnedBy(player) && !hasSaddle() && stack.is(ModItems.BEETLE_RIDING_KIT)) {
             if (!level().isClientSide()) {
                 setHasSaddle(true);
                 stack.consume(1, player);
@@ -178,7 +178,7 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
             return InteractionResult.SUCCESS;
         }
         boolean enderChest = stack.is(Blocks.ENDER_CHEST.asItem());
-        if (isTame() && hasSaddle() && !hasChest() && !hasEnderChest() && (enderChest || stack.is(ModItemTags.TITAN_BEETLE_CHESTS))) {
+        if (isTame() && isOwnedBy(player) && hasSaddle() && !hasChest() && !hasEnderChest() && (enderChest || stack.is(ModItemTags.TITAN_BEETLE_CHESTS))) {
             if (!level().isClientSide()) {
                 chest = stack.copyWithCount(1);
                 if (enderChest) setHasEnderChest(true);

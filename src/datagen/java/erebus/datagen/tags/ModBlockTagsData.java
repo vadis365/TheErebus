@@ -217,7 +217,7 @@ public class ModBlockTagsData extends BlockTagsProvider {
 
         for (var block : new Block[]{
                 ModBlocks.UMBERCOBBLE.get(), ModBlocks.PETRIFIED_WOOD_ROCK.get(), ModBlocks.PETRIFIED_WOOD_ROCK_2.get(),
-                ModBlocks.PETRIFIED_WOOD_ROCK_4.get(), ModBlocks.PETRIFIED_WOOD_ROCK_5.get(), ModBlocks.PETRIFIED_WOOD_ROCK_6.get(),
+                ModBlocks.PETRIFIED_WOOD_ROCK_3.get(), ModBlocks.PETRIFIED_WOOD_ROCK_4.get(), ModBlocks.PETRIFIED_WOOD_ROCK_5.get(), ModBlocks.PETRIFIED_WOOD_ROCK_6.get(),
                 ModBlocks.PETRIFIED_LOG_INNER.get(), ModBlocks.PETRIFIED_BARK_BROWN.get(), ModBlocks.PETRIFIED_BARK_RED.get()}) {
             tag(Tags.Blocks.COBBLESTONES_NORMAL).add(block);
         }

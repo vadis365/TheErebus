@@ -81,12 +81,12 @@ public class BambooCrateBlockEntity extends BlockEntityInventoryHelper implement
 
     @Override
     public boolean canPlaceItem(int slot, @NotNull ItemStack stack) {
-        return true;
+        return stack.canFitInsideContainerItems();
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int index, @NotNull ItemStack stack, Direction direction) {
-        return true;
+        return canPlaceItem(index, stack);
     }
 
     @Override
@@ -101,8 +101,9 @@ public class BambooCrateBlockEntity extends BlockEntityInventoryHelper implement
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, @NotNull Inventory playerInventory, @NotNull Player player) {
-        if (this.getBlockState().getValue(BambooCrateBlock.CRATE_TYPE) != EnumCrateType.DEFAULT) {
-            return new ColossalCrateMenu(containerId, playerInventory, worldPosition);
+        var type = getBlockState().getValue(BambooCrateBlock.CRATE_TYPE);
+        if (getColossalInventory() != null) {
+            return new ColossalCrateMenu(containerId, playerInventory, BambooCrateBlock.getAnchor(worldPosition, type));
         }
         return new BambooCrateMenu(ModMenuTypes.BAMBOO_CRATE.get(), containerId, playerInventory, this);
     }

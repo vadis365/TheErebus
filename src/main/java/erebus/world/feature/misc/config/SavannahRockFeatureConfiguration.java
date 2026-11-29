@@ -88,13 +88,13 @@ public class SavannahRockFeatureConfiguration extends Feature<NoneFeatureConfigu
     }
 
     private void generateEllipsoidAt(Map<BlockPos, BlockState> planned, RandomSource random, int x, int y, int z, float randX, float randY, float randZ) {
-        for (float xf = x - randX; xf <= x + randX; xf++) {
-            for (float zf = z - randZ; zf <= z + randZ; zf++) {
-                for (float yf = y - randY; yf <= y + randY; yf++) {
-                    double a = Math.pow(xf - x, 2) / (randX * randX);
-                    double b = Math.pow(yf - y, 2) / (randY * randY);
-                    double c = Math.pow(zf - z, 2) / (randZ * randZ);
-                    BlockPos pos = new BlockPos((int) Math.floor(xf), (int) Math.floor(yf), (int) Math.floor(zf));
+        for (double xf = -randX; xf <= randX; xf++) {
+            for (double zf = -randZ; zf <= randZ; zf++) {
+                for (double yf = -randY; yf <= randY; yf++) {
+                    double a = xf * xf / (randX * randX);
+                    double b = yf * yf / (randY * randY);
+                    double c = zf * zf / (randZ * randZ);
+                    BlockPos pos = new BlockPos(x + (int) Math.floor(xf), y + (int) Math.floor(yf), z + (int) Math.floor(zf));
                     if (a + b + c <= 1.1) {
                         BlockState state = random.nextInt(6) == 0 ? Blocks.INFESTED_STONE.defaultBlockState() : Blocks.STONE.defaultBlockState();
                         planned.put(pos, state);

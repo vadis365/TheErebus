@@ -176,7 +176,9 @@ public class BeetleLarva extends AgeableMob {
         }
         if (adult instanceof AgeableMob ageable) ageable.setAge(0);
         if (isPersistenceRequired()) adult.setPersistenceRequired();
-        return level.addFreshEntity(adult);
+        return level.getWorldBorder().isWithinBounds(adult.getBoundingBox())
+                && level.noCollision(adult) && !level.containsAnyLiquid(adult.getBoundingBox())
+                && level.addFreshEntity(adult);
     }
 
     @Override

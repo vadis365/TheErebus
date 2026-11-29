@@ -13,6 +13,6 @@ public class GuiInvisibleButton extends Button {
 
     @Override
     protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-
+        if (isFocused()) graphics.outline(getX(), getY(), getWidth(), getHeight(), 0xFFFFFFFF);
     }
 }

@@ -347,6 +347,8 @@ public class ModItemModels {
         normalItem(ModItems.BEETLE_SPAWN_EGG);
         normalItem(ModItems.BLACK_ANT_SPAWN_EGG);
         normalItem(ModItems.BLACK_WIDOW_SPAWN_EGG);
+        itemModels.itemModelOutput.accept(ModItems.BLOOD_SNAIL_SPAWN_EGG.get(),
+                ItemModelUtils.tintedModel(Identifier.withDefaultNamespace("item/silverfish_spawn_egg"), new Constant(0xFFAA3A31)));
         normalItem(ModItems.BOG_MAW_SPAWN_EGG);
         normalItem(ModItems.BOMBARDIER_BEETLE_LARVA_SPAWN_EGG);
         normalItem(ModItems.BOMBARDIER_BEETLE_SPAWN_EGG);

@@ -6,4 +6,5 @@ import org.jspecify.annotations.Nullable;
 
 public class PreservedBlockEntityRenderState extends BlockEntityRenderState {
     public @Nullable EntityRenderState displayEntity;
+    public byte rotation;
 }

@@ -20,6 +20,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -42,16 +44,7 @@ public class BambooCrateBlock extends Block implements EntityBlock, WorldlyConta
     }
 
     public static BlockPos getAnchor(BlockPos pos, EnumCrateType type) {
-        return switch (type) {
-            case BTR -> pos.offset(-1, 0, 0);
-            case BBL -> pos.offset(0, 0, -1);
-            case BBR -> pos.offset(-1, 0, -1);
-            case TTL -> pos.below();
-            case TTR -> pos.offset(-1, -1, 0);
-            case TBL -> pos.offset(0, -1, -1);
-            case TBR -> pos.offset(-1, -1, -1);
-            default -> pos;
-        };
+        return pos.offset(-type.x(), -type.y(), -type.z());
     }
 
     public static boolean isFormed(LevelReader level, BlockPos anchor) {
@@ -92,6 +85,32 @@ public class BambooCrateBlock extends Block implements EntityBlock, WorldlyConta
     @Override
     public BlockState getStateForPlacement(@NonNull BlockPlaceContext context) {
         return this.defaultBlockState().setValue(CRATE_TYPE, EnumCrateType.DEFAULT);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        var type = state.getValue(CRATE_TYPE);
+        if (type == EnumCrateType.DEFAULT) return state;
+        int x = type.x();
+        int z = type.z();
+        var rotated = switch (rotation) {
+            case NONE -> type;
+            case CLOCKWISE_90 -> type.withCorner(1 - z, x);
+            case CLOCKWISE_180 -> type.withCorner(1 - x, 1 - z);
+            case COUNTERCLOCKWISE_90 -> type.withCorner(z, 1 - x);
+        };
+        return state.setValue(CRATE_TYPE, rotated);
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        var type = state.getValue(CRATE_TYPE);
+        if (type == EnumCrateType.DEFAULT) return state;
+        return switch (mirror) {
+            case NONE -> state;
+            case LEFT_RIGHT -> state.setValue(CRATE_TYPE, type.withCorner(type.x(), 1 - type.z()));
+            case FRONT_BACK -> state.setValue(CRATE_TYPE, type.withCorner(1 - type.x(), type.z()));
+        };
     }
 
     @Override
@@ -142,9 +161,10 @@ public class BambooCrateBlock extends Block implements EntityBlock, WorldlyConta
                                                 @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand, @Nonnull BlockHitResult hit) {
         if (stack.is(ModItems.WAND_OF_ANIMATION) || stack.is(ModItems.BAMBOO_CRATE)) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        var anchor = getAnchor(pos, state.getValue(CRATE_TYPE));
-        if (state.getValue(CRATE_TYPE) != EnumCrateType.DEFAULT && !isFormed(level, anchor)) return InteractionResult.FAIL;
-        if (level.getBlockEntity(anchor) instanceof BambooCrateBlockEntity crate) {
+        var role = state.getValue(CRATE_TYPE);
+        var anchor = getAnchor(pos, role);
+        var owner = role != EnumCrateType.DEFAULT && isFormed(level, anchor) ? anchor : pos;
+        if (level.getBlockEntity(owner) instanceof BambooCrateBlockEntity crate) {
             player.openMenu(crate);
             return InteractionResult.SUCCESS_SERVER;
         }

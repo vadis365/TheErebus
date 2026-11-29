@@ -42,7 +42,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-public class DungeonUmberGolem extends Monster {
+public class DungeonUmberGolem extends DungeonGuardian {
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(DungeonUmberGolem.class, EntityDataSerializers.INT);
     private final ServerBossEvent bossEvent = new ServerBossEvent(Mth.createInsecureUUID(random), getDisplayName(),
             ServerBossEvent.BossBarColor.RED, ServerBossEvent.BossBarOverlay.PROGRESS);

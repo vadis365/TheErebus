@@ -2,7 +2,6 @@ package erebus.client.render.block.renderer.state;
 
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 
 public class OfferingAltarBlockEntityRenderState extends BlockEntityRenderState {
@@ -16,7 +15,4 @@ public class OfferingAltarBlockEntityRenderState extends BlockEntityRenderState 
     public ItemStack[] stacks = new ItemStack[4];
 
     public boolean canCraft;
-    public boolean shouldSpawnParticles;
-
-    public RandomSource random;
 }

@@ -738,6 +738,7 @@ public class ModLang extends ModLangProvider {
         addEntity(ModEntities.BEETLE_LARVA, "Beetle Larva");
         addEntity(ModEntities.BLACK_ANT, "Black Ant");
         addEntity(ModEntities.BLACK_WIDOW, "Black Widow");
+        addEntity(ModEntities.BLOOD_SNAIL, "Blood Snail");
         addEntity(ModEntities.BOG_MAW, "Bog Maw");
         addEntity(ModEntities.BOMBARDIER_BEETLE, "Bombardier Beetle");
         addEntity(ModEntities.BOMBARDIER_BEETLE_LARVA, "Bombardier Beetle Larva");
@@ -943,6 +944,14 @@ public class ModLang extends ModLangProvider {
         add("tooltip.erebus.horn_summon", "Summons some bees.");
         add("tooltip.erebus.web_slinger", "Can Shoot Webs if in your Inventory.");
         add("tooltip.erebus.force_key", "N.Y.I.");
+        add("erebus.container.colossal_crate.previous", "Previous page");
+        add("erebus.container.colossal_crate.next", "Next page");
+        add("tooltip.erebus.fluid_tank.empty", "Empty");
+        add("tooltip.erebus.fluid_tank.amount", "%1$s/%2$s mB");
+        add("tooltip.erebus.liquifier.contains", "Contains: %s");
+        add("tooltip.erebus.liquifier.capacity", "Holds %1$s mB (%2$s buckets)");
+        add("tooltip.erebus.bamboo_crate.storage", "Stores items when broken");
+        add("tooltip.erebus.bamboo_crate.slot", "Slot %1$s: %2$s × %3$s");
     }
 
     private void addBookTranslations() {
@@ -953,8 +962,8 @@ public class ModLang extends ModLangProvider {
         addPage(4, "§9Nothing In The Middle\n\n§0Camo powder x2\nDark Fruit\nSwamp Berries\n\n§dBeetle Juice\n\n§4Effects:\nInvisibility");
         addPage(5, "§9Green Giant\n\n§0Repellent\nPoison Gland x2\nWasp Sting\n\n§dAnti-Venom\n\n§4Effects:\nNegates Potions");
         addPage(6, "§9Seedy Goodness\n\n§0Pumpkin Seeds\nMelon Seeds\nDark Fruit Seeds\nBio-Velocity\n\n§dBeetle Juice\n\n§4Effects:\nDig Speed");
-        addPage(7, "§9Givin' Me The Blues\n\n§0Blue Bell Petal x2\nLapis Lazuli x2\n\n§dMilk\n\n§4Effects:\nExtinguish");
-        addPage(8, "§9Hot Hot Baby\n\n§0Fire Bloom x2\nWasp Sting\nBog Maw Root\n\n§dAnti-Venom\n\n§4Effects:\nStrength");
+        addPage(7, "§9Givin' Me The Blues\n\n§0Blue Bell Petal x2\nLapis Lazuli x2\n\n§dMilk\n\n§4Effects:\nExtinguishes fire.\nSlowness III (25s).");
+        addPage(8, "§9Hot Hot Baby\n\n§0Fire Bloom x2\nWasp Sting\nBog Maw Root\n\n§dAnti-Venom\n\n§4Effects:\nStrength. Ignites you.");
         addPage(9, "§9Don't Meddle With The Nettle\n\n§0Nettle Leaf\nNettle Flower\nJade Berries\nExo Skeleton\n\n§dHoney\n\n§4Effects:\nResistance");
         addPage(10, "§9Liquid Gold\n\n§0Life Blood x2\nColossal Bamboo Shoot\nGlistering Melon\n\n§dMilk\n\n§4Effects:\nRegeneration and healing");
         addPage(11, "§9Bryuf's Brew\n\n§0Terpsishroom\nTurnip\nCompound Eyes\nHeartberries\n\n§dHoney\n§dBeetle Juice\n§dAnti-Venom\n§dMilk\n\n§4Effects:\nMighty Buffs");
@@ -976,7 +985,7 @@ public class ModLang extends ModLangProvider {
         add("erebus.smoothie.effect.extinguish", "Extinguishes fire");
         add("erebus.smoothie.effect.set_fire", "Sets you on fire for 5 seconds");
         add("erebus.smoothie.effect.heal", "Restores health");
-        addExploration("smoothie_all", "Smoothie Enthusiast", "Brew all 10 smoothies.");
+        addExploration("smoothie_all", "Smoothie Enthusiast", "Brew all 12 smoothies.");
         addExploration("smoothie_book", "The Menu", "Get the smoothie guide book by right-clicking the Smoothie-matic 2000 with a blank book.");
         addExploration("smoothie_blender", "For The Juiceheads", "Craft the ErebusCo. Smoothie-matic 2000, all rights reserved.");
         addExploration("antivenom", "Just Open Your Mouth", "Brew some Anti-venom in the Smoothie Maker.");

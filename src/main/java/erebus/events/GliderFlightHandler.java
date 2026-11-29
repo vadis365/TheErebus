@@ -38,14 +38,19 @@ public final class GliderFlightHandler {
             player.setDeltaMovement(player.getDeltaMovement().scale(0.5).add(player.getLookAngle().scale(0.85)));
         }
         if (player.level().isClientSide()) return;
-        var data = stack.getOrDefault(ModDataComponents.GLIDER, GliderData.EMPTY);
-        int ticks = data.fuelTicks();
-        if (powered && !player.isCreative() && ++ticks >= 80) {
-            ticks = 0;
-            fuel.shrink(1);
+        if (powered && !player.isCreative()) {
+            int ticks = player.getData(ModAttachmentTypes.GLIDER_FUEL_TICKS) + 1;
+            if (ticks >= 80) {
+                fuel.shrink(1);
+                ticks = 0;
+            }
+            player.setData(ModAttachmentTypes.GLIDER_FUEL_TICKS, ticks);
         }
-        var next = new GliderData(powered, ticks);
-        if (!next.equals(data)) stack.set(ModDataComponents.GLIDER, next);
+        var data = stack.getOrDefault(ModDataComponents.GLIDER, GliderData.EMPTY);
+        if (powered != data.powered()) {
+            if (powered) stack.set(ModDataComponents.GLIDER, new GliderData(true));
+            else stack.remove(ModDataComponents.GLIDER);
+        }
     }
 
     private static ItemStack fuel(Player player) {

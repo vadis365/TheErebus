@@ -11,6 +11,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -68,53 +70,29 @@ public class BambooPipe extends DirectionalBlock implements EntityBlock {
     @Nonnull
     @Override
     public VoxelShape getShape(BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos, @Nonnull CollisionContext context) {
-        float minX = 5F, minY = 5F, minZ = 5F;
-        float maxX = 11F, maxY = 11F, maxZ = 11F;
-        if (state.getValue(FACING) == Direction.UP) maxY = 16.0F;
-        if (state.getValue(FACING) == Direction.DOWN) minY = 0.0F;
-        if (state.getValue(FACING) == Direction.SOUTH) maxZ = 16.0F;
-        if (state.getValue(FACING) == Direction.NORTH) minZ = 0.0F;
-        if (state.getValue(FACING) == Direction.WEST) minX = 0.0F;
-        if (state.getValue(FACING) == Direction.EAST) maxX = 16.0F;
-
-        if (state.getValue(CONNECTED_UP)) maxY = 16.0F;
-        if (state.getValue(CONNECTED_DOWN)) minY = 0.0F;
-        if (state.getValue(CONNECTED_SOUTH)) maxZ = 16.0F;
-        if (state.getValue(CONNECTED_NORTH)) minZ = 0.0F;
-        if (state.getValue(CONNECTED_WEST)) minX = 0.0F;
-        if (state.getValue(CONNECTED_EAST)) maxX = 16.0F;
-
-        VoxelShape voxelshape = Block.box(minX, minY, minZ, maxX, maxY, maxZ);
-        return voxelshape;
+        return BambooPipeConnections.shape(state);
     }
 
     @Nonnull
     @Override
     public VoxelShape getInteractionShape(BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos) {
-        float minX = 5F, minY = 5F, minZ = 5F;
-        float maxX = 11F, maxY = 11F, maxZ = 11F;
-        if (state.getValue(FACING) == Direction.UP) maxY = 16.0F;
-        if (state.getValue(FACING) == Direction.DOWN) minY = 0.0F;
-        if (state.getValue(FACING) == Direction.SOUTH) maxZ = 16.0F;
-        if (state.getValue(FACING) == Direction.NORTH) minZ = 0.0F;
-        if (state.getValue(FACING) == Direction.WEST) minX = 0.0F;
-        if (state.getValue(FACING) == Direction.EAST) maxX = 16.0F;
-
-        if (state.getValue(CONNECTED_UP)) maxY = 16.0F;
-        if (state.getValue(CONNECTED_DOWN)) minY = 0.0F;
-        if (state.getValue(CONNECTED_SOUTH)) maxZ = 16.0F;
-        if (state.getValue(CONNECTED_NORTH)) minZ = 0.0F;
-        if (state.getValue(CONNECTED_WEST)) minX = 0.0F;
-        if (state.getValue(CONNECTED_EAST)) maxX = 16.0F;
-
-        VoxelShape voxelshape = Block.box(minX, minY, minZ, maxX, maxY, maxZ);
-        return voxelshape;
+        return BambooPipeConnections.shape(state);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction direction = context.getClickedFace().getOpposite();
         return withConnections(defaultBlockState().setValue(FACING, direction), context.getLevel(), context.getClickedPos());
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return BambooPipeConnections.transform(state, rotation::rotate);
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return BambooPipeConnections.transform(state, mirror::mirror);
     }
 
     @Override

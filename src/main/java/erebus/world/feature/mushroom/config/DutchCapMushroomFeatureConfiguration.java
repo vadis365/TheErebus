@@ -3,8 +3,10 @@ package erebus.world.feature.mushroom.config;
 import erebus.registries.blocks.ModBlocks;
 import erebus.world.util.FeatureUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HugeMushroomBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -66,6 +68,10 @@ public class DutchCapMushroomFeatureConfiguration extends Feature<NoneFeatureCon
                     if (!UTILS.checkAirCube(level, pos.offset(x * 2, y - 2, z * 2), pos.offset(x * 2 + 1, y, z * 2 + 1))) continue;
                     int size = isTop ? 3 + random.nextInt(2) : 2 + random.nextInt(2 + random.nextInt(2));
 
+                    BlockPos min = pos.offset(Math.min(x, x * size), y, Math.min(z, z * size));
+                    BlockPos max = pos.offset(Math.max(x, x * size) + 1, y + size + (isTop ? 1 : -1), Math.max(z, z * size) + 1);
+                    if (level.isOutsideBuildHeight(max.above()) || !hasBranchClearance(level, min, max, STEM, SHROOM)) continue;
+
                     for (int branch = 1; branch <= size; branch++) {
                         BlockPos branchPos = pos.offset(x * branch, y - 1 + branch, z * branch);
                         UTILS.setBlockCube(level, branchPos, branchPos.offset(1, 0, 1), STEM);
@@ -118,6 +124,15 @@ public class DutchCapMushroomFeatureConfiguration extends Feature<NoneFeatureCon
             }
         }
 
+        return true;
+    }
+
+    private static boolean hasBranchClearance(WorldGenLevel level, BlockPos min, BlockPos max, BlockState stem, BlockState cap) {
+        if (level.isOutsideBuildHeight(min) || level.isOutsideBuildHeight(max)) return false;
+        for (var target : BlockPos.betweenClosed(min, max)) {
+            var state = level.getBlockState(target);
+            if (!state.isAir() && !state.is(stem.getBlock()) && !state.is(cap.getBlock())) return false;
+        }
         return true;
     }
 }

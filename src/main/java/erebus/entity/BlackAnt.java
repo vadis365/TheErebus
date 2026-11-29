@@ -305,6 +305,7 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
     }
 
     private boolean moveToSilo(BlockPos silo) {
+        if (!level().hasChunkAt(silo)) return false;
         double x = silo.getX() + 0.5D;
         double y = silo.getY() - 1D;
         double z = silo.getZ() + 0.5D;

@@ -32,9 +32,9 @@ public class GasVentFeatureConfiguration extends Feature<NoneFeatureConfiguratio
             angle = (float) (random.nextDouble() * Math.PI * 2.0D);
             length = random.nextFloat() * (0.3F + random.nextFloat() * 0.7F) * 7.0F;
 
-            xx = (int) (x + 0.5F + Mth.cos(angle) * length);
+            xx = x + Mth.floor(0.5D + Mth.cos(angle) * length);
             yy = y + random.nextInt(3) - random.nextInt(3);
-            zz = (int) (z + 0.5F + Mth.sin(angle) * length);
+            zz = z + Mth.floor(0.5D + Mth.sin(angle) * length);
             BlockPos newPos = new BlockPos(xx, yy, zz);
 
             if (!level.isOutsideBuildHeight(newPos) && !level.isOutsideBuildHeight(newPos.above())

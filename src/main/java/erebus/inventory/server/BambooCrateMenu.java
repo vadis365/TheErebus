@@ -34,7 +34,12 @@ public class BambooCrateMenu extends AbstractContainerMenu {
 
         for (j = 0; j < numRows; ++j)
             for (k = 0; k < 9; ++k)
-                addSlot(new Slot(crate, k + j * 9, 8 + k * 18, 18 + j * 18));
+                addSlot(new Slot(crate, k + j * 9, 8 + k * 18, 18 + j * 18) {
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        return stack.canFitInsideContainerItems();
+                    }
+                });
 
         for (j = 0; j < 3; ++j)
             for (k = 0; k < 9; ++k)

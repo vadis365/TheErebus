@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import erebus.registries.world.tree.ModTrunkPlacers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -58,8 +57,9 @@ public class CypressTrunkPlacer extends TrunkPlacer {
         return list;
     }
 
-    private boolean canPlaceAt(LevelSimulatedReader level, BlockPos pos, int height, int radius) {
-        if (!level.isStateAtPosition(pos, BlockBehaviour.BlockStateBase::isAir)) return false;
+    private boolean canPlaceAt(WorldGenLevel level, BlockPos pos, int height, int radius) {
+        if (level.isOutsideBuildHeight(pos.above(height))
+                || !level.isStateAtPosition(pos, BlockBehaviour.BlockStateBase::isAir)) return false;
 
         for (int x = -radius; x <= radius; x++) {
             for (int z = -radius; z <= radius; z++) {

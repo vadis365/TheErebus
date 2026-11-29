@@ -13,6 +13,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,6 +29,7 @@ import org.jspecify.annotations.Nullable;
 
 import javax.annotation.Nonnull;
 import java.util.Locale;
+import java.util.function.UnaryOperator;
 
 public class GlowGemActiveBlock extends Block {
 
@@ -160,12 +163,29 @@ public class GlowGemActiveBlock extends Block {
     }
 
     @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(TYPE, state.getValue(TYPE).transform(rotation::rotate));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(TYPE, state.getValue(TYPE).transform(mirror::mirror));
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(TYPE);
     }
 
     public enum EnumGemDirection implements StringRepresentable {
         DOWN_NORTH, DOWN_SOUTH, DOWN_WEST, DOWN_EAST, UP_NORTH, UP_SOUTH, UP_WEST, UP_EAST, NORTH, SOUTH, WEST, EAST;
+
+        private EnumGemDirection transform(UnaryOperator<Direction> transform) {
+            int separator = name().indexOf('_');
+            String prefix = name().substring(0, separator + 1);
+            Direction facing = Direction.valueOf(name().substring(separator + 1));
+            return valueOf(prefix + transform.apply(facing).name());
+        }
 
         @Nonnull
         @Override

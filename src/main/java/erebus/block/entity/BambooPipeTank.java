@@ -1,9 +1,13 @@
 package erebus.block.entity;
 
+import erebus.registries.data.ModDataComponents;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
@@ -19,6 +23,21 @@ class BambooPipeTank extends FluidStacksResourceHandler {
         for (Direction side : Direction.values()) {
             sides.put(side, new Side(this, side, input));
         }
+    }
+
+    void restoreContents(DataComponentGetter components) {
+        var fluid = components.getOrDefault(ModDataComponents.FLUID, FluidResource.EMPTY);
+        int amount = Math.clamp(components.getOrDefault(ModDataComponents.FLUID_AMOUNT, 0), 0, 100);
+        if (fluid.isEmpty() || amount == 0) return;
+        try (var transaction = Transaction.openRoot()) {
+            if (insert(fluid, amount, transaction) == amount) transaction.commit();
+        }
+    }
+
+    void collectContents(DataComponentMap.Builder components) {
+        if (getAmountAsInt(0) == 0) return;
+        components.set(ModDataComponents.FLUID, getResource(0));
+        components.set(ModDataComponents.FLUID_AMOUNT, getAmountAsInt(0));
     }
 
     ResourceHandler<FluidResource> forSide(@Nullable Direction side) {

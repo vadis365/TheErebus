@@ -47,7 +47,9 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -90,7 +92,23 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
         }
     };
     private int progress = 0;
+    private final SnapshotJournal<OutputState> outputJournal = new SnapshotJournal<>() {
+        @Override
+        protected OutputState createSnapshot() {
+            return new OutputState(finished, remainders.clone());
+        }
+
+        @Override
+        protected void revertToSnapshot(OutputState snapshot) {
+            finished = snapshot.finished();
+            System.arraycopy(snapshot.remainders(), 0, remainders, 0, remainders.length);
+        }
+    };
+
+    private record OutputState(boolean finished, ItemStack[] remainders) {}
+
     private boolean finished;
+    private final ItemStack[] remainders = new ItemStack[VESSEL_SLOT];
     private int prevProgress = 0;
     private boolean needsClientUpdate;
     private int clientBlendTicks;
@@ -108,6 +126,9 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
             blender.prevProgress = blender.progress;
             blender.tickBlendEffects(level, pos);
             return;
+        }
+        for (int slot = 0; slot < VESSEL_SLOT; slot++) {
+            if (blender.getItem(slot).isEmpty()) blender.remainders[slot] = null;
         }
         var input = blender.recipeInput();
         var match = blender.hasFinishedOutput() ? null : blender.quickCheck.getRecipeFor(input, (ServerLevel) level).orElse(null);
@@ -185,13 +206,19 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
     private SmoothieRecipeInput recipeInput() {
         var fluids = new ArrayList<FluidStack>();
         for (int tank = 0; tank < TANK_COUNT; tank++) fluids.add(tanks.getResource(tank).toStack(tanks.getAmountAsInt(tank)));
-        return new SmoothieRecipeInput(fluids, getItems());
+        var ingredients = new ArrayList<>(getItems());
+        for (int slot = 0; slot < VESSEL_SLOT; slot++) {
+            if (isRemainder(slot, ingredients.get(slot))) ingredients.set(slot, ItemStack.EMPTY);
+        }
+        return new SmoothieRecipeInput(fluids, ingredients);
     }
 
     private void craft(SmoothieRecipe recipe, SmoothieRecipeInput input) {
         int[] items = recipe.itemConsumption(input);
         int[] fluids = recipe.fluidConsumption(input);
         if (items == null || fluids == null) return;
+        ItemStack result = recipe.assemble(input);
+        if (result.isEmpty()) return;
         try (Transaction transaction = Transaction.openRoot()) {
             for (int tank = 0; tank < fluids.length; tank++) {
                 int amount = fluids[tank];
@@ -208,7 +235,7 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
                 for (int count = 0; count < items[slot]; count++) returnRemainder(slot, remainder.create());
             }
         }
-        setItem(VESSEL_SLOT, recipe.assemble(input));
+        setItem(VESSEL_SLOT, result);
         finished = true;
         setChanged();
     }
@@ -217,9 +244,10 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
         var stack = getItem(slot);
         if (stack.isEmpty()) {
             setItem(slot, remainder);
+            remainders[slot] = remainder.copyWithCount(1);
             return;
         }
-        if (ItemStack.isSameItemSameComponents(stack, remainder)) {
+        if (isRemainder(slot, stack) && ItemStack.isSameItemSameComponents(stack, remainder)) {
             int moved = Math.min(remainder.getCount(), super.getMaxStackSize(stack) - stack.getCount());
             if (moved > 0) {
                 stack.grow(moved);
@@ -231,8 +259,31 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
 
     @Override
     public void setItem(int index, ItemStack stack) {
-        if (index == VESSEL_SLOT) finished = false;
+        clearOutputState(index, stack);
         super.setItem(index, stack);
+    }
+
+    @Override
+    public void setItem(int index, ItemStack stack, boolean insideTransaction) {
+        if (insideTransaction) getItems().set(index, stack);
+        else setItem(index, stack);
+    }
+
+    @Override
+    public void onTransfer(int index, int amount, TransactionContext transaction) {
+        var stack = getItem(index);
+        if (index == VESSEL_SLOT && amount < 0 && !stack.isEmpty()) return;
+        outputJournal.updateSnapshots(transaction);
+        clearOutputState(index, stack);
+    }
+
+    private void clearOutputState(int index, ItemStack stack) {
+        if (index == VESSEL_SLOT) finished = false;
+        else if (!isRemainder(index, stack)) remainders[index] = null;
+    }
+
+    private boolean isRemainder(int slot, ItemStack stack) {
+        return remainders[slot] != null && ItemStack.isSameItemSameComponents(remainders[slot], stack);
     }
 
     private boolean hasFinishedOutput() {
@@ -257,22 +308,25 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
         return SmoothieRecipe.isContainer(recipes(), stack);
     }
 
+    public boolean acceptsIngredient(ItemStack stack) {
+        return SmoothieRecipe.isIngredient(recipes(), stack);
+    }
+
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         boolean vessel = acceptsContainer(stack);
         if (slot == VESSEL_SLOT) return vessel && getItem(VESSEL_SLOT).isEmpty();
-        return !vessel || recipes().byType(ModCustomRecipes.SMOOTHIE_RECIPE.get()).stream()
-                .anyMatch(recipe -> recipe.value().getItemIngredients().stream().anyMatch(ingredient -> ingredient.test(stack)));
+        return !vessel || acceptsIngredient(stack);
     }
 
     @Override
     public boolean canPlaceItemThroughFace(int i, @NotNull ItemStack itemStack, @Nullable Direction direction) {
-        return canPlaceItem(i, itemStack);
+        return (i == VESSEL_SLOT || !isRemainder(i, getItem(i))) && canPlaceItem(i, itemStack);
     }
 
     @Override
     public boolean canTakeItemThroughFace(int i, @NotNull ItemStack itemStack, @NotNull Direction direction) {
-        return i == VESSEL_SLOT && hasFinishedOutput();
+        return i == VESSEL_SLOT ? hasFinishedOutput() : isRemainder(i, itemStack);
     }
 
     @Override
@@ -320,6 +374,11 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
         tanks.serialize(output);
         output.putInt("progress", progress);
         output.putBoolean("finished", hasFinishedOutput());
+        int remainderSlots = 0;
+        for (int slot = 0; slot < VESSEL_SLOT; slot++) {
+            if (isRemainder(slot, getItem(slot))) remainderSlots |= 1 << slot;
+        }
+        output.putInt("remainderSlots", remainderSlots);
         output.storeNullable("activeRecipe", ResourceKey.codec(Registries.RECIPE), activeRecipe);
     }
 
@@ -328,6 +387,11 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
         super.loadAdditional(input);
         tanks.deserialize(input);
         progress = input.getIntOr("progress", 0);
+        int remainderSlots = input.getIntOr("remainderSlots", 0);
+        for (int slot = 0; slot < VESSEL_SLOT; slot++) {
+            var stack = getItem(slot);
+            remainders[slot] = (remainderSlots & (1 << slot)) != 0 && !stack.isEmpty() ? stack.copyWithCount(1) : null;
+        }
         var vessel = getItem(VESSEL_SLOT);
         finished = input.getBooleanOr("finished", !vessel.isEmpty() && !vessel.is(ModItems.SMOOTHIE_GLASS)
                 && !vessel.is(ModItems.BAMBUCKET) && !vessel.is(Items.BUCKET) && !vessel.is(Items.GLASS_BOTTLE));

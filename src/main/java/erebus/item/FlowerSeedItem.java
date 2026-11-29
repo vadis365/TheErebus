@@ -40,7 +40,7 @@ public final class FlowerSeedItem extends Item {
             level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, state));
             var sound = state.getSoundType(level, pos, player);
             level.playSound(null, pos, sound.getPlaceSound(), SoundSource.BLOCKS, 1, 0.8F);
-            stack.shrink(1);
+            stack.consume(1, player);
         }
         return InteractionResult.SUCCESS;
     }

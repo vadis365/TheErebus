@@ -6,6 +6,7 @@ import erebus.client.particle.ClientParticles;
 import erebus.entity.ai.SandThrowAttackGoal;
 import erebus.registries.ModSounds;
 import erebus.registries.blocks.ModBlocks;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -46,7 +47,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-public class AntlionBoss extends Monster {
+public class AntlionBoss extends DungeonGuardian {
 
     private static final EntityDataAccessor<BlockPos> SPAWN_ORIGIN = SynchedEntityData.defineId(AntlionBoss.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Byte> IN_PYRAMID = SynchedEntityData.defineId(AntlionBoss.class, EntityDataSerializers.BYTE);
@@ -131,7 +132,7 @@ public class AntlionBoss extends Monster {
     public void tick() {
         super.tick();
 
-        if (isDeadOrDying()) return;
+        if (isDeadOrDying() || isDormant()) return;
         if (!level().isClientSide()) {
             if (blamCount <= 75) blamCount++;
             if (blamCount == 5 || blamCount == 75) setBlam(blamCount, (byte) 3);
@@ -157,6 +158,8 @@ public class AntlionBoss extends Monster {
     @Override
     public boolean hurtServer(@NonNull ServerLevel level, DamageSource source, float damage) {
         if (isDeadOrDying()) return false;
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
+            return super.hurtServer(level, source, damage);
         if (source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN) || !source.isDirect()) {
             return false;
         }
@@ -293,16 +296,14 @@ public class AntlionBoss extends Monster {
     }
 
     private void areaOfEffect() {
-        List<Entity> entities = level().getEntities(this, getBoundingBox().inflate(16, 1, 16));
-        for (Entity entity : entities) {
-            if (entity instanceof LivingEntity target && !(target instanceof AntlionBoss)) {
-                if (!level().isClientSide()) {
-                    float knockback = (-3 + random.nextInt(4)) * 0.1F;
-                    target.hurtServer((ServerLevel) level(), damageSources().mobAttack(this), 2);
-                    target.push(-Mth.sin(getYRot() * -Mth.PI + random.nextInt(3) + 0.141593F / 180.0F) * knockback, 0.01D, Mth.cos(getYRot() * -Mth.PI + random.nextInt(3) + 0.141593F / 180.0F) * knockback);
-                }
-                level().playSound(this, getOnPos(), ModSounds.ANTLION_SLAM.get(), SoundSource.HOSTILE);
-            }
+        if (!(level() instanceof ServerLevel server)) return;
+        server.playSound(null, getOnPos(), ModSounds.ANTLION_SLAM.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
+        for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(16, 1, 16),
+                entity -> !(entity instanceof AntlionBoss))) {
+            if (!target.hurtServer(server, damageSources().mobAttack(this), 2)) continue;
+            float knockback = (-3 + random.nextInt(4)) * 0.1F;
+            double yaw = Math.toRadians(getYRot() + random.nextInt(3) - 1);
+            target.push(-Math.sin(yaw) * knockback, 0.01D, Math.cos(yaw) * knockback);
         }
     }
 

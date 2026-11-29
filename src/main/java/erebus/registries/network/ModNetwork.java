@@ -15,7 +15,6 @@ public class ModNetwork {
                 .playToClient(MachineFluidsPacket.TYPE, MachineFluidsPacket.STREAM_CODEC, MachineFluidsPacket::handle)
                 .playToClient(LightningAltarRenderPacket.TYPE, LightningAltarRenderPacket.STREAM_CODEC, LightningAltarRenderPacket::handle)
                 .playToClient(AltarAnimationTimerPacket.TYPE, AltarAnimationTimerPacket.STREAM_CODEC, AltarAnimationTimerPacket::handle)
-                .playToClient(OfferingAltarTimerPacket.TYPE, OfferingAltarTimerPacket.STREAM_CODEC, OfferingAltarTimerPacket::handle)
                 .playToClient(OfferingAltarNBTPacket.TYPE, OfferingAltarNBTPacket.STREAM_CODEC, OfferingAltarNBTPacket::handle)
                 .playToClient(PreservedBlockNBTPacket.TYPE, PreservedBlockNBTPacket.STREAM_CODEC, PreservedBlockNBTPacket::handle)
                 .playToClient(ParticlePacket.TYPE, ParticlePacket.STREAM_CODEC, ParticlePacket::handle)

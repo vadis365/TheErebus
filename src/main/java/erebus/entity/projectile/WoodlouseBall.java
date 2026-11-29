@@ -12,6 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 
 public final class WoodlouseBall extends ThrowableItemProjectile {
@@ -29,10 +30,11 @@ public final class WoodlouseBall extends ThrowableItemProjectile {
         super.onHitEntity(hit);
         if (!(level() instanceof ServerLevel level)) return;
         var target = hit.getEntity();
-        target.hurtServer(level, damageSources().thrown(this, getOwner()), 4);
+        if (!target.hurtServer(level, damageSources().thrown(this, getOwner()), 4)) return;
         if (isOnFire() && !(target instanceof EnderMan)) target.igniteForSeconds(5);
-        double yaw = Math.toRadians(getOwner() == null ? getYRot() : getOwner().getYRot());
-        target.push(-Math.sin(yaw) * 0.5, 0.1, Math.cos(yaw) * 0.5);
+        var movement = getDeltaMovement();
+        var direction = new Vec3(movement.x, 0, movement.z).normalize();
+        target.push(direction.x * 0.5, 0.1, direction.z * 0.5);
         target.hurtMarked = true;
     }
 

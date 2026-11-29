@@ -2,6 +2,7 @@ package erebus.block.entity;
 
 import erebus.registries.blocks.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -9,8 +10,11 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.NonNull;
 
+import java.util.UUID;
+
 public class BambooExtensionBlockEntity extends BlockEntity {
-    private BlockPos extender;
+    private UUID deployment;
+    private int distance;
 
     public BambooExtensionBlockEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.DEPLOYED_BAMBOO_POLE.get(), pos, state);
@@ -20,24 +24,27 @@ public class BambooExtensionBlockEntity extends BlockEntity {
         super(type, pos, state);
     }
 
-    boolean belongsTo(BlockPos pos) {
-        return pos.equals(extender);
+    boolean belongsTo(UUID owner, int offset) {
+        return offset == distance && owner.equals(deployment);
     }
 
-    void setExtender(BlockPos pos) {
-        extender = pos.immutable();
+    void setExtender(UUID owner, int offset) {
+        deployment = owner;
+        distance = offset;
         setChanged();
     }
 
     @Override
     protected void saveAdditional(@NonNull ValueOutput output) {
         super.saveAdditional(output);
-        if (extender != null) output.store("extender", BlockPos.CODEC, extender);
+        output.storeNullable("deployment", UUIDUtil.CODEC, deployment);
+        output.putInt("distance", distance);
     }
 
     @Override
     protected void loadAdditional(@NonNull ValueInput input) {
         super.loadAdditional(input);
-        extender = input.read("extender", BlockPos.CODEC).orElse(null);
+        deployment = input.read("deployment", UUIDUtil.CODEC).orElse(null);
+        distance = input.getIntOr("distance", 0);
     }
 }

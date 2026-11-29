@@ -5,6 +5,7 @@ import erebus.entity.BotFlyLarva;
 import erebus.registries.entity.ModEntities;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -48,7 +49,8 @@ public final class BotFlyInfestationHandler {
     }
 
     public static void ensureVisual(Player player) {
-        if (!(player.level() instanceof ServerLevel level) || count(player) == 0 || !player.isAlive()) return;
+        if (!(player.level() instanceof ServerLevel level) || level.getDifficulty() == Difficulty.PEACEFUL
+                || count(player) == 0 || !player.isAlive()) return;
         var larva = getLarva(player);
         if (larva == null || !larva.isAlive()) {
             larva = ModEntities.BOT_FLY_LARVA.get().create(level, EntitySpawnReason.EVENT);

@@ -82,10 +82,10 @@ public class BlenderScreen extends ErebusScreen<BlenderMenu> {
         int capacity = FluidType.BUCKET_VOLUME * 8;
         if (!resource.isEmpty()) {
             tooltip.add(new ClientTextTooltip(resource.toStack(amount).getHoverName().getVisualOrderText()));
-            tooltip.add(new ClientTextTooltip(Component.literal(amount + "/" + capacity).getVisualOrderText()));
+            tooltip.add(new ClientTextTooltip(Component.translatable("tooltip.erebus.fluid_tank.amount", amount, capacity).getVisualOrderText()));
         } else {
-            tooltip.add(new ClientTextTooltip(Component.literal("Empty").getVisualOrderText()));
-            tooltip.add(new ClientTextTooltip(Component.literal("0/" + capacity).getVisualOrderText()));
+            tooltip.add(new ClientTextTooltip(Component.translatable("tooltip.erebus.fluid_tank.empty").getVisualOrderText()));
+            tooltip.add(new ClientTextTooltip(Component.translatable("tooltip.erebus.fluid_tank.amount", 0, capacity).getVisualOrderText()));
         }
         graphics.tooltip(font, tooltip, x, y, DefaultTooltipPositioner.INSTANCE, null);
     }

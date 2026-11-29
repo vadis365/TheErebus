@@ -17,7 +17,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -45,11 +44,6 @@ public class QuakeHammerItem extends Item {
     public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext context, @NonNull TooltipDisplay display, Consumer<Component> lines, @NonNull TooltipFlag flag) {
         lines.accept(Component.translatable("tooltip.erebus.quake_hammer_1").withStyle(ChatFormatting.YELLOW));
         lines.accept(Component.translatable("tooltip.erebus.quake_hammer_2").withStyle(ChatFormatting.YELLOW));
-    }
-
-    @Override
-    public void postHurtEnemy(ItemStack stack, @NonNull LivingEntity target, @NonNull LivingEntity attacker) {
-        stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
     }
 
     @Override
@@ -97,10 +91,9 @@ public class QuakeHammerItem extends Item {
                 player.getBoundingBox().inflate(charge * 0.25D, 1D, charge * 0.25D), target -> target != player);
         for (var target : targets) {
             float knockback = (float) (charge * 0.025D);
-            target.hurtServer(server, player.damageSources().mobAttack(player), charge * 0.25F);
-            target.push(-Mth.sin(player.getYRot() * -3.141593F + level.getRandom().nextInt(3) + 0.141593F / 180.0F) * knockback,
-                    0.01D,
-                    Mth.cos(player.getYRot() * -3.141593F + level.getRandom().nextInt(3) + 0.141593F / 180.0F) * knockback);
+            if (!target.hurtServer(server, player.damageSources().playerAttack(player), charge * 0.25F)) continue;
+            double yaw = Math.toRadians(player.getYRot() + level.getRandom().nextInt(3) - 1);
+            target.push(-Math.sin(yaw) * knockback, 0.01D, Math.cos(yaw) * knockback);
         }
     }
 }

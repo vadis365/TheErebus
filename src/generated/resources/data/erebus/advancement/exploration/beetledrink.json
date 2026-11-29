@@ -1,6 +1,19 @@
 {
   "parent": "erebus:exploration/beetlejuice",
   "criteria": {
+    "drink_bambucket": {
+      "conditions": {
+        "item": {
+          "components": {
+            "erebus:bambucket_fluid": {
+              "id": "erebus:beetle_juice_still"
+            }
+          },
+          "items": "erebus:filled_bambucket"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    },
     "drink_juice": {
       "conditions": {
         "item": {
@@ -23,7 +36,8 @@
   },
   "requirements": [
     [
-      "drink_juice"
+      "drink_juice",
+      "drink_bambucket"
     ]
   ],
   "sends_telemetry_event": true

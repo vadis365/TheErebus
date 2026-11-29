@@ -101,8 +101,10 @@ public class SporeBall extends ThrowableProjectile {
                 return;
             }
             if (hit.getEntity() instanceof LivingEntity target) {
-                target.addEffect(new MobEffectInstance(MobEffects.POISON, 100), getOwner());
-                target.hurtServer(server, getOwner() instanceof LivingEntity owner ? damageSources().mobAttack(owner) : damageSources().magic(), 1);
+                var owner = getOwner();
+                var damage = owner instanceof LivingEntity living ? damageSources().mobAttack(living) : damageSources().magic();
+                if (target.hurtServer(server, damage, 1))
+                    target.addEffect(new MobEffectInstance(MobEffects.POISON, 100), owner);
             }
         }
         discard();

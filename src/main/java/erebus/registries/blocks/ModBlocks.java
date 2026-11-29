@@ -426,7 +426,7 @@ public class ModBlocks extends ModBlockHelpers {
     public static final DeferredBlock<Block> MOULD = registerBlock("mould", () -> new MouldBlock(BlockBehaviour.Properties.of().strength(0.2F).noCollision().randomTicks().sound(SoundType.VINE).noOcclusion().replaceable().setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("mould")))));
     public static final DeferredBlock<Block> MOSS_CULTIVATED = registerBlock("moss_cultivated", () -> new MossCultivatedBlock(BlockBehaviour.Properties.of().strength(0.2F).noCollision().sound(SoundType.VINE).noOcclusion().replaceable().setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("moss_cultivated")))));
     public static final DeferredBlock<Block> MOULD_CULTIVATED = registerBlock("mould_cultivated", () -> new MouldCultivatedBlock(BlockBehaviour.Properties.of().strength(0.2F).noCollision().sound(SoundType.VINE).noOcclusion().replaceable().setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("mould_cultivated")))));
-    public static final DeferredBlock<Block> ALGAE = registerBlock(
+    public static final DeferredBlock<Block> ALGAE = registerBlockWithoutBlockItem(
             "algae",
             () -> new AlgaeBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.PLANT)

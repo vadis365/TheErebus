@@ -1,6 +1,6 @@
 package erebus.entity;
 
-import erebus.registries.ModSounds;
+import erebus.item.wand.WandOfAnimationItem;
 import erebus.registries.entity.ModEntities;
 import erebus.registries.item.ModItems;
 import net.minecraft.nbt.CompoundTag;
@@ -11,7 +11,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
@@ -21,7 +20,6 @@ import net.minecraft.world.LockCode;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -72,28 +70,14 @@ public class AnimatedChest extends AnimatedContainer {
         chest.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         chest.setBlockType(state);
         chest.setOwnerId(player.getUUID());
-        if (!level.addFreshEntity(chest)) return InteractionResult.FAIL;
-        if (level.getBlockEntity(pos) != source || !level.getBlockState(pos).equals(state)) {
-            chest.discard();
-            return InteractionResult.FAIL;
-        }
-        source.unpackLootTable(player);
-        chest.chestData = source.saveWithoutMetadata(level.registryAccess());
-        chest.chestData.remove("Items");
-        chest.lock = LockCode.fromTag(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), chest.chestData));
-        chest.setCustomName(source.getCustomName());
-        chest.copyContents(source);
-        source.clearContent();
-        if (!level.setBlock(pos, state.getFluidState().createLegacyBlock(), 3)) {
-            for (int slot = 0; slot < chest.getContainerSize(); slot++) source.setItem(slot, chest.getItem(slot));
-            chest.clearContent();
-            chest.discard();
-            return InteractionResult.FAIL;
-        }
-        var hand = context.getHand();
-        context.getItemInHand().hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
-        level.playSound(null, pos, ModSounds.ALTAR_OFFERING.get(), SoundSource.BLOCKS, 0.2F, 1);
-        return InteractionResult.SUCCESS_SERVER;
+        return WandOfAnimationItem.completeAnimation(context, state.getFluidState().createLegacyBlock(), chest, () -> {
+            source.unpackLootTable(player);
+            chest.chestData = source.saveWithoutMetadata(level.registryAccess());
+            chest.chestData.remove("Items");
+            chest.lock = LockCode.fromTag(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), chest.chestData));
+            chest.setCustomName(source.getCustomName());
+            chest.copyContents(source);
+        });
     }
 
     @Override

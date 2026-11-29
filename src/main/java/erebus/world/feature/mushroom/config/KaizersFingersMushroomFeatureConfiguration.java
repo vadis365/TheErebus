@@ -4,6 +4,7 @@ import erebus.registries.blocks.ModBlocks;
 import erebus.utils.MathUtil;
 import erebus.world.util.FeatureUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HugeMushroomBlock;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -88,8 +89,11 @@ public class KaizersFingersMushroomFeatureConfiguration extends Feature<NoneFeat
                 z = coords1.getZ() + offsetZ[dir];
 
                 if (MathUtil.distance(x - coords2.getX(), z - coords2.getZ()) < dist) {
-                    setBlock(level, new BlockPos(x, pos.getY() - 1, z), STEM);
-                    if (random.nextInt(16) == 0) setBlock(level, new BlockPos(x, pos.getY(), z), STEM);
+                    var root = new BlockPos(x, pos.getY() - 1, z);
+                    var ground = level.getBlockState(root);
+                    if (!ground.is(BlockTags.DIRT) && !ground.is(STEM.getBlock())) continue;
+                    setBlock(level, root, STEM);
+                    if (random.nextInt(16) == 0 && level.isEmptyBlock(root.above())) setBlock(level, root.above(), STEM);
                     connectList.remove(coords1);
                     coords1 = coords1.offset(offsetX[dir], 0, offsetZ[dir]);
                     connectList.add(coords1);

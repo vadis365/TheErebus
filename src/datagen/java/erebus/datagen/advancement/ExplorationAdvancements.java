@@ -136,15 +136,21 @@ public class ExplorationAdvancements extends ModAdvancementsHelper {
                 "find_beetles"
         );
 
+        var juiceBambucket = ItemPredicate.Builder.item().of(items, ModItems.FILLED_BAMBUCKET)
+                .withComponents(DataComponentMatchers.Builder.components()
+                        .exact(DataComponentExactPredicate.expect(ModDataComponents.BAMBUCKET_FLUID.get(),
+                                BamBucketItem.beetleJuiceContents())).build());
         beetlejuice = save(
                 getAdvancedBuilderWithParent(find_beetles, TASK, ModItems.BEETLE_JUICE_BUCKET, "beetlejuice")
-                        .addCriterion("bambucket", hasItems(ModItems.BEETLE_JUICE_BUCKET))
+                        .addCriterion("bambucket", InventoryChangeTrigger.TriggerInstance.hasItems(juiceBambucket.build()))
                         .addCriterion("bucket", hasItems(ModItems.BEETLE_JUICE_BUCKET))
                         .requirements(AdvancementRequirements.anyOf(List.of("bambucket", "bucket"))),
                 "beetlejuice"
         );
-        beetledrink = createSimpleAdvancementWithParent(beetlejuice, TASK, ModItems.BEETLE_JUICE_BUCKET, "beetledrink", "drink_juice",
-                ConsumeItemTrigger.TriggerInstance.usedItem(items, ModItems.BEETLE_JUICE_BUCKET));
+        beetledrink = save(getAdvancedBuilderWithParent(beetlejuice, TASK, ModItems.BEETLE_JUICE_BUCKET, "beetledrink")
+                .addCriterion("drink_juice", ConsumeItemTrigger.TriggerInstance.usedItem(items, ModItems.BEETLE_JUICE_BUCKET))
+                .addCriterion("drink_bambucket", ConsumeItemTrigger.TriggerInstance.usedItem(juiceBambucket))
+                .requirements(AdvancementRequirements.anyOf(List.of("drink_juice", "drink_bambucket"))), "beetledrink");
 
         exo_set = save(
                 getAdvancedBuilderWithParent(entomology, GOAL, ModItems.EXOSKELETON_CHESTPLATE, "exo_set")
@@ -223,6 +229,8 @@ public class ExplorationAdvancements extends ModAdvancementsHelper {
                         .addCriterion("has_dont_meddle_with_the_nettle", hasItems(ModItems.DONT_MEDDLE_WITH_THE_NETTLE))
                         .addCriterion("has_liquid_gold", hasItems(ModItems.LIQUID_GOLD))
                         .addCriterion("has_bryufs_brew", hasItems(ModItems.BRYUFS_BREW))
+                        .addCriterion("has_melonade", hasItems(ModItems.MELONADE))
+                        .addCriterion("has_melonade_sparkly", hasItems(ModItems.MELONADE_SPARKLY))
                         .requirements(AdvancementRequirements.allOf(List.of(
                                 "has_green_tea_grasshopper",
                                 "has_money_honey",
@@ -233,7 +241,9 @@ public class ExplorationAdvancements extends ModAdvancementsHelper {
                                 "has_hot_hot_baby",
                                 "has_dont_meddle_with_the_nettle",
                                 "has_liquid_gold",
-                                "has_bryufs_brew"
+                                "has_bryufs_brew",
+                                "has_melonade",
+                                "has_melonade_sparkly"
                         ))),
                 "smoothie_all"
         );
@@ -313,7 +323,9 @@ public class ExplorationAdvancements extends ModAdvancementsHelper {
                 "kill_zombie_ant",
                 "kill_zombie_ant_soldier",
                 "kill_pond_skater",
+                "kill_leech",
                 "kill_magma_crawler",
+                "kill_blood_snail",
                 "kill_bog_maw",
                 "kill_honey_pot_ant",
                 "kill_bed_bug",
@@ -367,7 +379,9 @@ public class ExplorationAdvancements extends ModAdvancementsHelper {
                 .addCriterion("kill_zombie_ant", killed(holderGetter, ModEntities.ZOMBIE_ANT))
                 .addCriterion("kill_zombie_ant_soldier", killed(holderGetter, ModEntities.ZOMBIE_ANT_SOLDIER))
                 .addCriterion("kill_pond_skater", killed(holderGetter, ModEntities.POND_SKATER))
+                .addCriterion("kill_leech", killed(holderGetter, ModEntities.LEECH))
                 .addCriterion("kill_magma_crawler", killed(holderGetter, ModEntities.MAGMA_CRAWLER))
+                .addCriterion("kill_blood_snail", killed(holderGetter, ModEntities.BLOOD_SNAIL))
                 .addCriterion("kill_bog_maw", killed(holderGetter, ModEntities.BOG_MAW))
                 .addCriterion("kill_honey_pot_ant", killed(holderGetter, ModEntities.HONEY_POT_ANT))
                 .addCriterion("kill_bed_bug", killed(holderGetter, ModEntities.BED_BUG))

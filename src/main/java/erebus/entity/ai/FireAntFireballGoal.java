@@ -43,7 +43,7 @@ public class FireAntFireballGoal extends Goal {
         --attackTime;
         double distance = ant.distanceToSqr(target);
         if (distance < 4) {
-            if (attackTime <= 0) {
+            if (attackTime <= 0 && ant.getSensing().hasLineOfSight(target)) {
                 attackTime = 20;
                 ant.doHurtTarget(getServerLevel(ant), target);
             }

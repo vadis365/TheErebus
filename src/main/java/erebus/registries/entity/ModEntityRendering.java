@@ -187,6 +187,7 @@ public class ModEntityRendering {
         event.registerEntityRenderer(ModEntities.BEETLE_LARVA.get(), BeetleLarvaRenderer::new);
         event.registerEntityRenderer(ModEntities.BLACK_ANT.get(), BlackAntRenderer::new);
         event.registerEntityRenderer(ModEntities.BLACK_WIDOW.get(), BlackWidowRenderer::new);
+        event.registerEntityRenderer(ModEntities.BLOOD_SNAIL.get(), BloodSnailRenderer::new);
         event.registerEntityRenderer(ModEntities.BOG_MAW.get(), BogMawRenderer::new);
         event.registerEntityRenderer(ModEntities.BOMBARDIER_BEETLE.get(), BombardierBeetleRenderer::new);
         event.registerEntityRenderer(ModEntities.BOMBARDIER_BEETLE_LARVA.get(), BeetleLarvaRenderer::new);

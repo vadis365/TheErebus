@@ -57,7 +57,11 @@ public class WorkerBee extends Animal {
     public boolean beePollinating = false;
     public boolean beeCollecting = false;
     private FlyingWanderGoal aiFlyingWander;
+    private static final int DELIVERY_TIMEOUT = 200;
+    private static final int DELIVERY_RETRY_DELAY = 100;
     private GlobalPos dropPoint;
+    private int deliveryTicks;
+    private int deliveryCooldown;
 
     public WorkerBee(EntityType<? extends WorkerBee> type, Level level) {
         super(type, level);
@@ -136,7 +140,12 @@ public class WorkerBee extends Animal {
                 if (!isTamedBee())
                     goalSelector.addGoal(3, aiFlyingWander);
 
-            if (beeCollecting && !beePollinating && getTarget() == null) deliverNectar();
+            if (deliveryCooldown > 0) deliveryCooldown--;
+            if (!beePollinating && getTarget() == null) {
+                if (!beeCollecting && deliveryCooldown == 0 && !getMoveControl().hasWanted() && getNectarPoints() > 0)
+                    setBeeCollecting(true);
+                if (beeCollecting) deliverNectar();
+            }
 
             if (isInWater())
                 getNavigation().moveTo(getX(), getY() + 1D, getZ(), 0.5D);
@@ -150,7 +159,10 @@ public class WorkerBee extends Animal {
             return;
         }
         BlockPos home = dropPoint.pos();
-        if (!level().hasChunkAt(home)) return;
+        if (!level().hasChunkAt(home)) {
+            deferDelivery();
+            return;
+        }
         if (!(level().getBlockEntity(home) instanceof HoneyCombBlockEntity)) {
             dropPoint = null;
             setBeeCollecting(false);
@@ -159,11 +171,25 @@ public class WorkerBee extends Animal {
         }
         if (distanceToSqr(home.getCenter()) <= 1D) {
             if (getNectarPoints() > 0) addHoneyToInventory(home);
-            setBeeCollecting(getNectarPoints() > 0);
-            getNavigation().stop();
-        } else {
-            getNavigation().moveTo(getNavigation().createPath(home.above(), 0), 1D);
+            if (getNectarPoints() > 0) deferDelivery();
+            else {
+                setBeeCollecting(false);
+                getNavigation().stop();
+            }
+            return;
         }
+        if (++deliveryTicks > DELIVERY_TIMEOUT || deliveryTicks > 1 && getNavigation().isDone()) {
+            deferDelivery();
+        } else if (deliveryTicks == 1) {
+            var path = getNavigation().createPath(home.above(), 0);
+            if (path == null || !path.canReach() || !getNavigation().moveTo(path, 1D)) deferDelivery();
+        }
+    }
+
+    private void deferDelivery() {
+        deliveryCooldown = DELIVERY_RETRY_DELAY;
+        setBeeCollecting(false);
+        getNavigation().stop();
     }
 
     private void addHoneyToInventory(BlockPos pos) {
@@ -186,7 +212,9 @@ public class WorkerBee extends Animal {
     }
 
     public void setBeeCollecting(boolean state) {
-        beeCollecting = state && isTamedBee() && dropPoint != null && dropPoint.dimension().equals(level().dimension());
+        beeCollecting = state && deliveryCooldown == 0 && isTamedBee()
+                && dropPoint != null && dropPoint.dimension().equals(level().dimension());
+        if (!beeCollecting) deliveryTicks = 0;
     }
 
     @Override
@@ -243,6 +271,8 @@ public class WorkerBee extends Animal {
             if (!level().isClientSide()) {
                 if (!level().hasChunkAt(target.pos()) || !(level().getBlockEntity(target.pos()) instanceof HoneyCombBlockEntity)) return InteractionResult.FAIL;
                 dropPoint = target;
+                deliveryCooldown = 0;
+                deliveryTicks = 0;
                 setTameState(true);
                 setBeeCollecting(getNectarPoints() > 0);
                 goalSelector.removeGoal(aiFlyingWander);

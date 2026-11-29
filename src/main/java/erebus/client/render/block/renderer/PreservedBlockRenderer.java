@@ -30,6 +30,7 @@ public class PreservedBlockRenderer implements BlockEntityRenderer<PreservedBloc
     public void extractRenderState(PreservedBlockEntity blockEntity, PreservedBlockEntityRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.displayEntity = null;
+        state.rotation = blockEntity.rotation;
         var trappedEntity = blockEntity.getTrappedEntity();
         // Saved contents can outlive their client renderer (for example, an incomplete entity port).
         // Keep the contents intact, but omit the display until a renderer is available.
@@ -52,6 +53,7 @@ public class PreservedBlockRenderer implements BlockEntityRenderer<PreservedBloc
 
             pose.translate(0.0F, 0.4F, 0.0F);
             pose.translate(0.0F, -0.2F, 0.0F);
+            pose.mulPose(Axis.YP.rotationDegrees(-90.0F * state.rotation));
             pose.mulPose(Axis.XP.rotationDegrees(-30.0F));
             pose.scale(f, f, f);
             entityRenderer.submit(

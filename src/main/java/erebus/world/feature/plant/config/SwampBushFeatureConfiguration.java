@@ -38,9 +38,9 @@ public class SwampBushFeatureConfiguration extends Feature<NoneFeatureConfigurat
             angle = (float) (random.nextDouble() * Math.PI * 2.0D);
             length = random.nextFloat() * (0.3F + random.nextFloat() * 0.7F) * 7.0F;
 
-            int x = (int) (pos.getX() + 0.5F + Mth.cos(angle) * length);
+            int x = pos.getX() + Mth.floor(0.5D + Mth.cos(angle) * length);
             int y = pos.getY() + random.nextInt(3) - random.nextInt(3);
-            int z = (int) (pos.getZ() + 0.5F + Mth.sin(angle) * length);
+            int z = pos.getZ() + Mth.floor(0.5D + Mth.sin(angle) * length);
             BlockPos check = new BlockPos(x, y, z);
             if (level.isOutsideBuildHeight(check) || level.isOutsideBuildHeight(check.below())) continue;
 

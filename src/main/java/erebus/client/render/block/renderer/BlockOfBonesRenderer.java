@@ -25,6 +25,7 @@ import org.jspecify.annotations.Nullable;
 public class BlockOfBonesRenderer implements BlockEntityRenderer<BlockOfBonesBlockEntity, BlockOfBonesBlockEntityRenderState> {
 
     private final SpriteId TEXTURE = Sheets.BLOCKS_MAPPER.apply(Erebus.prefix("bone_block"));
+    private static final Vec3 NAME_TAG_OFFSET = new Vec3(0.5, 1, 0.5);
     private final BlockOfBonesModel model;
     private final SpriteGetter sprites;
 
@@ -43,7 +44,6 @@ public class BlockOfBonesRenderer implements BlockEntityRenderer<BlockOfBonesBlo
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.facing = blockEntity.getBlockState().getValue(BlockOfBonesBlock.FACING);
         state.nametag = blockEntity.displayName;
-        state.nametagAttachment = blockEntity.getBlockPos().getCenter().add(0, 1, 0);
         state.distanceToCameraSq = cameraPosition.distanceToSqr(blockEntity.getBlockPos().getCenter());
     }
 
@@ -68,9 +68,9 @@ public class BlockOfBonesRenderer implements BlockEntityRenderer<BlockOfBonesBlo
                 break;
         }
         submitNodeCollector.submitModel(model, renderState, pose, TEXTURE.renderType(RenderTypes::entitySolid), renderState.lightCoords, OverlayTexture.NO_OVERLAY, -1, sprites.get(TEXTURE), 0, renderState.breakProgress);
-        if (renderState.nametag != null) {
-            submitNodeCollector.submitNameTag(pose, renderState.nametagAttachment, 0, renderState.nametag, false, renderState.lightCoords, renderState.distanceToCameraSq, camera);
-        }
         pose.popPose();
+        if (renderState.nametag != null) {
+            submitNodeCollector.submitNameTag(pose, NAME_TAG_OFFSET, 0, renderState.nametag, false, renderState.lightCoords, renderState.distanceToCameraSq, camera);
+        }
     }
 }

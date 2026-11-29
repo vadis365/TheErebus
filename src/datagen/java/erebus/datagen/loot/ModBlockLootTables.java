@@ -550,8 +550,6 @@ public class ModBlockLootTables extends ModBlockLootTableProvider {
         dropSelf(ModBlocks.BAMBOO_NERD_POLE);
         dropSelf(ModBlocks.BAMBOO_EXTENDER);
         dropSingleBambooTorchCondition(ModBlocks.BAMBOO_TORCH);
-        dropSelf(ModBlocks.BAMBOO_PIPE);
-        dropSelf(ModBlocks.BAMBOO_PIPE_EXTRACT);
         dropSelf(ModBlocks.SILO_ROOF);
         dropSelf(ModBlocks.SILO_TANK);
         dropSelf(ModBlocks.SILO_SUPPORTS);
@@ -608,7 +606,7 @@ public class ModBlockLootTables extends ModBlockLootTableProvider {
 
         //Webs
         add(ModBlocks.WITHER_WEB.get(), createSilkTouchOrShearsDispatchTable(ModBlocks.WITHER_WEB.get(), applyExplosionCondition(ModBlocks.WITHER_WEB, LootItem.lootTableItem(Items.STRING))));
-        add(ModBlocks.LAVA_WEB.get(), createSilkTouchOrShearsDispatchTable(ModBlocks.LAVA_WEB.get(), applyExplosionCondition(ModBlocks.WITHER_WEB, LootItem.lootTableItem(Items.STRING))));
+        add(ModBlocks.LAVA_WEB.get(), createSilkTouchOrShearsDispatchTable(ModBlocks.LAVA_WEB.get(), applyExplosionCondition(ModBlocks.LAVA_WEB, LootItem.lootTableItem(Items.STRING))));
 
         // Fluid Tank Blocks
         CopyComponentsFunction.Builder copyFluid = CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
@@ -618,6 +616,8 @@ public class ModBlockLootTables extends ModBlockLootTableProvider {
         CopyComponentsFunction.Builder copyItems = CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                 .include(DataComponents.CONTAINER);
 
+        dropComponents(ModBlocks.BAMBOO_PIPE, builder -> builder.apply(copyFluid));
+        dropComponents(ModBlocks.BAMBOO_PIPE_EXTRACT, builder -> builder.apply(copyFluid));
         dropComponents(ModBlocks.FLUID_JAR, $ -> $.apply(copyFluid));
         dropComponents(ModBlocks.LIQUIFIER, $ -> $.apply(copyFluid));
         dropComponents(ModBlocks.BAMBOO_CRATE, $ -> $.apply(copyItems));

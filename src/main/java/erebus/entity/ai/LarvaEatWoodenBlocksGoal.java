@@ -68,7 +68,7 @@ public class LarvaEatWoodenBlocksGoal extends EatBlockGoal {
 
     @Override
     public void prepareToEat() {
-        if (eatTicks % 100 == 0)
+        if (eatTicks % 100 < EATING_PROGRESS_PER_TICK)
             beetleLarva.level().playSound(null, beetleLarva.blockPosition(), ModSounds.BEETLE_LARVA_MUNCH.get(), SoundSource.NEUTRAL, 0.5F, 1F);
         beetleLarva.setIsEating(true);
     }

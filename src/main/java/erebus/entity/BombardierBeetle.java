@@ -119,7 +119,7 @@ public class BombardierBeetle extends Monster {
         if (hasLineOfSight(entity)) {
             if (super.doHurtTarget(level, entity)) {
                 if (EventHooks.canEntityGrief(level, this))
-                    level().explode(entity, entity.getX(), entity.getY(), entity.getZ(), 1.0F, Level.ExplosionInteraction.NONE);
+                    level.explode(this, entity.getX(), entity.getY(), entity.getZ(), 1.0F, Level.ExplosionInteraction.NONE);
                 return true;
             }
         }

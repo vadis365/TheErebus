@@ -124,7 +124,7 @@ public class Punchroom extends Monster {
         super.playerTouch(player);
         if (!(level() instanceof ServerLevel server) || !isAlive() || !player.isAlive() || player.isCreative() || player.isSpectator()
                 || player.getBoundingBox().maxY < getBoundingBox().minY || player.getBoundingBox().minY > getBoundingBox().maxY) return;
-        player.hurtServer(server, damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE));
+        if (!player.hurtServer(server, damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE))) return;
         double strength = switch (server.getDifficulty()) {
             case NORMAL -> 0.4;
             case HARD -> 0.6;

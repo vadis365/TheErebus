@@ -28,10 +28,10 @@ public class LiquifierBlockItem extends BlockItem {
         FluidStack fluid = stack.getOrDefault(ModDataComponents.FLUID, FluidResource.EMPTY)
                 .toStack(stack.getOrDefault(ModDataComponents.FLUID_AMOUNT, 1000));
         if (!fluid.isEmpty()) {
-            lines.accept(Component.literal("Contains: ").append(fluid.getHoverName()).withStyle(ChatFormatting.GREEN));
-            lines.accept(Component.literal(String.format("%dMb/%dMb", fluid.getAmount(), capacity)).withStyle(ChatFormatting.BLUE));
+            lines.accept(Component.translatable("tooltip.erebus.liquifier.contains", fluid.getHoverName()).withStyle(ChatFormatting.GREEN));
+            lines.accept(Component.translatable("tooltip.erebus.fluid_tank.amount", fluid.getAmount(), capacity).withStyle(ChatFormatting.BLUE));
         } else {
-            lines.accept(Component.literal(String.format("Holds %dMb (%d Buckets)", capacity, capacity / 1000)).withStyle(ChatFormatting.BLUE));
+            lines.accept(Component.translatable("tooltip.erebus.liquifier.capacity", capacity, capacity / 1000).withStyle(ChatFormatting.BLUE));
         }
     }
 }

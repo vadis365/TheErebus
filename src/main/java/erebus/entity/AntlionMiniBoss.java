@@ -27,7 +27,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.NonNull;
 
-public class AntlionMiniBoss extends Monster {
+public class AntlionMiniBoss extends DungeonGuardian {
     public AntlionMiniBoss(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         xpReward = 35;

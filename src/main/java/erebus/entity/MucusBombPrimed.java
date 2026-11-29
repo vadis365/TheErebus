@@ -12,6 +12,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 
 public final class MucusBombPrimed extends PrimedTnt {
@@ -22,11 +26,16 @@ public final class MucusBombPrimed extends PrimedTnt {
 
     @Override
     protected void explode() {
-        if (!(level() instanceof ServerLevel level)) return;
-        var area = new AABB(getX() - 4.5, getY() - 4.5, getZ() - 4.5, getX() + 4.5, getY() + 4.5, getZ() + 4.5);
+        if (!(level() instanceof ServerLevel level) || !level.getGameRules().get(GameRules.TNT_EXPLODES)) return;
+        Vec3 center = getBoundingBox().getCenter();
+        var area = new AABB(center, center).inflate(4.5);
         for (var living : level.getEntitiesOfClass(LivingEntity.class, area, LivingEntity::isAlive)) {
-            double yaw = Math.toRadians(living.getYRot());
-            living.push(-Math.sin(yaw) * 2, 1, Math.cos(yaw) * 2);
+            Vec3 target = living.getBoundingBox().getCenter();
+            if (living.isSpectator() || center.distanceToSqr(target) > 4.5 * 4.5
+                    || level.clip(new ClipContext(center, target, ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) continue;
+            Vec3 away = new Vec3(target.x - center.x, 0, target.z - center.z).normalize();
+            living.push(away.x * 2, 1, away.z * 2);
             living.hurtMarked = true;
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 200, 3));
             living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0));

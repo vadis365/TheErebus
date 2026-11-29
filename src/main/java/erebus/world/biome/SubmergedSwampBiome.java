@@ -50,6 +50,7 @@ public class SubmergedSwampBiome extends ErebusBiome {
                         .addSpawn(MobCategory.CREATURE, 20, new MobSpawnSettings.SpawnerData(ModEntities.BEETLE.get(), 1, 2))
                         .addSpawn(MobCategory.MONSTER, 10, new MobSpawnSettings.SpawnerData(ModEntities.JUMPING_SPIDER.get(), 2, 4))
                         .addSpawn(MobCategory.MONSTER, 100, new MobSpawnSettings.SpawnerData(ModEntities.POND_SKATER.get(), 3, 5))
+                        .addSpawn(MobCategory.MONSTER, 10, new MobSpawnSettings.SpawnerData(ModEntities.BLOOD_SNAIL.get(), 1, 2))
                         .addSpawn(MobCategory.MONSTER, 20, new MobSpawnSettings.SpawnerData(ModEntities.BOG_MAW.get(), 2, 3))
                         .addSpawn(MobCategory.MONSTER, 20, new MobSpawnSettings.SpawnerData(ModEntities.MOSQUITO.get(), 3, 4))
                         .addSpawn(MobCategory.MONSTER, 20, new MobSpawnSettings.SpawnerData(ModEntities.LEECH.get(), 3, 5))

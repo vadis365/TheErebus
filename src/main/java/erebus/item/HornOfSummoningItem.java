@@ -36,7 +36,7 @@ public final class HornOfSummoningItem extends Item {
                     level.addFreshEntity(bee);
                 }
             }
-            player.getItemInHand(hand).shrink(1);
+            player.getItemInHand(hand).consume(1, player);
         }
         return InteractionResult.SUCCESS;
     }

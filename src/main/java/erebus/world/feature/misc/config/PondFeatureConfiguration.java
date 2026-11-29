@@ -2,13 +2,20 @@ package erebus.world.feature.misc.config;
 
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModBiomes;
+import erebus.world.feature.structure.DragonflyDungeon;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 
 public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> {
@@ -70,16 +77,20 @@ public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> 
                                     (y < 7 && waterBlockPositions[(x * 16 + z) * 8 + y + 1]) ||
                                     (y > 0 && waterBlockPositions[(x * 16 + z) * 8 + y - 1])
                     );
-                    if (!isEdgeBlock) continue;
+                    boolean inCavity = waterBlockPositions[(x * 16 + z) * 8 + y];
+                    if (!inCavity && !isEdgeBlock) continue;
 
-                    BlockState state = level.getBlockState(basePos.offset(x, y, z));
-                    if (y >= 4 && !state.getFluidState().isEmpty() || y < 4 && !state.isSolid() && !state.is(Blocks.WATER)) {
-                        return false;
-                    }
+                    var target = basePos.offset(x, y, z);
+                    if (level.isOutsideBuildHeight(target)) return false;
+                    BlockState state = level.getBlockState(target);
+                    if (state.hasBlockEntity() || state.is(BlockTags.FEATURES_CANNOT_REPLACE)) return false;
+                    if (isEdgeBlock && (y >= 4 && !state.getFluidState().isEmpty()
+                            || y < 4 && !state.isSolid() && !state.is(Blocks.WATER))) return false;
                 }
             }
         }
 
+        if (overlapsDragonflyDungeon(level, basePos)) return false;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = 0; y < 8; y++) {
@@ -126,7 +137,10 @@ public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> 
                     if (!isEdgeBlock) continue;
 
                     if ((y < 4 || random.nextBoolean()) && level.getBlockState(basePos.offset(x, y, z)).isSolid()) {
-                        level.setBlock(basePos.offset(x, y, z), isJungle || isSwamp ? ModBlocks.MUD.get().defaultBlockState() : Blocks.SAND.defaultBlockState(), 2);
+                        var bank = basePos.offset(x, y, z);
+                        var material = isJungle || isSwamp ? ModBlocks.MUD.get()
+                                : FallingBlock.isFree(level.getBlockState(bank.below())) ? Blocks.SANDSTONE : Blocks.SAND;
+                        level.setBlock(bank, material.defaultBlockState(), 2);
                     }
                 }
             }
@@ -147,7 +161,7 @@ public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> 
                             for (int pz = clayZ - clayRange; pz <= clayZ + clayRange; pz++) {
                                 for (int py = basePos.getY() + y - clayRange; py <= basePos.getY() + y + clayRange; py++) {
                                     var checkPos = new BlockPos(px, py, pz);
-                                    if (level.getBlockState(checkPos).is(Blocks.SAND) && Math.sqrt(Math.pow(px - clayX, 2) + Math.pow(py - basePos.getY() + y, 2) + Math.pow(pz - clayZ, 2)) <= clayRadius + random.nextFloat() * 0.3F) {
+                                    if (level.getBlockState(checkPos).is(Blocks.SAND) && Math.sqrt(Math.pow(px - clayX, 2) + Math.pow(py - (basePos.getY() + y), 2) + Math.pow(pz - clayZ, 2)) <= clayRadius + random.nextFloat() * 0.3F) {
                                         level.setBlock(checkPos, Blocks.CLAY.defaultBlockState(), 2);
                                     }
                                 }
@@ -212,5 +226,21 @@ public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> 
         }
 
         return true;
+    }
+
+    private static boolean overlapsDragonflyDungeon(WorldGenLevel level, BlockPos base) {
+        var pondBounds = BoundingBox.fromCorners(base.below(4), base.offset(15, 13, 15));
+        var first = ChunkPos.containing(base);
+        var last = ChunkPos.containing(base.offset(15, 0, 15));
+        var manager = level.getLevel().structureManager();
+        if (level instanceof WorldGenRegion region) manager = manager.forWorldGenRegion(region);
+        for (int x = first.x(); x <= last.x(); x++) {
+            for (int z = first.z(); z <= last.z(); z++) {
+                for (var start : manager.startsForStructure(new ChunkPos(x, z), structure -> structure instanceof DragonflyDungeon)) {
+                    if (start.getBoundingBox().intersects(pondBounds)) return true;
+                }
+            }
+        }
+        return false;
     }
 }

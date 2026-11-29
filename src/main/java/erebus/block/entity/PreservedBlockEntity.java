@@ -51,6 +51,10 @@ public class PreservedBlockEntity extends BlockEntity {
         return trappedEntity;
     }
 
+    public boolean hasSpecimen() {
+        return entityData != null;
+    }
+
     public ItemStack preservedItem() {
         ItemStack stack = new ItemStack(getBlockState().getBlock());
         if (level != null) {
@@ -65,7 +69,8 @@ public class PreservedBlockEntity extends BlockEntity {
                 level.registryAccess(), entityData.copy()), level, EntitySpawnReason.LOAD).orElse(null);
         if (entity == null) return false;
         entity.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-        if (!level.addFreshEntity(entity)) return false;
+        if (!level.getWorldBorder().isWithinBounds(entity.getBoundingBox())
+                || !level.noCollision(entity) || !level.addFreshEntity(entity)) return false;
         entityData = null;
         trappedEntity = null;
         setChanged();

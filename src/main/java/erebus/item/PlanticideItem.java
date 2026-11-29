@@ -41,6 +41,7 @@ public class PlanticideItem extends Item {
         if (player == null || !level.mayInteract(player, pos)
                 || !player.mayUseItemAt(pos, context.getClickedFace(), stack)) return InteractionResult.FAIL;
         if (!level.isClientSide()) {
+            boolean changed = false;
             for (int i = -2; i <= 2; i++)
                 for (int j = -2; j <= 2; j++)
                     for (int k = -2; k <= 2; k++) {
@@ -51,15 +52,15 @@ public class PlanticideItem extends Item {
                         if (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT) || state.is(Blocks.PODZOL)
                                 || state.is(Blocks.MYCELIUM) || state.is(Tags.Blocks.VILLAGER_FARMLANDS)) {
                             level.levelEvent(2001, target, Block.getId(state));
-                            level.setBlock(target, Blocks.COARSE_DIRT.defaultBlockState(), 3);
+                            changed |= level.setBlock(target, Blocks.COARSE_DIRT.defaultBlockState(), 3);
                         } else if (state.is(BlockTags.LEAVES) || state.is(BlockTags.FLOWERS)
                                 || state.getBlock() instanceof VegetationBlock || state.getBlock() instanceof BonemealableBlock
                                 || state.getBlock() instanceof CactusBlock || state.getBlock() instanceof SugarCaneBlock)
-                            level.destroyBlock(target, false, player);
+                            changed |= level.destroyBlock(target, false, player);
                     }
 
-            if (!player.isCreative())
-                stack.shrink(1);
+            if (!changed) return InteractionResult.PASS;
+            stack.consume(1, player);
         }
         return InteractionResult.SUCCESS;
     }

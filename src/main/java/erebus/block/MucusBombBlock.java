@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -39,7 +40,7 @@ public final class MucusBombBlock extends TntBlock {
 
     @Override
     public boolean onCaughtFire(@NonNull BlockState state, Level level, @NonNull BlockPos pos, @Nullable Direction face, @Nullable LivingEntity igniter) {
-        if (level.isClientSide()) return false;
+        if (!(level instanceof ServerLevel server) || !server.getGameRules().get(GameRules.TNT_EXPLODES)) return false;
         var bomb = create(level, pos);
         if (!level.addFreshEntity(bomb)) return false;
         level.playSound(null, pos, SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1, 1);
@@ -49,6 +50,7 @@ public final class MucusBombBlock extends TntBlock {
 
     @Override
     public void wasExploded(@NonNull ServerLevel level, @NonNull BlockPos pos, @NonNull Explosion explosion) {
+        if (!level.getGameRules().get(GameRules.TNT_EXPLODES)) return;
         var bomb = create(level, pos);
         bomb.setFuse(level.getRandom().nextInt(20) + 10);
         level.addFreshEntity(bomb);

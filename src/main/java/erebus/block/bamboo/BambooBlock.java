@@ -11,7 +11,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -25,6 +24,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.common.ItemAbilities;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
@@ -107,17 +107,14 @@ public class BambooBlock extends Block {
     @Nonnull
     @Override
     public InteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
-        if (level.isClientSide())
-            return InteractionResult.SUCCESS;
-
-        if (stack.is(Items.SHEARS)) {
-            if (state.getValue(AGE) == 15) {
-                level.setBlock(pos, state.setValue(AGE, 0), 4);
-                popResource(level, pos, new ItemStack(ModBlocks.SAPLING_BAMBOO.asItem()));
-                return InteractionResult.SUCCESS;
-            }
+        if (state.getValue(AGE) != 15 || !stack.canPerformAction(ItemAbilities.SHEARS_HARVEST))
+            return InteractionResult.PASS;
+        if (!level.isClientSide()) {
+            level.setBlock(pos, state.setValue(AGE, 0), Block.UPDATE_ALL);
+            popResource(level, pos, new ItemStack(ModBlocks.SAPLING_BAMBOO.asItem()));
+            stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
         }
-        return InteractionResult.TRY_WITH_EMPTY_HAND;
+        return InteractionResult.SUCCESS;
     }
 
     @Override

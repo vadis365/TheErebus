@@ -2,12 +2,10 @@ package erebus.block.portal;
 
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModPOIs;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import it.unimi.dsi.fastutil.longs.LongSet;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -15,26 +13,23 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.border.WorldBorder;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
-import java.util.Map;
 import java.util.Optional;
-import java.util.WeakHashMap;
+import java.util.stream.Stream;
 
 public class ErebusPortalForcer {
 
-    private static final Map<ServerLevel, LongSet> indexedLegacyChunks = new WeakHashMap<>();
     private static final byte F = 1, L = 2, END = -1;
     private static final byte[] portalFrame = new byte[]{
             0, F, F, F, 0, END,
@@ -49,58 +44,57 @@ public class ErebusPortalForcer {
         this.level = level;
     }
 
-    public static Optional<BlockPos> findClosestKeystone(ServerLevel level, BlockPos exitPos, WorldBorder border) {
+    private static Stream<BlockPos> findKeystones(ServerLevel level, BlockPos exitPos, WorldBorder border) {
         PoiManager poiManager = level.getPoiManager();
         int scale = 128;
-        poiManager.ensureLoadedAndValid(level, exitPos, scale);
-        restoreLegacyKeystones(level, exitPos);
         return poiManager.getInSquare(type -> type.is(ModPOIs.GAEAN_KEYSTONE), exitPos, scale, PoiManager.Occupancy.ANY)
                 .map(PoiRecord::getPos)
                 .filter(border::isWithinBounds)
                 .filter(pos -> pos.distSqr(exitPos) < 128 * 128)
-                .filter(pos -> level.getBlockState(pos).is(ModBlocks.GAEAN_KEYSTONE))
-                .min(Comparator.<BlockPos>comparingDouble(pos -> pos.distSqr(exitPos)).thenComparingInt(Vec3i::getY));
-    }
-
-    private static void restoreLegacyKeystones(ServerLevel level, BlockPos center) {
-        LongSet inspected = indexedLegacyChunks.computeIfAbsent(level, ignored -> new LongOpenHashSet());
-        PoiManager pois = level.getPoiManager();
-        ChunkPos chunkCenter = ChunkPos.containing(center);
-        for (int x = chunkCenter.x() - 8; x <= chunkCenter.x() + 8; x++) {
-            for (int z = chunkCenter.z() - 8; z <= chunkCenter.z() + 8; z++) {
-                ChunkAccess chunk = level.getChunkSource().getChunkNow(x, z);
-                if (chunk == null) {
-                    if (!inspected.add(ChunkPos.pack(x, z))) continue;
-                    chunk = level.getChunk(x, z, ChunkStatus.EMPTY);
-                }
-                for (BlockPos pos : chunk.getBlockEntitiesPos()) {
-                    if (chunk.getBlockState(pos).is(ModBlocks.GAEAN_KEYSTONE)
-                            && !pois.exists(pos, type -> type.is(ModPOIs.GAEAN_KEYSTONE))) {
-                        pois.add(pos, ModPOIs.GAEAN_KEYSTONE);
-                    }
-                }
-            }
-        }
+                .sorted(Comparator.<BlockPos>comparingDouble(pos -> pos.distSqr(exitPos)).thenComparingInt(Vec3i::getY));
     }
 
     public static @Nullable TeleportTransition getDestination(ServerLevel level, Entity entity, BlockPos exitPos) {
-        Optional<BlockPos> anchor = findClosestKeystone(level, exitPos, level.getWorldBorder());
-        if (anchor.isEmpty()) anchor = createPortal(level, exitPos, Axis.X);
-        if (anchor.isEmpty()) return null;
+        var anchors = findKeystones(level, exitPos, level.getWorldBorder()).iterator();
+        while (anchors.hasNext()) {
+            var anchor = anchors.next();
+            if (!level.getBlockState(anchor).is(ModBlocks.GAEAN_KEYSTONE)) continue;
+            var destination = findArrival(level, entity, anchor);
+            if (destination != null) return destination;
+        }
+        var created = createPortal(level, exitPos, Axis.X);
+        return created.isEmpty() ? null : findArrival(level, entity, created.get());
+    }
 
-        Vec3 arrival = anchor.get().above().getBottomCenter();
+    private static @Nullable TeleportTransition findArrival(ServerLevel level, Entity entity, BlockPos anchor) {
+        Vec3 arrival = anchor.above().getBottomCenter();
         var dimensions = entity.getDimensions(entity.getPose());
 
         while (arrival.y + dimensions.height() <= level.getMaxY() + 1) {
             var bounds = dimensions.makeBoundingBox(arrival);
             if (level.getWorldBorder().isWithinBounds(bounds) && level.noCollision(entity, bounds)
-                    && !level.containsAnyLiquid(bounds)) {
+                    && isSafeLanding(level, bounds)) {
                 return new TeleportTransition(level, arrival, Vec3.ZERO, entity.getYRot(), entity.getXRot(),
                         TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET));
             }
             arrival = arrival.add(0, 1, 0);
         }
         return null;
+    }
+
+    private static boolean isSafeLanding(ServerLevel level, AABB bounds) {
+        if (level.containsAnyLiquid(bounds)) return false;
+        BlockPos min = BlockPos.containing(bounds.minX, bounds.minY - 1, bounds.minZ);
+        BlockPos max = BlockPos.containing(bounds.maxX - 1.0E-7, bounds.maxY - 1.0E-7, bounds.maxZ - 1.0E-7);
+        boolean supported = false;
+        for (var part : BlockPos.betweenClosed(min, max)) {
+            var state = level.getBlockState(part);
+            var path = level.getPathTypeCache().getOrCompute(level, part);
+            if ((path != PathType.OPEN && path != PathType.WALKABLE && path != PathType.BLOCKED)
+                    || !state.getFluidState().isEmpty()) return false;
+            if (part.getY() == min.getY() && state.isFaceSturdy(level, part, Direction.UP)) supported = true;
+        }
+        return supported;
     }
 
     public static Optional<BlockPos> createPortal(ServerLevel level, BlockPos pos, Axis axis) {
@@ -129,15 +123,16 @@ public class ErebusPortalForcer {
         }
 
         if (base == null) {
-            int bottom = Math.clamp(top - 4, level.getMinY() + 1, 32);
-            if (bottom > top - 4) return Optional.empty();
+            int minBuild = level.getMinY() + 1;
+            if (minBuild > top - 4) return Optional.empty();
+            int bottom = Math.clamp(32, minBuild, top - 4);
             int minX = Mth.ceil(border.getMinX());
             int minZ = Mth.ceil(border.getMinZ());
             int maxX = Mth.floor(border.getMaxX()) - 5;
             int maxZ = Mth.floor(border.getMaxZ()) - 5;
             if (maxX < minX || maxZ < minZ) return Optional.empty();
             base = new BlockPos(Mth.clamp(pos.getX(), minX, maxX),
-                    Mth.clamp(pos.getY(), bottom, Math.clamp(top - 4, bottom, 70)), Mth.clamp(pos.getZ(), minZ, maxZ));
+                    Mth.clamp(pos.getY(), bottom, Math.clamp(70, bottom, top - 4)), Mth.clamp(pos.getZ(), minZ, maxZ));
             if (!fitsWorld(level, border, base, top)) return Optional.empty();
 
             for (BlockPos check : BlockPos.betweenClosed(base.below(), base.offset(4, 4, 4))) {

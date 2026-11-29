@@ -9,16 +9,13 @@ import erebus.registries.entity.ModEntities;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.pathfinder.Node;
-import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
-import java.util.List;
 
 public class TarantulaMiniBossAttackGoal extends Goal {
 
@@ -29,7 +26,6 @@ public class TarantulaMiniBossAttackGoal extends Goal {
     private int shouldDo;
     private int attackTick;
     private boolean jumpAttack;
-    private Path path;
 
     public TarantulaMiniBossAttackGoal(TarantulaMiniBoss boss, double speedTowardsTarget) {
         this.boss = boss;
@@ -39,35 +35,21 @@ public class TarantulaMiniBossAttackGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (boss.getTarget() == null) return false;
-        if (!boss.getTarget().isAlive()) return false;
-        if (--findAttemptCount <= 0) {
-            findAttemptCount = 4 + boss.getRandom().nextInt(7);
-            path = boss.getNavigation().createPath(boss.getTarget(), 0);
-            return path != null;
-        }
-
-        return path != null;
-    }
-
-    @Override
-    public void start() {
-        super.start();
-
-        boss.getNavigation().moveTo(path, boss.isInDesperation() ? speedTowardsTarget : 0);
-        findAttemptCount = 0;
+        LivingEntity target = boss.getTarget();
+        return target != null && target.isAlive();
     }
 
     @Override
     public boolean canContinueToUse() {
-        return boss.getTarget() != null && boss.getTarget().isAlive() && !boss.getNavigation().isDone();
+        return canUse();
     }
 
     @Override
     public void stop() {
         boss.getNavigation().stop();
-        path = null;
+        jumpAttack = false;
         findAttemptCount = 0;
+        failedPathFindingPenalty = 0;
     }
 
     @Override
@@ -78,6 +60,11 @@ public class TarantulaMiniBossAttackGoal extends Goal {
     @Override
     public void tick() {
         super.tick();
+        if (jumpAttack && boss.onGround() && boss.getDeltaMovement().y <= 0) {
+            jumpAttack = false;
+            areaOfEffect();
+            boss.spawnBlamParticles();
+        }
         LivingEntity target = boss.getTarget();
         if (target == null || !target.isAlive()) return;
 
@@ -85,6 +72,7 @@ public class TarantulaMiniBossAttackGoal extends Goal {
 
         attackTick = Math.max(attackTick - 1, 0);
         double lungeRange = boss.getBbWidth() * boss.getBbWidth() + target.getBbWidth();
+        double distance = boss.distanceToSqr(target.getX(), target.getY(), target.getZ());
 
         double direction = Math.toRadians(boss.getYRot());
         double targetX = target.getX() - boss.getX();
@@ -107,15 +95,16 @@ public class TarantulaMiniBossAttackGoal extends Goal {
             }
         }
 
-        if (boss.distanceToSqr(target.getX(), target.getBoundingBox().minY, target.getZ()) <= lungeRange) {
+        if (distance <= lungeRange) {
             if (attackTick <= 0) {
                 attackTick = 10;
-                boss.doHurtTarget(getServerLevel(boss), target);
-                target.addDeltaMovement(new Vec3(-Mth.sin(boss.getYRot() * Mth.PI / 180.0F) * 0.5F, 0.1D, Mth.cos(boss.getYRot() * Mth.PI / 180.0F) * 0.5F));
+                if (boss.getSensing().hasLineOfSight(target) && boss.doHurtTarget(getServerLevel(boss), target)) {
+                    target.push(-Mth.sin(boss.getYRot() * Mth.PI / 180.0F) * 0.5F, 0.1D, Mth.cos(boss.getYRot() * Mth.PI / 180.0F) * 0.5F);
+                }
             }
         }
 
-        if (boss.distanceToSqr(target.getX(), target.getBoundingBox().minY, target.getZ()) > lungeRange + 1 && boss.distanceToSqr(target.getX(), target.getBoundingBox().minY, target.getZ()) < lungeRange + 256.0D && boss.isInDesperation()) {
+        if (distance > lungeRange + 1 && distance < lungeRange + 256.0D && boss.isInDesperation()) {
             if (attackTick <= 0) {
                 ++shouldDo;
                 if (shouldDo == 1)
@@ -138,7 +127,7 @@ public class TarantulaMiniBossAttackGoal extends Goal {
             }
         }
 
-        if (boss.distanceToSqr(target.getX(), target.getBoundingBox().minY, target.getZ()) > lungeRange + 9D && boss.distanceToSqr(target.getX(), target.getBoundingBox().minY, target.getZ()) < lungeRange + 256.0D && !boss.isInDesperation()) {
+        if (distance > lungeRange + 9D && distance < lungeRange + 256.0D && !boss.isInDesperation()) {
             if (attackTick <= 0) {
                 ++shouldDo;
                 if (shouldDo == 1)
@@ -159,35 +148,26 @@ public class TarantulaMiniBossAttackGoal extends Goal {
                     }
                 }
 
-                if (boss.getRandom().nextInt(3) == 1) {
+                if (!jumpAttack && boss.onGround() && boss.getRandom().nextInt(3) == 1) {
                     attackTick = 30;
                     Vec3 deltaMovement = boss.getDeltaMovement();
                     boss.setDeltaMovement(new Vec3(deltaMovement.x, 0.61999998688697815D, deltaMovement.z));
                     jumpAttack = true;
                 }
             }
-            if (jumpAttack && boss.getDeltaMovement().y == -0.0784000015258789D) {
-                areaOfEffect();
-                boss.spawnBlamParticles();
-                jumpAttack = false;
-            }
         }
     }
 
     protected void areaOfEffect() {
-        List<Entity> list = boss.level().getEntities(boss, boss.getBoundingBox().inflate(8, 1, 8), e -> !e.is(ModEntityTypeTags.TARANTULA));
-
-        list.forEach(entity -> {
-            if (entity != null) {
-                if (entity instanceof LivingEntity target) {
-                    float knockback = 2;
-                    boss.doHurtTarget(getServerLevel(boss), target);
-                    target.addDeltaMovement(new Vec3(-Mth.sin(boss.getYRot() * Mth.PI / 180.0F) * knockback * 0.5F, 0.4D, Mth.cos(boss.getYRot() * Mth.PI / 180.0F) * knockback * 0.5F));
-                    boss.playSound(ModSounds.BLAM_SOUND.get(), 1.5F, 1.0F);
-                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 0));
-                    target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
-                }
-            }
-        });
+        boss.playSound(ModSounds.BLAM_SOUND.get(), 1.5F, 1.0F);
+        var server = getServerLevel(boss);
+        for (LivingEntity target : server.getEntitiesOfClass(LivingEntity.class, boss.getBoundingBox().inflate(8, 1, 8),
+                entity -> entity != boss && !entity.is(ModEntityTypeTags.TARANTULA))) {
+            if (!boss.doHurtTarget(server, target)) continue;
+            double yaw = Math.toRadians(boss.getYRot());
+            target.push(-Math.sin(yaw), 0.4D, Math.cos(yaw));
+            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 160, 0));
+            target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
+        }
     }
 }

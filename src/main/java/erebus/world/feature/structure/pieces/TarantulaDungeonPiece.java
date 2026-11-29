@@ -35,6 +35,8 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 public class TarantulaDungeonPiece extends ScatteredFeaturePiece implements TerrainCheckedPiece, PieceBeardifierModifier {
+    private static final int ROOT_DEPTH = 14;
+    private static final int MAX_TERRAIN_CUT = 12;
     private final BlockState STAIRS = ModBlocks.STAIRS_EUCALYPTUS.get().defaultBlockState();
     private final BlockState LOG = ModBlocks.LOG_EUCALYPTUS.get().defaultBlockState();
     // The legacy dungeon disabled initial decay. Structure foliage must not
@@ -57,7 +59,7 @@ public class TarantulaDungeonPiece extends ScatteredFeaturePiece implements Terr
         super(ModStructurePieces.TARANTULA_DUNGEON.get(), base.getX() - 15, base.getY(), base.getZ() - 15, 31, 31, 31, getRandomHorizontalDirection(random));
         layoutSeed = random.nextLong();
         adaptTerrain = true;
-        boundingBox = new BoundingBox(boundingBox.minX(), boundingBox.minY() - 14, boundingBox.minZ(),
+        boundingBox = new BoundingBox(boundingBox.minX(), boundingBox.minY() - ROOT_DEPTH, boundingBox.minZ(),
                 boundingBox.maxX(), boundingBox.minY() + 31, boundingBox.maxZ());
     }
 
@@ -92,13 +94,13 @@ public class TarantulaDungeonPiece extends ScatteredFeaturePiece implements Terr
 
     private static boolean validSite(BlockPos base, Function<BlockPos, BlockState> blocks,
                                      Predicate<BlockPos> inBounds, boolean adapt) {
-        if (!inBounds.test(base.below(14)) || !inBounds.test(base.above(31))) return false;
+        if (!inBounds.test(base.below(ROOT_DEPTH)) || !inBounds.test(base.above(31))) return false;
         // Match the actual rounded radius-13 trunk floor, not its square bounds.
         for (int x = -13; x <= 13; x++)
             for (int z = -13; z <= 13; z++) {
                 if (Math.round(Math.sqrt(x * x + z * z)) > 13) continue;
                 var pos = base.offset(x, 0, z);
-                if (adapt ? !AdaptedStructureTerrain.supported(pos, blocks, inBounds)
+                if (adapt ? !AdaptedStructureTerrain.supported(pos, blocks, inBounds, ROOT_DEPTH)
                         : !inBounds.test(pos) || !soil(blocks.apply(pos))) return false;
             }
         // Keep the legacy square check for old pieces. Adapted starts clear the
@@ -110,7 +112,7 @@ public class TarantulaDungeonPiece extends ScatteredFeaturePiece implements Terr
                     var pos = base.offset(x, y, z);
                     if (!inBounds.test(pos)) return false;
                     var state = blocks.apply(pos);
-                    if (adapt ? !AdaptedStructureTerrain.clearable(state, y)
+                    if (adapt ? !AdaptedStructureTerrain.clearable(state, y, MAX_TERRAIN_CUT)
                             : !state.canBeReplaced() || !state.getFluidState().isEmpty()) return false;
                 }
             }
@@ -133,7 +135,7 @@ public class TarantulaDungeonPiece extends ScatteredFeaturePiece implements Terr
             for (int offset = -1; offset <= 1; offset++)
                 for (int y = 0; y <= 4; y++) {
                     for (var pos : new BlockPos[]{base.offset(side, y, offset), base.offset(offset, y, side)}) {
-                        if (adapt && y == 0 && AdaptedStructureTerrain.supported(pos, blocks, inBounds)) continue;
+                        if (adapt && y == 0 && AdaptedStructureTerrain.supported(pos, blocks, inBounds, ROOT_DEPTH)) continue;
                         if (adapt && y > 0 && inBounds.test(pos)
                                 && AdaptedStructureTerrain.clearable(blocks.apply(pos), y)) continue;
                         if (y == 0 && inBounds.test(pos) && soil(blocks.apply(pos))) continue;
@@ -190,7 +192,7 @@ public class TarantulaDungeonPiece extends ScatteredFeaturePiece implements Terr
 
     @Override
     protected int getWorldY(int y) {
-        return getOrientation() == null ? y : boundingBox.minY() + 14 + y;
+        return getOrientation() == null ? y : boundingBox.minY() + ROOT_DEPTH + y;
     }
 
     public BlockPos base() {
@@ -238,7 +240,7 @@ public class TarantulaDungeonPiece extends ScatteredFeaturePiece implements Terr
                     boolean trunk = Math.round(Math.sqrt(x * x + z * z)) <= 13;
                     boolean entrance = Math.abs(x) <= 1 || Math.abs(z) <= 1;
                     if (trunk || entrance)
-                        AdaptedStructureTerrain.prepareColumn(level, chunkBB, base.offset(x, 0, z), 27,
+                        AdaptedStructureTerrain.prepareColumn(level, chunkBB, base.offset(x, 0, z), 27, ROOT_DEPTH, MAX_TERRAIN_CUT,
                                 Blocks.RED_SAND.defaultBlockState(), Blocks.RED_SANDSTONE.defaultBlockState());
                 }
         }

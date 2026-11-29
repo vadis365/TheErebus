@@ -20,6 +20,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -58,13 +59,15 @@ public class FluidJarBlock extends BaseEntityBlock {
     @Nonnull
     @Override
     public InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (hand == InteractionHand.MAIN_HAND && !isFluidContainer(stack) && isFluidContainer(player.getOffhandItem()))
+            return InteractionResult.PASS;
         if (world.isClientSide())
             return InteractionResult.SUCCESS;
         BlockEntity tileentity = world.getBlockEntity(pos);
         if (tileentity instanceof FluidJarBlockEntity) {
             ResourceHandler<FluidResource> handler = world.getCapability(Capabilities.Fluid.BLOCK, pos, hit.getDirection());
             if (handler != null) {
-                if (player.getItemInHand(hand).isEmpty() || !FluidUtil.interactWithFluidHandler(player, hand, world, pos, hit.getDirection())) {
+                if (player.getItemInHand(hand).isEmpty() || !FluidUtil.interactWithFluidHandler(player, hand, world, pos, hit.getDirection(), null)) {
                     FluidResource resource = handler.getResource(0);
                     player.sendOverlayMessage(resource.isEmpty()
                             ? Component.translatable("message.erebus.fluid_jar.empty", FluidJarBlockEntity.MAX_CAPACITY)
@@ -75,5 +78,9 @@ public class FluidJarBlock extends BaseEntityBlock {
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
+    }
+
+    static boolean isFluidContainer(ItemStack stack) {
+        return !stack.isEmpty() && ItemAccess.forStack(stack).oneByOne().getCapability(Capabilities.Fluid.ITEM) != null;
     }
 }

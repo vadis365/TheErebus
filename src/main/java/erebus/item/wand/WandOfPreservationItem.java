@@ -54,6 +54,7 @@ public class WandOfPreservationItem extends Item {
 
         var star = new AmberStar(level, player.getX(), player.getEyeY() - 0.1D, player.getZ());
         star.setOwner(player);
+        star.setCastingWand(stack);
         star.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.5F, 1.0F);
         if (!level.addFreshEntity(star)) return InteractionResult.FAIL;
         if (!player.isCreative()) {

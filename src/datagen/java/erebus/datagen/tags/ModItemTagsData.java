@@ -87,11 +87,11 @@ public class ModItemTagsData extends ItemTagsProvider {
         tag(ModItemTags.REPAIRS_GLIDER).add(ModItems.GLIDER_WING.get());
         tag(ItemTags.CAULDRON_CAN_REMOVE_DYE).add(ModItems.GLIDER_CHESTPLATE.get(), ModItems.GLIDER_CHESTPLATE_POWERED.get());
         tag(ItemTags.BOW_ENCHANTABLE).add(ModItems.MAX_SPEED_BOW.get());
-        tag(ItemTags.DURABILITY_ENCHANTABLE).add(ModItems.MAX_SPEED_BOW.get());
+        tag(ItemTags.DURABILITY_ENCHANTABLE).add(ModItems.MAX_SPEED_BOW.get(), ModItems.QUAKE_HAMMER.get());
         tag(ModItemTags.GLIDER_FUEL).add(ModBlocks.RED_GEM_BLOCK.get().asItem(), ModBlocks.RED_GEM_LAMP.get().asItem());
 
         tag(ItemTags.SWORDS).add(ModItems.JADE_SWORD.get(), ModItems.ROLLED_NEWSPAPER.get(), ModItems.WASP_SWORD.get(),
-                ModItems.WASP_DAGGER.get(), ModItems.ENHANCED_SCORPION_PINCER.get());
+                ModItems.WASP_DAGGER.get(), ModItems.ENHANCED_SCORPION_PINCER.get(), ModItems.QUAKE_HAMMER.get());
         tag(Tags.Items.TOOLS_SHIELD).add(ModItems.BAMBOO_SHIELD.get(), ModItems.EXOSKELETON_SHIELD.get(), ModItems.JADE_SHIELD.get(),
                 ModItems.REIN_EXOSKELETON_SHIELD.get(), ModItems.RHINO_EXOSKELETON_SHIELD.get());
         tag(ItemTags.DURABILITY_ENCHANTABLE).add(ModItems.BAMBOO_SHIELD.get(), ModItems.EXOSKELETON_SHIELD.get(), ModItems.JADE_SHIELD.get(),
@@ -304,7 +304,7 @@ public class ModItemTagsData extends ItemTagsProvider {
 
         for (var block : new Block[]{
                 ModBlocks.UMBERCOBBLE.get(), ModBlocks.PETRIFIED_WOOD_ROCK.get(), ModBlocks.PETRIFIED_WOOD_ROCK_2.get(),
-                ModBlocks.PETRIFIED_WOOD_ROCK_4.get(), ModBlocks.PETRIFIED_WOOD_ROCK_5.get(), ModBlocks.PETRIFIED_WOOD_ROCK_6.get(),
+                ModBlocks.PETRIFIED_WOOD_ROCK_3.get(), ModBlocks.PETRIFIED_WOOD_ROCK_4.get(), ModBlocks.PETRIFIED_WOOD_ROCK_5.get(), ModBlocks.PETRIFIED_WOOD_ROCK_6.get(),
                 ModBlocks.PETRIFIED_LOG_INNER.get(), ModBlocks.PETRIFIED_BARK_BROWN.get(), ModBlocks.PETRIFIED_BARK_RED.get()}) {
             tag(Tags.Items.COBBLESTONES_NORMAL).add(block.asItem());
             tag(ItemTags.STONE_CRAFTING_MATERIALS).add(block.asItem());

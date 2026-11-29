@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -27,6 +28,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 
 public class PreservedBlock extends BaseEntityBlock {
 
@@ -58,6 +60,15 @@ public class PreservedBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected void onExplosionHit(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion,
+                                  BiConsumer<ItemStack, BlockPos> drops) {
+        ItemStack specimen = level.getBlockEntity(pos) instanceof PreservedBlockEntity preserved && preserved.hasSpecimen()
+                ? preserved.preservedItem() : ItemStack.EMPTY;
+        super.onExplosionHit(state, level, pos, explosion, drops);
+        if (!specimen.isEmpty() && !level.getBlockState(pos).is(this)) drops.accept(specimen, pos);
+    }
+
+    @Override
     public void playerDestroy(@NotNull Level level, @NotNull Player player, @NotNull BlockPos pos, @NotNull BlockState state, @Nullable BlockEntity blockEntity, @NotNull ItemStack tool) {
         super.playerDestroy(level, player, pos, state, blockEntity, tool);
         if (level instanceof ServerLevel serverLevel && blockEntity instanceof PreservedBlockEntity preserved
@@ -68,7 +79,7 @@ public class PreservedBlock extends BaseEntityBlock {
 
     @Override
     public @NotNull ItemStack getCloneItemStack(@NotNull LevelReader level, @NotNull BlockPos pos, @NotNull BlockState state, boolean includeData, @NotNull Player player) {
-        return level.getBlockEntity(pos) instanceof PreservedBlockEntity preserved
+        return includeData && level.getBlockEntity(pos) instanceof PreservedBlockEntity preserved
                 ? preserved.preservedItem() : new ItemStack(this);
     }
 

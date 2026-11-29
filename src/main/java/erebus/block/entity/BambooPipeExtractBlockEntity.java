@@ -3,6 +3,8 @@ package erebus.block.entity;
 import erebus.block.bamboo.BambooPipeExtract;
 import erebus.registries.blocks.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -88,6 +90,18 @@ public class BambooPipeExtractBlockEntity extends BlockEntity {
     protected void saveAdditional(@NonNull ValueOutput output) {
         super.saveAdditional(output);
         tank.serialize(output);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter getter) {
+        super.applyImplicitComponents(getter);
+        tank.restoreContents(getter);
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        tank.collectContents(builder);
     }
 
     public FluidStacksResourceHandler getTank() {

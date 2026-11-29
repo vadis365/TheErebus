@@ -2,6 +2,7 @@ package erebus.registries.world;
 
 import erebus.Erebus;
 import erebus.registries.ModRegistries;
+import erebus.registries.ModSounds;
 import erebus.world.ModNoiseGenerator;
 import erebus.world.biome.util.ErebusBiomeProvider;
 import erebus.world.layer.biome.BiomeLayerStack;
@@ -11,6 +12,7 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.biome.OverworldBiomes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.Music;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.attribute.*;
@@ -53,7 +55,8 @@ public class ModDimensionRegistries {
                         .set(EnvironmentAttributes.FOG_COLOR, -4138753)
                         .set(EnvironmentAttributes.SKY_COLOR, OverworldBiomes.calculateSkyColor(0.8F))
                         .set(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, -16119286)
-                        .set(EnvironmentAttributes.BACKGROUND_MUSIC, BackgroundMusic.OVERWORLD)
+                        .set(EnvironmentAttributes.BACKGROUND_MUSIC,
+                                new BackgroundMusic(new Music(ModSounds.MUSIC_EREBUS_DIMENSION, 6000, 12000, true)))
                         .set(EnvironmentAttributes.BED_RULE, new BedRule(BedRule.Rule.NEVER, BedRule.Rule.ALWAYS, false, Optional.of(Component.translatable("block.erebus.bed.respawn_only"))))
                         .set(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, false)
                         .set(EnvironmentAttributes.AMBIENT_SOUNDS, AmbientSounds.LEGACY_CAVE_SETTINGS)

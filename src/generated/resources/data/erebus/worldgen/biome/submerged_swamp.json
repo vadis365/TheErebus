@@ -106,6 +106,12 @@
         "weight": 100
       },
       {
+        "type": "erebus:blood_snail",
+        "maxCount": 2,
+        "minCount": 1,
+        "weight": 10
+      },
+      {
         "type": "erebus:bog_maw",
         "maxCount": 3,
         "minCount": 2,

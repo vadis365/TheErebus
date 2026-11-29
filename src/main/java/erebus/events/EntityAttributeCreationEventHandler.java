@@ -25,6 +25,7 @@ public class EntityAttributeCreationEventHandler {
         event.put(ModEntities.BEETLE_LARVA.get(), BeetleLarva.createAttributes().build());
         event.put(ModEntities.BLACK_ANT.get(), BlackAnt.createAttributes().build());
         event.put(ModEntities.BLACK_WIDOW.get(), BlackWidow.createAttributes().build());
+        event.put(ModEntities.BLOOD_SNAIL.get(), BloodSnail.createAttributes().build());
         event.put(ModEntities.BOG_MAW.get(), BogMaw.createAttributes().build());
         event.put(ModEntities.BOMBARDIER_BEETLE.get(), BombardierBeetle.createAttributes().build());
         event.put(ModEntities.BOMBARDIER_BEETLE_LARVA.get(), BombardierBeetleLarva.createAttributes().build());

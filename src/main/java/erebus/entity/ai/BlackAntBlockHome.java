@@ -30,6 +30,9 @@ public abstract class BlackAntBlockHome extends Goal {
     public int eatTicks;
     public boolean dropItem;
     private int spiralIndex;
+    private int approachTicks;
+    private BlockPos lastUnreachable;
+    private long retryAt;
 
     public BlackAntBlockHome(BlackAnt entity, BlockState state, double moveSpeed, int eatSpeed, boolean shouldDropItem) {
         this.entity = entity;
@@ -43,13 +46,17 @@ public abstract class BlackAntBlockHome extends Goal {
 
     @Override
     public boolean canUse() {
-        return entity.getDropPoint().isPresent() && EventHooks.canEntityGrief(getServerLevel(entity.level()), entity) && eatTicks == 0;
+        var silo = entity.getDropPoint().orElse(null);
+        if (silo == null || !entity.level().hasChunkAt(silo) || !isEntityReady()
+                || !EventHooks.canEntityGrief(getServerLevel(entity.level()), entity) || eatTicks != 0) return false;
+        return findTarget(silo.below());
     }
 
     @Override
     public boolean canContinueToUse() {
-        return hasTarget && entity.getDropPoint().isPresent() && isEntityReady() && canEatBlock(new BlockPos(targetX, targetY, targetZ), getTargetBlock())
-                && EventHooks.canEntityGrief(getServerLevel(entity.level()), entity);
+        var silo = entity.getDropPoint().orElse(null);
+        return hasTarget && silo != null && entity.level().hasChunkAt(silo) && isEntityReady()
+                && hasAvailableTarget() && EventHooks.canEntityGrief(getServerLevel(entity.level()), entity);
     }
 
     @Override
@@ -59,63 +66,82 @@ public abstract class BlackAntBlockHome extends Goal {
 
     @Override
     public void stop() {
-        if (hasTarget && dropItem) entity.level().destroyBlockProgress(entity.getId(), new BlockPos(targetX, targetY, targetZ), -1);
+        if (hasTarget && dropItem && entity.level().hasChunkAt(targetPos()))
+            entity.level().destroyBlockProgress(entity.getId(), targetPos(), -1);
         entity.getNavigation().stop();
         eatingInterupted();
         hasTarget = false;
         eatTicks = 0;
+        approachTicks = 0;
     }
 
+    @Override
     public void tick() {
-        BlockPos silo = entity.getDropPoint().orElse(null);
-        if (silo == null || !isEntityReady() || !EventHooks.canEntityGrief(getServerLevel(entity.level()), entity)
-                || hasTarget && !canEatBlock(new BlockPos(targetX, targetY, targetZ), getTargetBlock())) {
+        if (!canContinueToUse()) {
             stop();
             return;
         }
-        BlockPos blockUnderSilo = silo.below();
-        int xCoord = blockUnderSilo.getX();
-        int yCoord = blockUnderSilo.getY();
-        int zCoord = blockUnderSilo.getZ();
-
-        for (int i = 0; i < CHECKS_PER_TICK; i++)
-            if (!hasTarget) {
-                increment();
-                Point p = getNextPoint();
-                for (int y = -1; y < 1; y++)
-                    if (canEatBlock(new BlockPos(xCoord + p.x, yCoord + y, zCoord + p.y), entity.level().getBlockState(new BlockPos(xCoord + p.x, yCoord + y, zCoord + p.y)))) {
-                        targetX = xCoord + p.x;
-                        targetY = yCoord + y;
-                        targetZ = zCoord + p.y;
-                        hasTarget = true;
-                    }
-            } else if (isEntityReady()) {
-                AABB blockbounds = getBlockAABB(targetX, targetY, targetZ).inflate(0.0625D);
-                boolean flag = entity.getBoundingBox().maxY >= blockbounds.minY && entity.getBoundingBox().minY <= blockbounds.maxY && entity.getBoundingBox().maxX >= blockbounds.minX && entity.getBoundingBox().minX <= blockbounds.maxX && entity.getBoundingBox().maxZ >= blockbounds.minZ && entity.getBoundingBox().minZ <= blockbounds.maxZ;
-                if (!flag && canEatBlock(new BlockPos(targetX, targetY, targetZ), getTargetBlock()))
-                    moveToLocation();
-                entity.getLookControl().setLookAt(targetX + 0.5D, targetY + 0.5D, targetZ + 0.5D, 30.0F, 8.0F);
-
-                if (flag && canEatBlock(new BlockPos(targetX, targetY, targetZ), getTargetBlock())) {
-                    entity.getNavigation().stop();
-                    prepareToEat();
-                    eatTicks++;
-                    if (dropItem)
-                        entity.level().destroyBlockProgress(entity.getId(), new BlockPos(targetX, targetY, targetZ), getScaledEatTicks());
-                    if (eatSpeed <= eatTicks) {
-                        if (dropItem)
-                            dropItem();
-                        afterEaten();
-                        stop();
-                        return;
-                    }
-                } else if (eatTicks > 0) {
-                    eatingInterupted();
-                    hasTarget = false;
-                    eatTicks = 0;
-                    return;
-                }
+        var bounds = getBlockAABB(targetX, targetY, targetZ).inflate(0.0625D);
+        var position = entity.getBoundingBox();
+        boolean reached = position.maxY >= bounds.minY && position.minY <= bounds.maxY
+                && position.maxX >= bounds.minX && position.minX <= bounds.maxX
+                && position.maxZ >= bounds.minZ && position.minZ <= bounds.maxZ;
+        entity.getLookControl().setLookAt(targetX + 0.5D, targetY + 0.5D, targetZ + 0.5D, 30.0F, 8.0F);
+        if (!reached) {
+            if (++approachTicks >= 100) {
+                lastUnreachable = targetPos();
+                retryAt = entity.level().getGameTime() + 200;
+                stop();
+            } else if (eatTicks > 0) {
+                stop();
+            } else if (approachTicks == 1 || approachTicks % 10 == 0) {
+                moveToLocation();
             }
+            return;
+        }
+
+        approachTicks = 0;
+        entity.getNavigation().stop();
+        // Preserve the work rate from the old three-iteration farming loop.
+        for (int i = 0; i < CHECKS_PER_TICK && hasTarget; i++) {
+            prepareToEat();
+            eatTicks++;
+            if (dropItem) entity.level().destroyBlockProgress(entity.getId(), targetPos(), getScaledEatTicks());
+            if (eatSpeed <= eatTicks) {
+                if (dropItem) dropItem();
+                afterEaten();
+                stop();
+            }
+        }
+    }
+
+    private boolean findTarget(BlockPos center) {
+        var level = entity.level();
+        for (int i = 0; i < CHECKS_PER_TICK; i++) {
+            increment();
+            Point point = getNextPoint();
+            for (int y = -1; y < 1; y++) {
+                var candidate = center.offset(point.x, y, point.y);
+                if (!level.hasChunkAt(candidate)
+                        || candidate.equals(lastUnreachable) && level.getGameTime() < retryAt
+                        || !canEatBlock(candidate, level.getBlockState(candidate))) continue;
+                targetX = candidate.getX();
+                targetY = candidate.getY();
+                targetZ = candidate.getZ();
+                hasTarget = true;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private BlockPos targetPos() {
+        return new BlockPos(targetX, targetY, targetZ);
+    }
+
+    private boolean hasAvailableTarget() {
+        var target = targetPos();
+        return entity.level().hasChunkAt(target) && canEatBlock(target, entity.level().getBlockState(target));
     }
 
     protected int getScaledEatTicks() {
@@ -133,8 +159,8 @@ public abstract class BlackAntBlockHome extends Goal {
     }
 
     public BlockState getTargetBlock() {
-        BlockState state = entity.level().getBlockState(new BlockPos(targetX, targetY, targetZ));
-        return state;
+        var target = targetPos();
+        return entity.level().hasChunkAt(target) ? entity.level().getBlockState(target) : Blocks.AIR.defaultBlockState();
     }
 
     /**

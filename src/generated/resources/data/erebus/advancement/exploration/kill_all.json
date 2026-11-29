@@ -113,6 +113,20 @@
       },
       "trigger": "minecraft:player_killed_entity"
     },
+    "kill_blood_snail": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "erebus:blood_snail"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
     "kill_bog_maw": {
       "conditions": {
         "entity": [
@@ -373,6 +387,20 @@
             "entity": "this",
             "predicate": {
               "type": "erebus:lava_web_spider"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "kill_leech": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "erebus:leech"
             }
           }
         ]
@@ -870,7 +898,13 @@
       "kill_pond_skater"
     ],
     [
+      "kill_leech"
+    ],
+    [
       "kill_magma_crawler"
+    ],
+    [
+      "kill_blood_snail"
     ],
     [
       "kill_bog_maw"

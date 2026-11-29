@@ -1,5 +1,6 @@
 package erebus.world.feature.structure.pieces;
 
+import erebus.world.feature.structure.AntlionDungeon;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.data.ModLootTables;
 import erebus.registries.entity.ModEntities;
@@ -91,7 +92,8 @@ public class AntlionLairPiece extends ScatteredFeaturePiece implements TerrainCh
         if (rejected) return;
         var center = center();
         if (!validated) {
-            if (!validSite(center, level::getBlockState, p -> !level.isOutsideBuildHeight(p))) {
+            if (AntlionDungeon.overlaps(level, boundingBox)
+                    || !validSite(center, level::getBlockState, p -> !level.isOutsideBuildHeight(p))) {
                 rejected = true;
                 return;
             }

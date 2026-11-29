@@ -4,6 +4,7 @@ import erebus.entity.ai.TarantulaMiniBossAttackGoal;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.entity.ModEntities;
 import erebus.registries.item.ModItems;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -51,7 +52,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-public class TarantulaMiniBoss extends Monster {
+public class TarantulaMiniBoss extends DungeonGuardian {
 
     private static final EntityDataAccessor<Byte> SKIN_TYPE = SynchedEntityData.defineId(TarantulaMiniBoss.class, EntityDataSerializers.BYTE);
     private final ServerBossEvent bossEvent = Util.make(
@@ -144,7 +145,7 @@ public class TarantulaMiniBoss extends Monster {
             entityData.set(SKIN_TYPE, (byte) 0);
         }
 
-        if (isInDesperation() && !isDeadOrDying() && getTarget() != null) {
+        if (isInDesperation() && !isDeadOrDying() && !isDormant() && getTarget() != null) {
 
             forceCollideWithPlayer(getTarget(), distanceTo(getTarget()));
         }
@@ -275,6 +276,8 @@ public class TarantulaMiniBoss extends Monster {
     @Override
     public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float damage) {
         if (isDeadOrDying()) return false;
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
+            return super.hurtServer(level, source, damage);
 
         if (isInDesperation() && !source.isDirect()) return false;
         if (!isInDesperation() && source.isDirect()) return false;

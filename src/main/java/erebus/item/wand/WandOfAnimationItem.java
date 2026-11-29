@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -23,8 +24,11 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
+import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
@@ -51,9 +55,8 @@ public class WandOfAnimationItem extends Item {
         var level = context.getLevel();
         var player = context.getPlayer();
         if (player == null) return InteractionResult.PASS;
-        var hand = context.getHand();
         var pos = context.getClickedPos();
-        var stack = player.getItemInHand(hand);
+        var stack = context.getItemInHand();
         if (!level.mayInteract(player, pos) || !player.mayUseItemAt(pos, context.getClickedFace(), stack)) return InteractionResult.FAIL;
         var state = level.getBlockState(pos);
         if (Config.animationBlacklist.contains(BuiltInRegistries.BLOCK.getKey(state.getBlock()))) return InteractionResult.PASS;
@@ -67,14 +70,51 @@ public class WandOfAnimationItem extends Item {
         entity.setBlockType(state);
         entity.setOwnerId(player.getUUID());
         entity.setPersistenceRequired();
-        if (!level.addFreshEntity(entity)) return InteractionResult.FAIL;
-        if (!level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3)) {
-            entity.discard();
-            return InteractionResult.FAIL;
+        return completeAnimation(context, Blocks.AIR.defaultBlockState(), entity, () -> {});
+    }
+
+    public static InteractionResult completeAnimation(UseOnContext context, BlockState replacement,
+                                                      AnimatedBlock entity, Runnable prepareEntity) {
+        if (!(context.getLevel() instanceof ServerLevel level)) return InteractionResult.FAIL;
+        var pos = context.getClickedPos();
+        var player = context.getPlayer();
+        if (player == null) return InteractionResult.FAIL;
+        var original = level.getBlockState(pos);
+        boolean wasCapturing = level.captureBlockSnapshots;
+        boolean wasRestoring = level.restoringBlockSnapshots;
+        try {
+            int start = level.capturedBlockSnapshots.size();
+            level.captureBlockSnapshots = true;
+            if (!level.setBlock(pos, replacement, Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS))
+                return InteractionResult.FAIL;
+            BlockSnapshot snapshot = level.capturedBlockSnapshots.remove(start);
+            level.captureBlockSnapshots = false;
+
+            boolean committed = false;
+            try {
+                if (EventHooks.onBlockPlace(player, snapshot, context.getClickedFace())) return InteractionResult.FAIL;
+                if (level.getBlockState(pos) != replacement) return InteractionResult.FAIL;
+                prepareEntity.run();
+                committed = level.addFreshEntity(entity);
+                if (!committed) return InteractionResult.FAIL;
+            } finally {
+                if (!committed && level.getBlockState(pos) == replacement) {
+                    level.restoringBlockSnapshots = true;
+                    snapshot.restore(Block.UPDATE_CLIENTS);
+                }
+            }
+
+            original.affectNeighborsAfterRemoval(level, pos, false);
+            replacement.onPlace(level, pos, original, false);
+            level.markAndNotifyBlock(pos, level.getChunkAt(pos), original, replacement, Block.UPDATE_ALL, Block.UPDATE_LIMIT);
+            var hand = context.getHand();
+            context.getItemInHand().hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+            level.playSound(null, pos, ModSounds.ALTAR_OFFERING.get(), SoundSource.BLOCKS, 0.2F, 1.0F);
+            return InteractionResult.SUCCESS_SERVER;
+        } finally {
+            level.captureBlockSnapshots = wasCapturing;
+            level.restoringBlockSnapshots = wasRestoring;
         }
-        stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
-        level.playSound(null, pos, ModSounds.ALTAR_OFFERING.get(), SoundSource.BLOCKS, 0.2F, 1.0F);
-        return InteractionResult.SUCCESS_SERVER;
     }
 
     private boolean canAnimate(BlockState state, Level level, BlockPos pos) {

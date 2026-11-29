@@ -16,6 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -27,6 +29,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.Locale;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * A dung mob spawner with legacy attachment states and a harvest cloud.
@@ -47,6 +50,16 @@ public class BotFlySpawnerBlock extends ErebusSpawnerBlock {
     /**
      * Adds the TYPE property to the block state definition.
      */
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(TYPE, state.getValue(TYPE).transform(rotation::rotate));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.setValue(TYPE, state.getValue(TYPE).transform(mirror::mirror));
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(TYPE);
@@ -112,6 +125,13 @@ public class BotFlySpawnerBlock extends ErebusSpawnerBlock {
     public enum Attachment implements StringRepresentable {
         DOWN_NORTH, DOWN_SOUTH, DOWN_WEST, DOWN_EAST,
         UP_NORTH, UP_SOUTH, UP_WEST, UP_EAST, NORTH, SOUTH, WEST, EAST;
+
+        private Attachment transform(UnaryOperator<Direction> transform) {
+            int separator = name().indexOf('_');
+            String prefix = name().substring(0, separator + 1);
+            Direction facing = Direction.valueOf(name().substring(separator + 1));
+            return valueOf(prefix + transform.apply(facing).name());
+        }
 
         @Override
         public String getSerializedName() {

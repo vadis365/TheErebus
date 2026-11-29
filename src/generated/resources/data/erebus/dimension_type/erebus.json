@@ -10,15 +10,11 @@
       }
     },
     "minecraft:audio/background_music": {
-      "creative": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.creative"
-      },
       "default": {
-        "max_delay": 24000,
-        "min_delay": 12000,
-        "sound": "minecraft:music.game"
+        "max_delay": 12000,
+        "min_delay": 6000,
+        "replace_current_music": true,
+        "sound": "erebus:music_erebus_dimension"
       }
     },
     "minecraft:gameplay/bed_rule": {

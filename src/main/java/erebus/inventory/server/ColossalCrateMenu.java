@@ -26,7 +26,14 @@ public class ColossalCrateMenu extends AbstractContainerMenu {
         storage = level.isClientSide() ? null : ColossalCrateInventory.find(level, anchor);
         // Client slots hold only the visible page; incoming item packets must not depend on page-data packet order.
         Container visible = storage != null ? new PageContainer(storage) : new SimpleContainer(72);
-        for (int slot = 0; slot < 72; slot++) addSlot(new Slot(visible, slot, 8 + slot % 12 * 18, 18 + slot / 12 * 18));
+        for (int slot = 0; slot < 72; slot++) {
+            addSlot(new Slot(visible, slot, 8 + slot % 12 * 18, 18 + slot / 12 * 18) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return stack.canFitInsideContainerItems();
+                }
+            });
+        }
         for (int row = 0; row < 3; row++)
             for (int column = 0; column < 9; column++)
                 addSlot(new Slot(inventory, column + row * 9 + 9, 35 + column * 18, 138 + row * 18));

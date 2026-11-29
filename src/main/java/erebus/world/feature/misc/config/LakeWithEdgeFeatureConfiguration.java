@@ -1,13 +1,17 @@
 package erebus.world.feature.misc.config;
 
+import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModBiomes;
+import erebus.world.feature.structure.AntlionDungeon;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,6 +36,8 @@ public class LakeWithEdgeFeatureConfiguration extends Feature<NoneFeatureConfigu
         if (level.isOutsideBuildHeight(pos.below(5))) return false;
 
         pos = pos.below(4);
+        if (AntlionDungeon.overlaps(level, BoundingBox.fromCorners(pos.below(), pos.offset(15, 7, 15)))) return false;
+        boolean acid = lakeFluidBlock == ModBlocks.FLUID_FORMIC_ACID_BLOCK.get();
         boolean[] isLakeBlock = new boolean[2048];
         int ellipsoidCount = random.nextInt(4) + 4;
 
@@ -73,13 +79,18 @@ public class LakeWithEdgeFeatureConfiguration extends Feature<NoneFeatureConfigu
                                     (y < 7 && isLakeBlock[(x * 16 + z) * 8 + y + 1]) ||
                                     (y > 0 && isLakeBlock[(x * 16 + z) * 8 + (y - 1)]);
 
-                    if (isNotLakeBlock && hasAdjacentLakeBlock) {
-                        BlockState state = level.getBlockState(pos.offset(x, y, z));
+                    if (!isNotLakeBlock || hasAdjacentLakeBlock) {
+                        BlockPos border = pos.offset(x, y, z);
+                        var state = level.getBlockState(border);
+                        if (level.isOutsideBuildHeight(border) || state.hasBlockEntity()
+                                || state.is(BlockTags.FEATURES_CANNOT_REPLACE) || state.getDestroySpeed(level, border) < 0) return false;
+                        if (!isNotLakeBlock) continue;
                         if (y >= 4 && !state.getFluidState().isEmpty()) {
                             return false;
                         }
 
-                        if (y < 4 && !state.isSolid() && !state.is(lakeFluidBlock)) {
+                        boolean sealed = acid ? state.isCollisionShapeFullBlock(level, border) : state.isSolid();
+                        if (y < 4 && !sealed && !state.is(lakeFluidBlock)) {
                             return false;
                         }
                     }
@@ -91,7 +102,12 @@ public class LakeWithEdgeFeatureConfiguration extends Feature<NoneFeatureConfigu
             for (int z = 0; z < 16; z++) {
                 for (int y = 0; y < 8; y++) {
                     if (isLakeBlock[(x * 16 + z) * 8 + y]) {
-                        level.setBlock(pos.offset(x, y, z), y >= 4 ? Blocks.AIR.defaultBlockState() : lakeFluidBlock.defaultBlockState(), 2);
+                        BlockPos target = pos.offset(x, y, z);
+                        var state = y >= 4 ? Blocks.AIR.defaultBlockState() : lakeFluidBlock.defaultBlockState();
+                        if (level.setBlock(target, state, Block.UPDATE_CLIENTS) && acid && y < 4) {
+                            var fluid = state.getFluidState().getType();
+                            level.scheduleTick(target, fluid, fluid.getTickDelay(level));
+                        }
                     }
                 }
             }
@@ -103,7 +119,8 @@ public class LakeWithEdgeFeatureConfiguration extends Feature<NoneFeatureConfigu
                     if (isLakeBlock[(x * 16 + z) * 8 + y]) {
                         BlockPos pos2 = pos.offset(x, y - 1, z);
 
-                        if (level.getBlockState(pos2).is(Blocks.DIRT) && level.getBlockState(pos2).getLightEmission(level, pos2) > 0) {
+                        if (level.getBlockState(pos2).is(Blocks.DIRT) && level.isEmptyBlock(pos2.above())
+                                && level.getMaxLocalRawBrightness(pos2.above()) > 0) {
                             if (level.getBiome(pos2).is(ModBiomes.FUNGAL_FOREST.getResourceKey())) {
                                 level.setBlock(pos2, Blocks.MYCELIUM.defaultBlockState(), 2);
                             } else {
@@ -139,7 +156,8 @@ public class LakeWithEdgeFeatureConfiguration extends Feature<NoneFeatureConfigu
         if (lakeFluidBlock.defaultBlockState().getFluidState().is(Fluids.WATER)) {
             for (int x = 0; x < 16; x++) {
                 for (int z = 0; z < 16; z++) {
-                    int waterSurfaceY = 4;
+                    int waterSurfaceY = 3;
+                    if (!isLakeBlock[(x * 16 + z) * 8 + waterSurfaceY]) continue;
                     var surfacePos = pos.offset(x, waterSurfaceY, z);
 
                     if (level.getBiome(surfacePos).value().shouldFreeze(level, surfacePos, false)) {

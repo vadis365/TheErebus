@@ -128,7 +128,7 @@ public class Fly extends AmbientCreature {
 
         if (getIsFlyHanging()) {
             this.setDeltaMovement(Vec3.ZERO);
-            this.setPosRaw(this.getX(), (double) Mth.floor(this.getY()) + 1.0 - (double) this.getBbHeight(), this.getZ());
+            this.setPos(this.getX(), (double) Mth.floor(this.getY()) + 1.0 - (double) this.getBbHeight(), this.getZ());
         } else {
             this.setDeltaMovement(this.getDeltaMovement().multiply(1.0, 0.6, 1.0));
         }

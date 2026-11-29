@@ -5,7 +5,12 @@
       "conditions": {
         "items": [
           {
-            "items": "erebus:beetle_juice_bucket"
+            "components": {
+              "erebus:bambucket_fluid": {
+                "id": "erebus:beetle_juice_still"
+              }
+            },
+            "items": "erebus:filled_bambucket"
           }
         ]
       },

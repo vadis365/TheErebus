@@ -77,7 +77,11 @@ public class BamBucketItem extends BucketItem {
     }
 
     public static ItemStack beetleJuice() {
-        return filled(FluidResource.of(ModFluids.BEETLE_JUICE_STILL.get()));
+        return filledTemplate(beetleJuiceContents()).create();
+    }
+
+    public static FluidStackTemplate beetleJuiceContents() {
+        return new FluidStackTemplate(ModFluids.BEETLE_JUICE_STILL.get(), FluidType.BUCKET_VOLUME);
     }
 
     private Fluid getContent(ItemStack stack) {

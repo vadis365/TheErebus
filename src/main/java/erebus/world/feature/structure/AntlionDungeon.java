@@ -8,13 +8,16 @@ import erebus.world.feature.structure.pieces.AntlionDungeonPiece;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -33,6 +36,19 @@ public class AntlionDungeon extends Structure {
 
     public AntlionDungeon(StructureSettings settings) {
         super(settings);
+    }
+
+    public static boolean overlaps(WorldGenLevel level, BoundingBox bounds) {
+        if (!(level instanceof WorldGenRegion region)) return false;
+        var manager = level.getLevel().structureManager().forWorldGenRegion(region);
+        for (int x = bounds.minX() >> 4; x <= bounds.maxX() >> 4; x++) {
+            for (int z = bounds.minZ() >> 4; z <= bounds.maxZ() >> 4; z++) {
+                for (var start : manager.startsForStructure(new ChunkPos(x, z), AntlionDungeon.class::isInstance)) {
+                    if (start.getBoundingBox().intersects(bounds)) return true;
+                }
+            }
+        }
+        return false;
     }
 
     public static Optional<BlockPos> selectCandidate(ChunkPos chunk, int minY, Function<BlockPos, BlockState> terrain,

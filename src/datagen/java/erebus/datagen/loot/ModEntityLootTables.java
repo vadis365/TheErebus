@@ -71,6 +71,7 @@ public class ModEntityLootTables extends ModEntityLootSubProvider {
         addBeetle();
         addBlackAnt();
         addBlackWidow();
+        addBloodSnail();
         addBogMaw();
         addBombardierBeetle();
         addBotFly();
@@ -156,6 +157,14 @@ public class ModEntityLootTables extends ModEntityLootSubProvider {
                         .add(LootItem.lootTableItem(Items.SPIDER_EYE).apply(() -> ScytodesEyeCount.INSTANCE)))
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(ModItems.POISON_GLAND))));
+    }
+
+    private void addBloodSnail() {
+        add(ModEntities.BLOOD_SNAIL.get(), LootTable.lootTable().withPool(LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1))
+                .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                .add(LootItem.lootTableItem(ModItems.LIFE_BLOOD)
+                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0, 2))))));
     }
 
     private void addBogMaw() {

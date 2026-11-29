@@ -4,7 +4,6 @@ import erebus.registries.client.ModParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.EntityTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
@@ -73,12 +72,13 @@ public class InsectRepellentBlock extends Block {
     @Override
     protected void entityInside(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, Entity entity, @NonNull InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if (!level.isClientSide() && entity instanceof Mob && entity.is(EntityTypeTags.ARTHROPOD)) {
-            entity.push(new Vec3(
-                    Mth.sin((float) (entity.getYRot() * Math.PI / 180.0F)) * 0.1F,
-                    0.1F,
-                    Mth.cos((float) (entity.getYRot() * Math.PI / 180.0F)) * 0.1F
-
-            ));
+            Vec3 away = new Vec3(entity.getX() - pos.getX() - 0.5, 0, entity.getZ() - pos.getZ() - 0.5);
+            if (away.lengthSqr() < 1.0E-6) {
+                var motion = entity.getDeltaMovement();
+                away = new Vec3(-motion.x, 0, -motion.z);
+            }
+            away = away.normalize();
+            entity.push(away.x * 0.1, 0.1, away.z * 0.1);
         }
     }
 }

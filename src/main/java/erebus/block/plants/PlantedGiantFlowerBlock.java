@@ -56,6 +56,18 @@ public final class PlantedGiantFlowerBlock extends VegetationBlock implements Bo
 
     @Override
     public boolean isValidBonemealTarget(@NonNull LevelReader level, @NonNull BlockPos pos, @NonNull BlockState state) {
+        var min = pos.offset(-4, 0, -4);
+        var max = pos.offset(4, 13, 4);
+        if (level.isOutsideBuildHeight(min.below()) || level.isOutsideBuildHeight(max)
+                || !level.getWorldBorder().isWithinBounds(min) || !level.getWorldBorder().isWithinBounds(max)
+                || !level.hasChunksAt(min, max)) return false;
+        for (var check : BlockPos.betweenClosed(min, max)) {
+            if (!check.equals(pos) && !level.isEmptyBlock(check)) return false;
+        }
+
+        for (var ground : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, -1, 1))) {
+            if (level.isEmptyBlock(ground)) return false;
+        }
         return true;
     }
 
@@ -66,9 +78,7 @@ public final class PlantedGiantFlowerBlock extends VegetationBlock implements Bo
 
     @Override
     public void performBonemeal(@NonNull ServerLevel level, @NonNull RandomSource random, BlockPos pos, @NonNull BlockState state) {
-        for (var check : BlockPos.betweenClosed(pos.offset(-4, 0, -4), pos.offset(4, 13, 4))) {
-            if (!level.isInWorldBounds(check) || !level.getWorldBorder().isWithinBounds(check) || !level.hasChunkAt(check) || (!check.equals(pos) && !level.isEmptyBlock(check))) return;
-        }
+        if (!isValidBonemealTarget(level, pos, state)) return;
         int primary = color == 14 ? random.nextInt(14) : color;
         int secondary = color == 14 ? random.nextInt(14) : color;
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 4);
