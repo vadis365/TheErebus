@@ -22,6 +22,7 @@ public class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GNEISS_VENT = register("gneiss_vent");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WISP = register("wisp");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> REPELLENT = register("repellent");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PORTAL = register("portal");
     public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> SONIC = PARTICLES.register("sonic", () -> new ParticleType<>(false) {
         @Override
         public @NonNull MapCodec<ColorParticleOption> codec() {
@@ -51,6 +52,7 @@ public class ModParticles {
         event.registerSpriteSet(GNEISS_VENT.get(), GneissVentParticle.Provider::new);
         event.registerSpriteSet(WISP.get(), WispParticle.Provider::new);
         event.registerSpriteSet(REPELLENT.get(), RepellentParticle.Provider::new);
+        event.registerSpriteSet(PORTAL.get(), ErebusPortalParticle::provider);
         event.registerSpriteSet(SONIC.get(), SonicParticle.Provider::new);
         event.registerSpriteSet(FLAME.get(), FlameParticle.Provider::new);
     }

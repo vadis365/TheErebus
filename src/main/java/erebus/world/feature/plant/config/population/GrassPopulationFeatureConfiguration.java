@@ -28,7 +28,7 @@ public class GrassPopulationFeatureConfiguration extends Feature<NoneFeatureConf
                 : fields ? Blocks.OXEYE_DAISY : Blocks.AZURE_BLUET).defaultBlockState();
         var random = context.random();
         boolean placed = false;
-        for (int attempt = 0; attempt < (jungle ? 300 : savannah ? 42 : 84); attempt++) {
+        for (int attempt = 0; attempt < (jungle ? 250 : savannah ? 35 : 70); attempt++) {
             int x = context.origin().getX() + 8 + random.nextInt(16);
             if (!savannah) random.nextInt(80);
             int z = context.origin().getZ() + 8 + random.nextInt(16);

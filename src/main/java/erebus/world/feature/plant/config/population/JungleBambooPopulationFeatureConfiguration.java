@@ -26,9 +26,7 @@ public class JungleBambooPopulationFeatureConfiguration extends Feature<NoneFeat
             var soil = new BlockPos(x, level.getMinY() + y, z);
             if (level.isOutsideBuildHeight(soil) || level.isOutsideBuildHeight(soil.above())) continue;
             var state = level.getBlockState(soil);
-            if (state == Blocks.GRASS_BLOCK.defaultBlockState() || state == Blocks.MYCELIUM.defaultBlockState()) {
-                return placePatch(context, soil.above());
-            }
+            if ((state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.MYCELIUM)) && placePatch(context, soil.above())) return true;
         }
         return false;
     }

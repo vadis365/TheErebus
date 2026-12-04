@@ -24,6 +24,7 @@ public class ModLang extends ModLangProvider {
         addFluidTranslations();
         addSoundSubtitles();
         addCreativeTabTranslations();
+        addKeyMappings();
         addToolTipTranslations();
         addBookTranslations();
         addAdvancementTranslations();
@@ -723,8 +724,6 @@ public class ModLang extends ModLangProvider {
         addEntityNoEgg(ModEntities.SWAMP_VENT_GAS, "Swamp Vent Gas");
         addEntityNoEgg(ModEntities.WEB_SLING, "Web Sling");
         addEntityNoEgg(ModEntities.SPORE_BALL, "Spore Cloud");
-        add("key.erebus.beetleram", "Beetle Ram Attack");
-        add("key.erebus.beetlemine", "Stag Beetle Dig");
         addEntity(ModEntities.ANIMATED_BLOCK, "Animated Block");
         addEntity(ModEntities.ANIMATED_BAMBOO_CRATE, "Bamber");
         addEntity(ModEntities.ANIMATED_CHEST, "Chester");
@@ -880,6 +879,13 @@ public class ModLang extends ModLangProvider {
         add("erebus.spawn_eggs", "Erebus Spawn Eggs");
     }
 
+    private void addKeyMappings() {
+        add("key.category.erebus.controls", "Erebus");
+        add("key.erebus.beetleram", "Beetle Ram Attack");
+        add("key.erebus.beetlemine", "Stag Beetle Dig");
+        add("key.erebus.poweredglide", "Glider Boost");
+    }
+
     private void addToolTipTranslations() {
         add("tooltip.erebus.death_compass", "Given to Player after death to find Block o' Bones."); // Death compass needs more work - eg dimension and time of death
         add("tooltip.erebus.dimension", "Dimension: %s");
@@ -934,7 +940,6 @@ public class ModLang extends ModLangProvider {
         add("tooltip.erebus.heals", "Heals 10 Hearts when consumed. Always Edible.");
         add("tooltip.erebus.feeds", "Fills Hunger Bar when consumed. Always Edible.");
         add("tooltip.erebus.powered_glider", "Consumes one Redgem Block or Lamp every 4 seconds of powered flight.");
-        add("key.erebus.poweredglide", "Glider Boost");
         add("tooltip.erebus.glider_start", "Press %s while airborne to glide.");
         add("tooltip.erebus.glider_powered_key", "Boost Key");
         add("tooltip.erebus.mush_helm", "Keeps you fed whilst worn at the cost of durability. Repaired in Anvil with Big Mushroom Blocks.");

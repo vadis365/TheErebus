@@ -3,6 +3,7 @@ package erebus.events;
 import erebus.Erebus;
 import erebus.registries.ModRegistries;
 import erebus.world.biome.util.ErebusBiomeProvider;
+import erebus.world.feature.PetrifiedOrePalette;
 import erebus.world.layer.biome.BiomeDensitySource;
 import erebus.world.layer.biome.BiomeLayerStack;
 import net.minecraft.core.Registry;
@@ -26,6 +27,7 @@ public class NewRegistryEventHandler {
     public static void setRegistriesForDataPack(DataPackRegistryEvent.NewRegistry event) {
         event.dataPackRegistry(ModRegistries.BIOME_STACK, BiomeLayerStack.DISPATCH_CODEC);
         event.dataPackRegistry(ModRegistries.BIOME_TERRAIN_DATA, BiomeDensitySource.CODEC);
+        event.dataPackRegistry(ModRegistries.PETRIFIED_ORE_PALETTES, PetrifiedOrePalette.CODEC);
     }
 
     @SubscribeEvent

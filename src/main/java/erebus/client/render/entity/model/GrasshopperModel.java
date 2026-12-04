@@ -5,6 +5,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 
 public class GrasshopperModel extends EntityModel<GrasshopperRenderState> {
     private final ModelPart HeadMain;
@@ -172,6 +173,13 @@ public class GrasshopperModel extends EntityModel<GrasshopperRenderState> {
         HeadMain.xRot = -0.1745F + state.jumpAngle * 20.0F * (float) (Math.PI / 180.0);
 
         if (state.isOnGround) {
+            float stride = Mth.cos(state.walkAnimationPos * 2.0F) * 0.7F * state.walkAnimationSpeed;
+            LeftFrontLeg.xRot -= stride;
+            LeftMidLeg.xRot += stride;
+            LeftBackLeg.xRot -= stride;
+            RightFrontLeg.xRot += stride;
+            RightMidLeg.xRot -= stride;
+            RightBackLeg.xRot += stride;
             LAnt.zRot = 0F + state.antSin;
             LAnt.yRot = 0F + state.antCos;
             RAnt.zRot = 0F - state.antCos;

@@ -66,6 +66,7 @@ public class FungalForestBiome extends ErebusBiome {
                         .addFeature(VEGETAL_DECORATION, PlantFeatures.GLOWSHROOM_POPULATION.getPlacedResourceKey())
                         .addFeature(VEGETAL_DECORATION, PlantFeatures.FERN.getPlacedResourceKey())
                         .addFeature(VEGETAL_DECORATION, PlantFeatures.MOSS.getPlacedResourceKey())
+                        .addFeature(VEGETAL_DECORATION, PlantFeatures.MOULD.getPlacedResourceKey())
                         .addFeature(UNDERGROUND_ORES, DecorationFeatures.RED_GEM.getPlacedResourceKey())
                         .addFeature(UNDERGROUND_ORES, OreFeatures.LAPIS_ORE.getPlacedResourceKey())
                         .addFeature(UNDERGROUND_ORES, OreFeatures.DIAMOND_ORE.getPlacedResourceKey())

@@ -49,7 +49,8 @@
       "erebus:high_capped_mushroom",
       "erebus:glowshroom_population",
       "erebus:fern",
-      "erebus:moss"
+      "erebus:moss",
+      "erebus:mould"
     ]
   ],
   "has_precipitation": false,

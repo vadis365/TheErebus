@@ -19,8 +19,8 @@ public class VanillaGiantMushroomPopulationFeatureConfiguration extends Feature<
         var biome = context.level().getBiome(context.origin());
         boolean forest = biome.is(ModBiomes.FUNGAL_FOREST_KEY);
         if (!forest && !biome.is(ModBiomes.UNDERGROUND_JUNGLE_KEY)) return false;
-        boolean placed = pass(context, true, forest ? 40 : 12, !forest);
-        return pass(context, false, forest ? 40 : 20, !forest) || placed;
+        boolean placed = pass(context, false, forest ? 40 : 12, !forest);
+        return pass(context, true, forest ? 40 : 20, !forest) || placed;
     }
 
     private boolean pass(FeaturePlaceContext<NoneFeatureConfiguration> context, boolean brown, int attempts, boolean stopOnSoil) {

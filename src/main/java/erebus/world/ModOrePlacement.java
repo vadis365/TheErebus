@@ -8,8 +8,12 @@ import java.util.List;
 public class ModOrePlacement {
 
     public static List<PlacementModifier> legacyOrePlacement(float chance, int min, int max, int extraMin, int extraMax, int low, int high) {
-        return orePlacement(new OreCountPlacement(chance, min, max, extraMin, extraMax),
-                HeightRangePlacement.uniform(VerticalAnchor.aboveBottom(low), VerticalAnchor.aboveBottom(high)));
+        return legacyOrePlacement(chance, min, max, extraMin, extraMax, low, high, 3);
+    }
+
+    public static List<PlacementModifier> legacyOrePlacement(float chance, int min, int max, int extraMin, int extraMax, int low, int high, int exposureRadius) {
+        return List.of(new OreCountPlacement(chance, min, max, extraMin, extraMax),
+                new OreExposurePlacement(low, high, exposureRadius), BiomeFilter.biome());
     }
 
     public static List<PlacementModifier> orePlacement(int count, int low, int high) {

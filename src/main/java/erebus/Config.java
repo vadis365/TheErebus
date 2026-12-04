@@ -40,6 +40,9 @@ public class Config {
     private static final ModConfigSpec.BooleanValue GENERATE_MOSS = BUILDER
             .comment("Generate natural moss patches in Elysian biomes, Fungal Forest, and Submerged Swamp.")
             .define("generateMoss", true);
+    private static final ModConfigSpec.BooleanValue GENERATE_MOULD = BUILDER
+            .comment("Generate natural mould patches in Fungal Forest.")
+            .define("generateMould", true);
     private static final ModConfigSpec.BooleanValue MOSS_SPREAD = BUILDER
             .comment("Allow natural moss to spread during random ticks.")
             .define("mossSpread", true);
@@ -71,6 +74,7 @@ public class Config {
     public static boolean mouldSpread = true;
     public static boolean generateVents = true;
     public static boolean generateMoss = true;
+    public static boolean generateMould = true;
     public static boolean generateGlowshrooms = true;
     public static boolean scorpionGrab = true;
     public static boolean dragonflyGrab = true;
@@ -93,6 +97,7 @@ public class Config {
         generateGlowshrooms = GENERATE_GLOWSHROOMS.get();
         generateVents = GENERATE_VENTS.get();
         generateMoss = GENERATE_MOSS.get();
+        generateMould = GENERATE_MOULD.get();
         mossSpread = MOSS_SPREAD.get();
         mouldSpread = MOULD_SPREAD.get();
     }

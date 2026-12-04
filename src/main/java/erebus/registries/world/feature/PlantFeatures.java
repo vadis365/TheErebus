@@ -69,7 +69,7 @@ public class PlantFeatures extends ModFeatureHelpers {
     public static SwampReedFeature SWAMP_REEDS = new SwampReedFeature();
     public static MossPopulationFeature SWAMP_UPPER_MOSS = new MossPopulationFeature("swamp_upper_moss");
     public static MossPopulationFeature MOSS = new MossPopulationFeature();
-    public static MossPatchFeature MOULD = new MossPatchFeature("mould");
+    public static MossPopulationFeature MOULD = new MossPopulationFeature("mould");
     public static NettlePatchFeature NETTLE = new NettlePatchFeature("nettle");
     public static PricklyPearPatchFeature PRICKLY_PEAR = new PricklyPearPatchFeature("prickly_pear");
     public static RottenTreeStumpFeature ROTTEN_TREE_STUMP = new RottenTreeStumpFeature("rotten_tree_stump");
@@ -86,8 +86,8 @@ public class PlantFeatures extends ModFeatureHelpers {
     public static ErebusPlantFeature BULLRUSH = new ErebusPlantFeature("bullrush");
     public static TallFlowerPopulationFeature SUNDEW = new TallFlowerPopulationFeature("sundew");
     public static TallFlowerPopulationFeature TALL_BLOOM = new TallFlowerPopulationFeature("tall_bloom");
-    public static ErebusPlantFeature TANGLED_STALK = new ErebusPlantFeature("tangled_stalk");
-    public static ErebusPlantFeature HIGH_CAPPED_MUSHROOM = new ErebusPlantFeature("high_capped_mushroom");
+    public static TallFlowerPopulationFeature TANGLED_STALK = new TallFlowerPopulationFeature("tangled_stalk");
+    public static TallFlowerPopulationFeature HIGH_CAPPED_MUSHROOM = new TallFlowerPopulationFeature("high_capped_mushroom");
 
     public static SwampBerryBushFeature SWAMP_BERRY_BUSH;
     public static HeartBerryBushFeature HEART_BERRY_BUSH;
@@ -170,8 +170,8 @@ public class PlantFeatures extends ModFeatureHelpers {
         registerSimpleConfiguredPlant(BULLRUSH, ModBlocks.BULLRUSH);
         registerConfiguredFeatureWithConfig(SUNDEW, SUNDEW_CONFIG);
         registerConfiguredFeatureWithConfig(TALL_BLOOM, TALL_BLOOM_CONFIG);
-        registerSimpleConfiguredPlant(TANGLED_STALK, ModBlocks.TANGLED_STALK);
-        registerSimpleConfiguredPlant(HIGH_CAPPED_MUSHROOM, ModBlocks.HIGH_CAPPED_MUSHROOM);
+        registerConfiguredFeatureWithConfig(TANGLED_STALK, TANGLED_STALK_CONFIG);
+        registerConfiguredFeatureWithConfig(HIGH_CAPPED_MUSHROOM, HIGH_CAPPED_MUSHROOM_CONFIG);
     }
 
     public static void initPlacedFeatures(BootstrapContext<PlacedFeature> context) {

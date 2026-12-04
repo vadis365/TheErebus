@@ -5,6 +5,7 @@ import erebus.registries.world.feature.TreeFeatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -50,11 +51,17 @@ public class SavannahTreePopulationFeatureConfiguration extends Feature<NoneFeat
             int z = context.origin().getZ() + (kind == Kind.BAOBAB ? 12 + random.nextInt(5) : 8 + random.nextInt(16));
             var soil = new BlockPos(x, y, z);
             if (level.isOutsideBuildHeight(soil) || level.isOutsideBuildHeight(soil.above())) continue;
-            var state = level.getBlockState(soil);
-            if (state != Blocks.GRASS_BLOCK.defaultBlockState() && state != Blocks.MYCELIUM.defaultBlockState()) continue;
+            if (!isGrass(level, soil)) continue;
+            if (kind == Kind.BAOBAB && (!isGrass(level, soil.east(2)) || !isGrass(level, soil.west(2))
+                    || !isGrass(level, soil.north(2)) || !isGrass(level, soil.south(2)))) continue;
             placed |= placeTree(context, soil.above());
         }
         return placed;
+    }
+
+    private static boolean isGrass(WorldGenLevel level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.MYCELIUM);
     }
 
     private boolean placePondsideAcacias(FeaturePlaceContext<NoneFeatureConfiguration> context) {

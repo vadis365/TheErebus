@@ -1,7 +1,5 @@
 package erebus.world.layer.biome;
 
-import com.google.common.collect.ImmutableList;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import erebus.Erebus;
 import erebus.registries.ModRegistries;
@@ -16,6 +14,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.biome.Biome;
 
 import java.util.List;
@@ -32,41 +31,27 @@ public class BiomeLayerStack {
     }
 
     public static void bootstrap(BootstrapContext<BiomeLayerFactory> context) {
-        BiomeLayerFactory biomes = new RandomBiomeLayer.Factory(1L, 15, ImmutableList.of(
-                ModBiomes.ELYSIAN_FIELDS.getResourceKey(),
-                ModBiomes.FUNGAL_FOREST.getResourceKey(),
-                ModBiomes.SUBMERGED_SWAMP.getResourceKey(),
-                ModBiomes.SUBTERRANEAN_SAVANNAH.getResourceKey(),
-                ModBiomes.UNDERGROUND_JUNGLE.getResourceKey()
-        ), ImmutableList.of(
-                ModBiomes.ULTERIOR_OUTBACK.getResourceKey(),
-                ModBiomes.PETRIFIED_FOREST.getResourceKey(),
-                ModBiomes.VOLCANIC_DESERT.getResourceKey()
-        ));
 
-        biomes = new KeyBiomeLayer.Factory(1000L, List.of(
-                ModBiomes.ULTERIOR_OUTBACK.getResourceKey(),
-                ModBiomes.VOLCANIC_DESERT.getResourceKey(),
-                ModBiomes.ELYSIAN_FOREST.getResourceKey(),
-                ModBiomes.PETRIFIED_FOREST.getResourceKey()
-        ), Holder.direct(biomes));
-        biomes = new CompanionBiomeLayer.Factory(1000L, List.of(
-                Pair.of(ModBiomes.ELYSIAN_FIELDS.getResourceKey(), ModBiomes.ELYSIAN_FOREST.getResourceKey())
-        ), Holder.direct(biomes));
-
-        biomes = new ZoomLayer.Factory(1000L, false, Holder.direct(biomes));
-        biomes = new ZoomLayer.Factory(1001L, false, Holder.direct(biomes));
-
-        biomes = new StabilizeLayer.Factory(700L, Holder.direct(biomes));
-
-        biomes = new ZoomLayer.Factory(1002L, false, Holder.direct(biomes));
-        biomes = new ZoomLayer.Factory(1003L, false, Holder.direct(biomes));
-        biomes = new ZoomLayer.Factory(1004L, false, Holder.direct(biomes));
-        biomes = new ZoomLayer.Factory(1005L, false, Holder.direct(biomes));
+        BiomeLayerFactory biomes = new WeightedBiomeLayer(100L, WeightedList.<ResourceKey<Biome>>builder()
+                .add(ModBiomes.UNDERGROUND_JUNGLE_KEY, 22)
+                .add(ModBiomes.VOLCANIC_DESERT_KEY, 16)
+                .add(ModBiomes.SUBTERRANEAN_SAVANNAH_KEY, 20)
+                .add(ModBiomes.ELYSIAN_FIELDS_KEY, 20)
+                .add(ModBiomes.ULTERIOR_OUTBACK_KEY, 15)
+                .add(ModBiomes.FUNGAL_FOREST_KEY, 12)
+                .add(ModBiomes.SUBMERGED_SWAMP_KEY, 20)
+                .add(ModBiomes.PETRIFIED_FOREST_KEY, 15)
+                .build());
+        biomes = new ZoomLayer.Factory(2000L, false, Holder.direct(biomes));
+        biomes = new SubBiomeLayer(101L, ModBiomes.ELYSIAN_FIELDS_KEY, ModBiomes.ELYSIAN_FOREST_KEY, 10, Holder.direct(biomes));
+        for (int zoom = 0; zoom < 5; zoom++) {
+            biomes = new ZoomLayer.Factory(2100L + zoom, false, Holder.direct(biomes));
+        }
 
         biomes = new TransitionBiomeLayer(9047L, List.of(
                 new TransitionBiomeLayer.Border(ModBiomes.UNDERGROUND_JUNGLE_KEY, ModBiomes.SUBMERGED_SWAMP_KEY, ModBiomes.ROOTWATER_MARSH_KEY),
                 new TransitionBiomeLayer.Border(ModBiomes.ULTERIOR_OUTBACK_KEY, ModBiomes.VOLCANIC_DESERT_KEY, ModBiomes.CINDER_SCRUB_KEY),
+                new TransitionBiomeLayer.Border(ModBiomes.ELYSIAN_FIELDS_KEY, ModBiomes.FUNGAL_FOREST_KEY, ModBiomes.GLOWROT_GROVES_KEY),
                 new TransitionBiomeLayer.Border(ModBiomes.ELYSIAN_FOREST_KEY, ModBiomes.FUNGAL_FOREST_KEY, ModBiomes.GLOWROT_GROVES_KEY),
                 new TransitionBiomeLayer.Border(ModBiomes.SUBTERRANEAN_SAVANNAH_KEY, ModBiomes.UNDERGROUND_JUNGLE_KEY, ModBiomes.AMBER_THICKETS_KEY),
                 new TransitionBiomeLayer.Border(ModBiomes.PETRIFIED_FOREST_KEY, ModBiomes.VOLCANIC_DESERT_KEY, ModBiomes.FOSSIL_BARRENS_KEY)

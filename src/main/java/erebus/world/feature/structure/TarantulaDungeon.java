@@ -25,8 +25,8 @@ import java.util.function.Predicate;
 public class TarantulaDungeon extends TerrainCheckedStructure {
 
     public static final MapCodec<TarantulaDungeon> CODEC = simpleCodec(TarantulaDungeon::new);
-    // Four chunks between centers leaves space between the 31-block footprints.
     private static final int PLACEMENT_RADIUS = 3;
+    private static final int LEGACY_EXCLUSION_CHUNKS = 6; // 100 blocks at chunk-center granularity.
 
     public TarantulaDungeon(StructureSettings settings) {
         super(settings);
@@ -53,12 +53,17 @@ public class TarantulaDungeon extends TerrainCheckedStructure {
     }
 
     public static Optional<BlockPos> selectCandidate(ChunkPos chunk, int minY, Function<BlockPos, BlockState> terrain, Predicate<BlockPos> inBounds) {
+        return selectCandidate(chunk, minY, terrain, inBounds, pos -> true);
+    }
+
+    private static Optional<BlockPos> selectCandidate(ChunkPos chunk, int minY, Function<BlockPos, BlockState> terrain,
+                                                      Predicate<BlockPos> inBounds, Predicate<BlockPos> biome) {
         for (int y = 16; y <= 80; y++) {
             // Keep the guardian's full hitbox in the start chunk so its spawn
             // does not depend on which neighboring chunks decorate first.
             var base = new BlockPos(chunk.getMiddleBlockX(), minY + y, chunk.getMiddleBlockZ());
             if (!AdaptedStructureTerrain.ground(terrain.apply(base)) || !terrain.apply(base.above()).isAir()) continue;
-            if (TarantulaDungeonPiece.canAdaptSite(base, terrain, inBounds)) return Optional.of(base);
+            if (biome.test(base) && TarantulaDungeonPiece.canAdaptSite(base, terrain, inBounds)) return Optional.of(base);
         }
         return Optional.empty();
     }
@@ -77,12 +82,23 @@ public class TarantulaDungeon extends TerrainCheckedStructure {
         Function<BlockPos, BlockState> raw = p ->
                 columns.computeIfAbsent(((long) p.getX() << 32) ^ (p.getZ() & 0xffffffffL), _ -> context.chunkGenerator()
                         .getBaseColumn(p.getX(), p.getZ(), context.heightAccessor(), context.randomState())).getBlock(p.getY());
-        var candidate = selectCandidate(context.chunkPos(), context.heightAccessor().getMinY(), raw,
-                p -> !context.heightAccessor().isOutsideBuildHeight(p));
+        Predicate<BlockPos> inBounds = p -> !context.heightAccessor().isOutsideBuildHeight(p);
+        Predicate<BlockPos> biome = p -> context.validBiome().test(context.biomeSource().getNoiseBiome(
+                p.getX() >> 2, p.getY() >> 2, p.getZ() >> 2, context.randomState().sampler()));
+        var chunk = context.chunkPos();
+        int minY = context.heightAccessor().getMinY();
+        var candidate = selectCandidate(chunk, minY, raw, inBounds, biome);
         if (candidate.isEmpty()) return Optional.empty();
+        long seed = context.seed();
+        long own = priority(seed, chunk.x(), chunk.z());
+        for (int x = chunk.x() - LEGACY_EXCLUSION_CHUNKS; x <= chunk.x() + LEGACY_EXCLUSION_CHUNKS; x++) {
+            for (int z = chunk.z() - LEGACY_EXCLUSION_CHUNKS; z <= chunk.z() + LEGACY_EXCLUSION_CHUNKS; z++) {
+                if (Long.compareUnsigned(priority(seed, x, z), own) >= 0) continue;
+                var other = new ChunkPos(x, z);
+                if (isPlacementChunk(seed, other) && selectCandidate(other, minY, raw, inBounds, biome).isPresent()) return Optional.empty();
+            }
+        }
         var base = candidate.get();
-        var biome = context.biomeSource().getNoiseBiome(base.getX() >> 2, base.getY() >> 2, base.getZ() >> 2, context.randomState().sampler());
-        if (!context.validBiome().test(biome)) return Optional.empty();
         return Optional.of(new GenerationStub(base, builder -> builder.addPiece(new TarantulaDungeonPiece(context.random(), base))));
     }
 

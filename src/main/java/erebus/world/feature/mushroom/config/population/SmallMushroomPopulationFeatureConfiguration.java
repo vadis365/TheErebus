@@ -1,5 +1,6 @@
 package erebus.world.feature.mushroom.config.population;
 
+import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModBiomes;
 import erebus.world.biome.util.ErebusBiomeProvider;
 import erebus.world.biome.util.TerrainBuilder;
@@ -29,7 +30,7 @@ public class SmallMushroomPopulationFeatureConfiguration extends Feature<NoneFea
         boolean layeredGrove = ErebusBiomeProvider.isColumn(context.chunkGenerator(), context.origin(), ModBiomes.GLOWROT_GROVES_KEY);
         var targetBiomes = layeredGrove ? getTargetBiomeManager(level) : level.getBiomeManager();
         var random = context.random();
-        boolean placed = false;
+        boolean placed = biome.is(ModBiomes.FUNGAL_FOREST_KEY) && placeErebusMushrooms(context, layeredGrove, targetBiomes);
         int centerRange = layeredGrove ? TerrainBuilder.GLOWROT_UPPER_START_Y - 11 : 120;
         for (var mushroom : new BlockState[]{Blocks.BROWN_MUSHROOM.defaultBlockState(), Blocks.RED_MUSHROOM.defaultBlockState()}) {
             var center = new BlockPos(context.origin().getX() + 8 + random.nextInt(16),
@@ -39,6 +40,29 @@ public class SmallMushroomPopulationFeatureConfiguration extends Feature<NoneFea
                         random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8));
                 if (layeredGrove && !targetBiomes.getBiome(target).is(ModBiomes.FUNGAL_FOREST_KEY)) continue;
                 placed |= placeMushroom(level, target, mushroom);
+            }
+        }
+        return placed;
+    }
+
+    private boolean placeErebusMushrooms(FeaturePlaceContext<NoneFeatureConfiguration> context, boolean layeredGrove, BiomeManager targetBiomes) {
+        var level = context.level();
+        var random = context.random();
+        var mushrooms = new BlockState[]{ModBlocks.DUTCH_CAP_MUSHROOM.get().defaultBlockState(),
+                ModBlocks.KAIZERS_FINGERS_MUSHROOM.get().defaultBlockState(), ModBlocks.SARCASTIC_CZECH_MUSHROOM.get().defaultBlockState(),
+                ModBlocks.GRANDMAS_SHOES_MUSHROOM.get().defaultBlockState(), ModBlocks.DARK_CAPPED_MUSHROOM.get().defaultBlockState()};
+        boolean placed = false;
+        for (int attempt = 0; attempt < 256; attempt++) {
+            int x = context.origin().getX() + 8 + random.nextInt(16);
+            int y = level.getMinY() + random.nextInt(120);
+            int z = context.origin().getZ() + 8 + random.nextInt(16);
+            var soil = new BlockPos(x, y, z);
+            var target = soil.above();
+            if (level.isOutsideBuildHeight(soil) || level.isOutsideBuildHeight(target)) continue;
+            if (layeredGrove && !targetBiomes.getBiome(target).is(ModBiomes.FUNGAL_FOREST_KEY)) continue;
+            var surface = level.getBlockState(soil);
+            if (surface.is(Blocks.MYCELIUM) || surface.is(Blocks.GRASS_BLOCK)) {
+                placed |= placeMushroom(level, target, mushrooms[random.nextInt(mushrooms.length)]);
             }
         }
         return placed;

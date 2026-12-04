@@ -85,6 +85,8 @@ public class PlantFeatureConfigs {
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> FALLEN_LOG_POPULATION_CONFIG;
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> WEEPING_BLUEBELL_CONFIG;
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> TALL_BLOOM_CONFIG;
+    public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> TANGLED_STALK_CONFIG;
+    public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> HIGH_CAPPED_MUSHROOM_CONFIG;
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> SUNDEW_CONFIG;
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> FIDDLE_HEAD_CONFIG;
     public static final DeferredHolder<Feature<?>, Feature<NoneFeatureConfiguration>> SWAMP_PLANT_CONFIG;
@@ -114,9 +116,11 @@ public class PlantFeatureConfigs {
         WEEPING_BLUEBELL_CONFIG = CONFIGS.register("weeping_bluebell", () -> new TallFlowerPopulationFeatureConfiguration(ModBlocks.WEEPING_BLUEBELL, 5));
         FIDDLE_HEAD_CONFIG = CONFIGS.register("fiddle_head", () -> new GroundPlantPopulationFeatureConfiguration(ModBlocks.FIDDLE_HEAD, Map.of(ModBiomes.SUBMERGED_SWAMP_KEY, 16, ModBiomes.UNDERGROUND_JUNGLE_KEY, 50, ModBiomes.ROOTWATER_MARSH_KEY, 25)));
         MIRE_CORAL_CONFIG = CONFIGS.register("mire_coral", () -> new GroundPlantPopulationFeatureConfiguration(ModBlocks.MIRE_CORAL, Map.of(ModBiomes.SUBMERGED_SWAMP_KEY, 4, ModBiomes.ROOTWATER_MARSH_KEY, 2)));
-        SWAMP_PLANT_CONFIG = CONFIGS.register("swamp_plant", () -> new GroundPlantPopulationFeatureConfiguration(ModBlocks.SWAMP_PLANT, Map.of(ModBiomes.SUBMERGED_SWAMP_KEY, 48)));
+        SWAMP_PLANT_CONFIG = CONFIGS.register("swamp_plant", () -> new GroundPlantPopulationFeatureConfiguration(ModBlocks.SWAMP_PLANT, Map.of(ModBiomes.SUBMERGED_SWAMP_KEY, 40)));
         SUNDEW_CONFIG = CONFIGS.register("sundew", () -> new TallFlowerPopulationFeatureConfiguration(ModBlocks.SUNDEW, 8, List.of(ModBiomes.SUBMERGED_SWAMP_KEY)));
         TALL_BLOOM_CONFIG = CONFIGS.register("tall_bloom", () -> new TallFlowerPopulationFeatureConfiguration(ModBlocks.TALL_BLOOM, 15));
+        TANGLED_STALK_CONFIG = CONFIGS.register("tangled_stalk", () -> new TallFlowerPopulationFeatureConfiguration(ModBlocks.TANGLED_STALK, 20, List.of(ModBiomes.FUNGAL_FOREST_KEY)));
+        HIGH_CAPPED_MUSHROOM_CONFIG = CONFIGS.register("high_capped_mushroom", () -> new TallFlowerPopulationFeatureConfiguration(ModBlocks.HIGH_CAPPED_MUSHROOM, 8, List.of(ModBiomes.FUNGAL_FOREST_KEY)));
         FALLEN_LOG_POPULATION_CONFIG = CONFIGS.register("fallen_log_population", FallenLogPopulationFeatureConfiguration::new);
         GLOWSHROOM_POPULATION_CONFIG = CONFIGS.register("glowshroom_population", GlowshroomPopulationFeatureConfiguration::new);
         VANILLA_GIANT_MUSHROOM_POPULATION_CONFIG = CONFIGS.register("vanilla_giant_mushroom_population", VanillaGiantMushroomPopulationFeatureConfiguration::new);
@@ -150,8 +154,8 @@ public class PlantFeatureConfigs {
         MELON_CONFIG = CONFIGS.register("melon", MelonFeatureConfiguration::new);
         SWAMP_REEDS_CONFIG = CONFIGS.register("swamp_reeds", SwampReedFeatureConfiguration::new);
         MOSS_CONFIG = CONFIGS.register("moss", () -> new MossPopulationFeatureConfiguration());
-        SWAMP_UPPER_MOSS_CONFIG = CONFIGS.register("swamp_upper_moss", () -> new MossPopulationFeatureConfiguration(true));
-        MOULD_CONFIG = CONFIGS.register("mould", () -> new MossPatchFeatureConfiguration(ModBlocks.MOULD));
+        SWAMP_UPPER_MOSS_CONFIG = CONFIGS.register("swamp_upper_moss", () -> new MossPopulationFeatureConfiguration(MossPopulationFeatureConfiguration.Pass.SWAMP_UPPER));
+        MOULD_CONFIG = CONFIGS.register("mould", () -> new MossPopulationFeatureConfiguration(MossPopulationFeatureConfiguration.Pass.MOULD));
         NETTLE_CONFIG = CONFIGS.register("nettle", NettlePopulationFeatureConfiguration::new);
         PRICKLY_PEAR_POPULATION_CONFIG = CONFIGS.register("prickly_pear_population", PricklyPearPopulationFeatureConfiguration::new);
         PRICKLY_PEAR_CONFIG = CONFIGS.register("prickly_pear", PricklyPearPatchFeatureConfiguration::new);

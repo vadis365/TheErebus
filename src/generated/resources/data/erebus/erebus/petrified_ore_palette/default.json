@@ -1,0 +1,10 @@
+{
+  "ores": [
+    {
+      "data": {
+        "Name": "erebus:ore_petrified_quartz"
+      },
+      "weight": 1
+    }
+  ]
+}

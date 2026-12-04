@@ -7,68 +7,72 @@
             "parent": {
               "parent": {
                 "parent": {
-                  "parent": {
-                    "parent": {
-                      "common_biomes": [
-                        "erebus:elysian_fields",
-                        "erebus:fungal_forest",
-                        "erebus:submerged_swamp",
-                        "erebus:subterranean_savannah",
-                        "erebus:underground_jungle"
-                      ],
-                      "layer_type": "erebus:random_biomes",
-                      "rare_biome_chance": 15,
-                      "rare_biomes": [
-                        "erebus:ulterior_outback",
-                        "erebus:petrified_forest",
-                        "erebus:volcanic_desert"
-                      ],
-                      "salt": 1
-                    },
-                    "key_biomes": [
-                      "erebus:ulterior_outback",
-                      "erebus:volcanic_desert",
-                      "erebus:elysian_forest",
-                      "erebus:petrified_forest"
-                    ],
-                    "layer_type": "erebus:key_biomes",
-                    "salt": 1000
-                  },
-                  "keys_to_companions": [
+                  "biomes": [
                     {
-                      "companion": "erebus:elysian_forest",
-                      "key": "erebus:elysian_fields"
+                      "data": "erebus:underground_jungle",
+                      "weight": 22
+                    },
+                    {
+                      "data": "erebus:volcanic_desert",
+                      "weight": 16
+                    },
+                    {
+                      "data": "erebus:subterranean_savannah",
+                      "weight": 20
+                    },
+                    {
+                      "data": "erebus:elysian_fields",
+                      "weight": 20
+                    },
+                    {
+                      "data": "erebus:ulterior_outback",
+                      "weight": 15
+                    },
+                    {
+                      "data": "erebus:fungal_forest",
+                      "weight": 12
+                    },
+                    {
+                      "data": "erebus:submerged_swamp",
+                      "weight": 20
+                    },
+                    {
+                      "data": "erebus:petrified_forest",
+                      "weight": 15
                     }
                   ],
-                  "layer_type": "erebus:companion_biomes",
-                  "salt": 1000
+                  "layer_type": "erebus:weighted_biomes",
+                  "salt": 100
                 },
                 "fuzzy": false,
                 "layer_type": "erebus:zoom",
-                "salt": 1000
+                "salt": 2000
               },
-              "fuzzy": false,
-              "layer_type": "erebus:zoom",
-              "salt": 1001
+              "base": "erebus:elysian_fields",
+              "chance": 10,
+              "layer_type": "erebus:sub_biome",
+              "salt": 101,
+              "sub_biome": "erebus:elysian_forest"
             },
-            "layer_type": "erebus:stabilize",
-            "salt": 700
+            "fuzzy": false,
+            "layer_type": "erebus:zoom",
+            "salt": 2100
           },
           "fuzzy": false,
           "layer_type": "erebus:zoom",
-          "salt": 1002
+          "salt": 2101
         },
         "fuzzy": false,
         "layer_type": "erebus:zoom",
-        "salt": 1003
+        "salt": 2102
       },
       "fuzzy": false,
       "layer_type": "erebus:zoom",
-      "salt": 1004
+      "salt": 2103
     },
     "fuzzy": false,
     "layer_type": "erebus:zoom",
-    "salt": 1005
+    "salt": 2104
   },
   "borders": [
     {
@@ -80,6 +84,11 @@
       "first": "erebus:ulterior_outback",
       "second": "erebus:volcanic_desert",
       "transition": "erebus:cinder_scrub"
+    },
+    {
+      "first": "erebus:elysian_fields",
+      "second": "erebus:fungal_forest",
+      "transition": "erebus:glowrot_groves"
     },
     {
       "first": "erebus:elysian_forest",

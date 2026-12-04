@@ -86,6 +86,10 @@ public class BigLogsFeatureConfiguration extends Feature<NoneFeatureConfiguratio
         return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.MYCELIUM);
     }
 
+    protected BlockState sampleOre() {
+        return ore.get().defaultBlockState();
+    }
+
     private void generateLogStructure(WorldGenLevel level, BlockPos pos, RandomSource random, boolean isNorthSouth, int length, int baseRadius) {
         if (isNorthSouth) {
             for (int z = -length; z <= length - 1; z++) {
@@ -119,7 +123,7 @@ public class BigLogsFeatureConfiguration extends Feature<NoneFeatureConfiguratio
                         setBlock(level, blockPos, Blocks.AIR.defaultBlockState());
                     }
                 } else if (rounded < baseRadius && genOres) {
-                    setBlock(level, blockPos, random.nextInt(6) == 0 ? ore.get().defaultBlockState() : core.get().defaultBlockState());
+                    setBlock(level, blockPos, random.nextInt(6) == 0 ? sampleOre() : core.get().defaultBlockState());
 
                     if (axisPos == -length && random.nextInt(2) == 0 || axisPos == length - 1 && random.nextInt(2) == 0) {
                         setBlock(level, blockPos, Blocks.AIR.defaultBlockState());

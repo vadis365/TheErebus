@@ -25,7 +25,8 @@ public final class AdaptedStructureTerrain {
 
     public static boolean ground(BlockState state) {
         return !state.hasBlockEntity() && state.getFluidState().isEmpty()
-                && (state.is(ModBlocks.UMBERSTONE) || state.is(BlockTags.DIRT) || state.is(BlockTags.GRASS_BLOCKS)
+                && (state.is(ModBlocks.UMBERSTONE) || state.is(ModBlocks.VOLCANIC_ROCK)
+                || state.is(BlockTags.DIRT) || state.is(BlockTags.GRASS_BLOCKS)
                 || state.is(BlockTags.SAND) || state.is(BlockTags.MUD) || state.is(BlockTags.MOSS_BLOCKS)
                 || state.is(ModBlocks.MUD) || state.is(Blocks.CLAY) || state.is(Blocks.GRAVEL)
                 || state.is(Blocks.SANDSTONE) || state.is(Blocks.RED_SANDSTONE));

@@ -14,11 +14,23 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 
 import java.util.Map;
+import java.util.function.Predicate;
 
-/** Keeps failed terrain predictions out of both saved starts and vanilla locate's cache. */
+
 public abstract class TerrainCheckedStructure extends Structure {
     protected TerrainCheckedStructure(StructureSettings settings) {
         super(settings);
+    }
+
+    public static boolean overlaps(StructureManager manager, BoundingBox bounds, Predicate<Structure> structure) {
+        for (int x = bounds.minX() >> 4; x <= bounds.maxX() >> 4; x++) {
+            for (int z = bounds.minZ() >> 4; z <= bounds.maxZ() >> 4; z++) {
+                for (var start : manager.startsForStructure(new ChunkPos(x, z), structure))
+                    for (var piece : start.getPieces())
+                        if (piece.getBoundingBox().intersects(bounds)) return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -6,6 +6,7 @@ import erebus.registries.world.structure.ModStructurePieces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -67,7 +68,7 @@ public class DragonflyDungeonPiece extends ScatteredFeaturePiece implements Terr
                 var floor = surface.below();
                 var floorState = blocks.apply(floor);
                 if (!solidBank(floorState, floor)
-                        && (!canShapePool(floorState) || !solidBank(blocks.apply(floor.below()), floor.below()))) return false;
+                        && (!canShapePool(floorState) || !solidFoundation(blocks.apply(floor.below()), floor.below()))) return false;
                 if (distance <= POOL_RADIUS * POOL_RADIUS) {
                     for (int y = 0; y <= 3; y++)
                         if (!clearAboveWater(blocks.apply(center.offset(x, y, z)))) return false;
@@ -78,7 +79,12 @@ public class DragonflyDungeonPiece extends ScatteredFeaturePiece implements Terr
 
     private static boolean clearAboveWater(BlockState state) {
         return !state.hasBlockEntity() && state.getFluidState().isEmpty()
-                && (state.isAir() || state.canBeReplaced() || state.getBlock() instanceof VegetationBlock || state.is(Blocks.LILY_PAD));
+                && (state.isAir() || state.canBeReplaced() || state.getBlock() instanceof VegetationBlock
+                || state.is(Blocks.LILY_PAD) || isSwampDecoration(state));
+    }
+
+    private static boolean isSwampDecoration(BlockState state) {
+        return state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(Blocks.COCOA) || state.is(ModBlocks.SWAMP_VENT);
     }
 
     private static boolean canShapePool(BlockState state) {
@@ -87,6 +93,11 @@ public class DragonflyDungeonPiece extends ScatteredFeaturePiece implements Terr
 
     private static boolean solidBank(BlockState state, BlockPos pos) {
         return AdaptedStructureTerrain.ground(state) && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, pos);
+    }
+
+    private static boolean solidFoundation(BlockState state, BlockPos pos) {
+        return solidBank(state, pos)
+                || state.is(BlockTags.LOGS) && state.getFluidState().isEmpty() && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, pos);
     }
 
     private static void generateMainLilyPad(Map<BlockPos, BlockState> plan, BlockPos pos) {
@@ -253,6 +264,14 @@ public class DragonflyDungeonPiece extends ScatteredFeaturePiece implements Terr
                 if (distance <= POOL_RADIUS * POOL_RADIUS) {
                     level.setBlock(surface, water, Block.UPDATE_CLIENTS);
                     level.scheduleTick(surface, water.getFluidState().getType(), 0);
+                    // Neighboring chunks can decorate before this structure piece runs.
+                    for (int y = 1; y <= 4; y++) {
+                        var pos = surface.above(y);
+                        var existing = level.getBlockState(pos);
+                        if (isSwampDecoration(existing) && clearAboveWater(existing)) {
+                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        }
+                    }
                 } else {
                     var existing = level.getBlockState(surface);
                     // The later swamp decoration turns exposed grass into partial-height mud.

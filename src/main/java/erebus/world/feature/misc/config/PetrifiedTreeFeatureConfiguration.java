@@ -1,6 +1,7 @@
 package erebus.world.feature.misc.config;
 
 import erebus.registries.blocks.ModBlocks;
+import erebus.world.feature.PetrifiedOrePalette;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -63,9 +64,8 @@ public class PetrifiedTreeFeatureConfiguration extends Feature<NoneFeatureConfig
         if (level.getBlockState(pos.below(3)).isAir()) return false;
 
         var oreState = ore.get().defaultBlockState();
-        if (!erebus.Config.petrifiedQuartzGen && oreState.is(ModBlocks.ORE_PETRIFIED_QUARTZ)) {
-            oreState = ModBlocks.PETRIFIED_WOOD_ROCK.get().defaultBlockState();
-        }
+        Supplier<BlockState> sampleOre = oreState.is(ModBlocks.ORE_PETRIFIED_QUARTZ)
+                ? PetrifiedOrePalette.sampler(level, pos) : () -> oreState;
         boolean alternate = random.nextBoolean();
         var barkState = bark.get().defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.Y);
 
@@ -117,7 +117,7 @@ public class PetrifiedTreeFeatureConfiguration extends Feature<NoneFeatureConfig
                     }
 
                     if (Math.round(Math.sqrt(dSq)) < baseRadius - 1) {
-                        level.setBlock(pos.offset(x, y, z), random.nextInt(8) == 0 ? oreState : core.get().defaultBlockState(), 2);
+                        level.setBlock(pos.offset(x, y, z), random.nextInt(8) == 0 ? sampleOre.get() : core.get().defaultBlockState(), 2);
                     }
                 }
             }

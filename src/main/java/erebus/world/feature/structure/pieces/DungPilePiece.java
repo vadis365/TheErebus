@@ -1,5 +1,7 @@
 package erebus.world.feature.structure.pieces;
 
+import erebus.world.feature.structure.TarantulaDungeon;
+import erebus.world.feature.structure.TerrainCheckedStructure;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.data.ModLootTables;
 import erebus.registries.world.structure.ModStructurePieces;
@@ -103,7 +105,8 @@ public class DungPilePiece extends ScatteredFeaturePiece implements TerrainCheck
     public synchronized void postProcess(@NonNull WorldGenLevel level, @NonNull StructureManager manager, @NonNull ChunkGenerator generator, @NonNull RandomSource random, @NonNull BoundingBox chunkBounds, @NonNull ChunkPos chunk, @NonNull BlockPos ignored) {
         if (rejected) return;
         if (!validated) {
-            if (!validSite(center(), level::getBlockState, p -> !level.isOutsideBuildHeight(p))) {
+            if (TerrainCheckedStructure.overlaps(manager, boundingBox, TarantulaDungeon.class::isInstance)
+                    || !validSite(center(), level::getBlockState, p -> !level.isOutsideBuildHeight(p))) {
                 rejected = true;
                 return;
             }

@@ -94,70 +94,70 @@ public class OreFeatures extends ModFeatureHelpers {
         COAL_ORE = new ErebusOre("coal_ore", legacyOrePlacement(1.0F, 8, 8, 6, 6, 5, 112));
         IRON_ORE = new ErebusOre("iron_ore", legacyOrePlacement(1.0F, 9, 10, 7, 8, 5, 112));
         GOLD_ORE = new ErebusOre("gold_ore", legacyOrePlacement(1.0F, 5, 5, 4, 4, 5, 112));
-        LAPIS_ORE = new ErebusOre("lapis_ore", legacyOrePlacement(1.0F, 3, 3, 3, 3, 5, 112));
-        EMERALD_ORE = new ErebusOre("emerald_ore", legacyOrePlacement(0.33F, 0, 2, 0, 2, 5, 112));
-        DIAMOND_ORE = new ErebusOre("diamond_ore", legacyOrePlacement(0.66F, 2, 4, 2, 4, 5, 112));
-        JADE_ORE = new ErebusOre("jade_ore", legacyOrePlacement(0.5F, 1, 4, 1, 4, 5, 112));
-        PETRIFIED_WOOD_ORE = new ErebusOre("petrified_wood_ore", legacyOrePlacement(1.0F, 2, 4, 1, 3, 5, 112));
+        LAPIS_ORE = new ErebusOre("lapis_ore", legacyOrePlacement(1.0F, 3, 3, 3, 3, 5, 112, 2));
+        EMERALD_ORE = new ErebusOre("emerald_ore", legacyOrePlacement(0.33F, 0, 2, 0, 2, 5, 112, 1));
+        DIAMOND_ORE = new ErebusOre("diamond_ore", legacyOrePlacement(0.66F, 2, 4, 2, 4, 5, 112, 1));
+        JADE_ORE = new ErebusOre("jade_ore", legacyOrePlacement(0.5F, 1, 4, 1, 4, 5, 112, 2));
+        PETRIFIED_WOOD_ORE = new ErebusOre("petrified_wood_ore", legacyOrePlacement(1.0F, 2, 4, 1, 3, 5, 112, 2));
         FOSSIL_ORE = new ErebusOre("fossil_ore", legacyOrePlacement(0.25F, 1, 2, 1, 2, 36, 112));
-        ALUMINUM_ORE = new ErebusOre("aluminum_ore", legacyOrePlacement(1.0F, 2, 3, 2, 3, 5, 112));
+        ALUMINUM_ORE = new ErebusOre("aluminum_ore", legacyOrePlacement(1.0F, 2, 3, 2, 3, 5, 112, 2));
         COPPER_ORE = new ErebusOre("copper_ore", legacyOrePlacement(1.0F, 7, 9, 7, 9, 5, 112));
-        LEAD_ORE = new ErebusOre("lead_ore", legacyOrePlacement(1.0F, 4, 4, 4, 4, 5, 112));
+        LEAD_ORE = new ErebusOre("lead_ore", legacyOrePlacement(1.0F, 4, 4, 4, 4, 5, 112, 2));
         SILVER_ORE = new ErebusOre("silver_ore", legacyOrePlacement(1.0F, 5, 5, 5, 5, 5, 112));
-        TIN_ORE = new ErebusOre("tin_ore", legacyOrePlacement(1.0F, 2, 4, 2, 4, 5, 112));
-        QUARTZ_ORE = new ErebusOre("quartz_ore", legacyOrePlacement(1.0F, 2, 4, 1, 3, 5, 112));
-        GNEISS_ORE = new ErebusOre("gneiss_ore", legacyOrePlacement(1.0F, 2, 4, 1, 3, 5, 112));
-        TEMPLE_ORE = new ErebusOre("temple_ore", legacyOrePlacement(1.0F, 2, 4, 1, 3, 5, 112));
+        TIN_ORE = new ErebusOre("tin_ore", legacyOrePlacement(1.0F, 2, 4, 2, 4, 5, 112, 2));
+        QUARTZ_ORE = new ErebusOre("quartz_ore", legacyOrePlacement(1.0F, 2, 4, 1, 3, 5, 112, 2));
+        GNEISS_ORE = new ErebusOre("gneiss_ore", legacyOrePlacement(1.0F, 2, 4, 1, 3, 5, 112, 2));
+        TEMPLE_ORE = new ErebusOre("temple_ore", legacyOrePlacement(1.0F, 2, 4, 1, 3, 5, 112, 2));
 
         COAL_ORE_ELYSIAN_FIELDS = new ErebusOre("coal_ore_elysian_fields", legacyOrePlacement(1.0F, 3, 4, 2, 3, 5, 48));
         IRON_ORE_ELYSIAN_FIELDS = new ErebusOre("iron_ore_elysian_fields", legacyOrePlacement(0.75F, 3, 5, 2, 4, 5, 42));
         GOLD_ORE_ELYSIAN_FIELDS = new ErebusOre("gold_ore_elysian_fields", legacyOrePlacement(1.0F, 3, 3, 2, 2, 5, 112));
-        EMERALD_ORE_ELYSIAN_FIELDS = new ErebusOre("emerald_ore_elysian_fields", legacyOrePlacement(0.33F, 2, 4, 2, 4, 5, 112));
-        JADE_ORE_ELYSIAN_FIELDS = new ErebusOre("jade_ore_elysian_fields", legacyOrePlacement(0.5F, 2, 5, 2, 5, 5, 112));
+        EMERALD_ORE_ELYSIAN_FIELDS = new ErebusOre("emerald_ore_elysian_fields", legacyOrePlacement(0.33F, 2, 4, 2, 4, 5, 112, 2));
+        JADE_ORE_ELYSIAN_FIELDS = new ErebusOre("jade_ore_elysian_fields", legacyOrePlacement(0.5F, 2, 5, 2, 5, 5, 112, 2));
         FOSSIL_ORE_ELYSIAN_FIELDS = new ErebusOre("fossil_ore_elysian_fields", legacyOrePlacement(0.25F, 1, 2, 1, 2, 36, 112));
 
         COAL_ORE_FUNGAL_FOREST = new ErebusOre("coal_ore_fungal_forest", legacyOrePlacement(1.0F, 3, 4, 2, 3, 5, 48));
         IRON_ORE_FUNGAL_FOREST = new ErebusOre("iron_ore_fungal_forest", legacyOrePlacement(0.75F, 3, 5, 2, 4, 5, 42));
         GOLD_ORE_FUNGAL_FOREST = new ErebusOre("gold_ore_fungal_forest", legacyOrePlacement(1.0F, 3, 3, 2, 2, 5, 112));
-        EMERALD_ORE_FUNGAL_FOREST = new ErebusOre("emerald_ore_fungal_forest", legacyOrePlacement(0.33F, 2, 4, 2, 4, 5, 112));
-        JADE_ORE_FUNGAL_FOREST = new ErebusOre("jade_ore_fungal_forest", legacyOrePlacement(0.5F, 2, 5, 2, 5, 5, 112));
+        EMERALD_ORE_FUNGAL_FOREST = new ErebusOre("emerald_ore_fungal_forest", legacyOrePlacement(0.33F, 2, 4, 2, 4, 5, 112, 2));
+        JADE_ORE_FUNGAL_FOREST = new ErebusOre("jade_ore_fungal_forest", legacyOrePlacement(0.5F, 2, 5, 2, 5, 5, 112, 2));
         FOSSIL_ORE_FUNGAL_FOREST = new ErebusOre("fossil_ore_fungal_forest", legacyOrePlacement(0.25F, 1, 2, 1, 2, 36, 112));
 
         GOLD_ORE_PETRIFIED_FOREST = new ErebusOre("gold_ore_petrified_forest", legacyOrePlacement(1.0F, 2, 3, 1, 2, 5, 112));
-        ENCRUSTED_DIAMOND_ORE_PETRIFIED_FOREST = new ErebusOre("encrusted_diamond_ore_petrified_forest", legacyOrePlacement(0.4F, 1, 2, 1, 2, 5, 16));
-        JADE_ORE_PETRIFIED_FOREST = new ErebusOre("jade_ore_petrified_forest", legacyOrePlacement(0.5F, 0, 2, 0, 2, 5, 112));
+        ENCRUSTED_DIAMOND_ORE_PETRIFIED_FOREST = new ErebusOre("encrusted_diamond_ore_petrified_forest", legacyOrePlacement(0.4F, 1, 2, 1, 2, 5, 16, 1));
+        JADE_ORE_PETRIFIED_FOREST = new ErebusOre("jade_ore_petrified_forest", legacyOrePlacement(0.5F, 0, 2, 0, 2, 5, 112, 2));
         FOSSIL_ORE_PETRIFIED_FOREST = new ErebusOre("fossil_ore_petrified_forest", legacyOrePlacement(0.25F, 0, 1, 0, 1, 36, 112));
 
         COAL_ORE_SUBMERGED_SWAMP = new ErebusOre("coal_ore_submerged_swamp", legacyOrePlacement(0.85F, 3, 3, 2, 2, 5, 56));
-        EMERALD_ORE_SUBMERGED_SWAMP = new ErebusOre("emerald_ore_submerged_swamp", legacyOrePlacement(0.33F, 1, 3, 1, 3, 5, 112));
-        DIAMOND_ORE_SUBMERGED_SWAMP = new ErebusOre("diamond_ore_submerged_swamp", legacyOrePlacement(0.66F, 3, 4, 3, 4, 5, 112));
+        EMERALD_ORE_SUBMERGED_SWAMP = new ErebusOre("emerald_ore_submerged_swamp", legacyOrePlacement(0.33F, 1, 3, 1, 3, 5, 112, 1));
+        DIAMOND_ORE_SUBMERGED_SWAMP = new ErebusOre("diamond_ore_submerged_swamp", legacyOrePlacement(0.66F, 3, 4, 3, 4, 5, 112, 1));
         PETRIFIED_WOOD_ORE_SUBMERGED_SWAMP = new ErebusOre("petrified_wood_ore_submerged_swamp", legacyOrePlacement(1.0F, 2, 3, 1, 2, 20, 64));
         FOSSIL_ORE_SUBMERGED_SWAMP = new ErebusOre("fossil_ore_submerged_swamp", legacyOrePlacement(0.25F, 1, 2, 1, 2, 36, 112));
 
         GOLD_ORE_SUBTERRANEAN_SAVANNAH_HIGH = new ErebusOre("gold_ore_subterranean_savannah_high", legacyOrePlacement(0.75F, 2, 2, 1, 1, 50, 126));
         GOLD_ORE_SUBTERRANEAN_SAVANNAH = new ErebusOre("gold_ore_subterranean_savannah", legacyOrePlacement(0.9F, 2, 3, 1, 2, 25, 50));
         GOLD_ORE_SUBTERRANEAN_SAVANNAH_LOW = new ErebusOre("gold_ore_subterranean_savannah_low", legacyOrePlacement(0.9F, 3, 4, 2, 3, 5, 25));
-        EMERALD_ORE_SUBTERRANEAN_SAVANNAH = new ErebusOre("emerald_ore_subterranean_savannah", legacyOrePlacement(0.22F, 0, 2, 0, 2, 5, 112));
-        DIAMOND_ORE_SUBTERRANEAN_SAVANNAH = new ErebusOre("diamond_ore_subterranean_savannah", legacyOrePlacement(0.4F, 1, 2, 1, 2, 5, 16));
-        JADE_ORE_SUBTERRANEAN_SAVANNAH = new ErebusOre("jade_ore_subterranean_savannah", legacyOrePlacement(0.3F, 0, 3, 0, 3, 5, 112));
-        PETRIFIED_WOOD_ORE_SUBTERRANEAN_SAVANNAH = new ErebusOre("petrified_wood_ore_subterranean_savannah", legacyOrePlacement(0.5F, 0, 3, 0, 2, 5, 64));
+        EMERALD_ORE_SUBTERRANEAN_SAVANNAH = new ErebusOre("emerald_ore_subterranean_savannah", legacyOrePlacement(0.22F, 0, 2, 0, 2, 5, 112, 1));
+        DIAMOND_ORE_SUBTERRANEAN_SAVANNAH = new ErebusOre("diamond_ore_subterranean_savannah", legacyOrePlacement(0.4F, 1, 2, 1, 2, 5, 16, 1));
+        JADE_ORE_SUBTERRANEAN_SAVANNAH = new ErebusOre("jade_ore_subterranean_savannah", legacyOrePlacement(0.3F, 0, 3, 0, 3, 5, 112, 2));
+        PETRIFIED_WOOD_ORE_SUBTERRANEAN_SAVANNAH = new ErebusOre("petrified_wood_ore_subterranean_savannah", legacyOrePlacement(0.5F, 0, 3, 0, 2, 5, 64, 2));
 
         COAL_ORE_ULTERIOR_OUTBACK = new ErebusOre("coal_ore_ulterior_outback", legacyOrePlacement(0.85F, 3, 3, 2, 2, 5, 56));
-        EMERALD_ORE_ULTERIOR_OUTBACK = new ErebusOre("emerald_ore_ulterior_outback", legacyOrePlacement(0.33F, 1, 3, 1, 3, 5, 112));
-        DIAMOND_ORE_ULTERIOR_OUTBACK = new ErebusOre("diamond_ore_ulterior_outback", legacyOrePlacement(0.66F, 3, 4, 3, 4, 5, 112));
+        EMERALD_ORE_ULTERIOR_OUTBACK = new ErebusOre("emerald_ore_ulterior_outback", legacyOrePlacement(0.33F, 1, 3, 1, 3, 5, 112, 1));
+        DIAMOND_ORE_ULTERIOR_OUTBACK = new ErebusOre("diamond_ore_ulterior_outback", legacyOrePlacement(0.66F, 3, 4, 3, 4, 5, 112, 1));
         PETRIFIED_WOOD_ORE_ULTERIOR_OUTBACK = new ErebusOre("petrified_wood_ore_ulterior_outback", legacyOrePlacement(1.0F, 2, 3, 1, 2, 20, 64));
         FOSSIL_ORE_ULTERIOR_OUTBACK = new ErebusOre("fossil_ore_ulterior_outback", legacyOrePlacement(0.25F, 1, 2, 1, 2, 36, 112));
 
         COAL_ORE_UNDERGROUND_JUNGLE = new ErebusOre("coal_ore_underground_jungle", legacyOrePlacement(1.0F, 4, 4, 3, 3, 27, 48));
         COAL_ORE_UNDERGROUND_JUNGLE_LARGE = new ErebusOre("coal_ore_underground_jungle_large", legacyOrePlacement(1.0F, 6, 6, 4, 4, 6, 24));
-        DIAMOND_ORE_UNDERGROUND_JUNGLE = new ErebusOre("diamond_ore_underground_jungle", legacyOrePlacement(0.1F, 2, 4, 2, 4, 6, 16));
-        JADE_ORE_UNDERGROUND_JUNGLE = new ErebusOre("jade_ore_underground_jungle", legacyOrePlacement(0.5F, 1, 4, 1, 4, 5, 112));
-        PETRIFIED_WOOD_ORE_UNDERGROUND_JUNGLE = new ErebusOre("petrified_wood_ore_underground_jungle", legacyOrePlacement(0.65F, 2, 4, 1, 3, 6, 64));
+        DIAMOND_ORE_UNDERGROUND_JUNGLE = new ErebusOre("diamond_ore_underground_jungle", legacyOrePlacement(0.1F, 2, 4, 2, 4, 6, 16, 1));
+        JADE_ORE_UNDERGROUND_JUNGLE = new ErebusOre("jade_ore_underground_jungle", legacyOrePlacement(0.5F, 1, 4, 1, 4, 5, 112, 2));
+        PETRIFIED_WOOD_ORE_UNDERGROUND_JUNGLE = new ErebusOre("petrified_wood_ore_underground_jungle", legacyOrePlacement(0.65F, 2, 4, 1, 3, 6, 64, 2));
         FOSSIL_ORE_UNDERGROUND_JUNGLE = new ErebusOre("fossil_ore_underground_jungle", legacyOrePlacement(0.25F, 1, 2, 1, 2, 36, 112));
 
         GOLD_ORE_VOLCANIC_DESERT = new ErebusOre("gold_ore_volcanic_desert", legacyOrePlacement(1.0F, 2, 3, 1, 2, 5, 112));
-        ENCRUSTED_DIAMOND_ORE_VOLCANIC_DESERT = new ErebusOre("encrusted_diamond_ore_volcanic_desert", legacyOrePlacement(0.4F, 1, 2, 1, 2, 5, 16));
-        JADE_ORE_VOLCANIC_DESERT = new ErebusOre("jade_ore_volcanic_desert", legacyOrePlacement(0.5F, 0, 2, 0, 2, 5, 112));
+        ENCRUSTED_DIAMOND_ORE_VOLCANIC_DESERT = new ErebusOre("encrusted_diamond_ore_volcanic_desert", legacyOrePlacement(0.4F, 1, 2, 1, 2, 5, 16, 1));
+        JADE_ORE_VOLCANIC_DESERT = new ErebusOre("jade_ore_volcanic_desert", legacyOrePlacement(0.5F, 0, 2, 0, 2, 5, 112, 2));
         FOSSIL_ORE_VOLCANIC_DESERT = new ErebusOre("fossil_ore_volcanic_desert", legacyOrePlacement(0.25F, 0, 1, 0, 1, 36, 112));
     }
 

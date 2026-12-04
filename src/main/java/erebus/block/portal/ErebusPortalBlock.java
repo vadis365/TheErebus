@@ -3,12 +3,12 @@ package erebus.block.portal;
 import com.mojang.serialization.MapCodec;
 import erebus.block.entity.ErebusPortalBlockEntity;
 import erebus.registries.blocks.ModBlocks;
+import erebus.registries.client.ModParticles;
 import erebus.registries.data.ModAttachmentTypes;
 import erebus.registries.world.ModDimensionRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -184,7 +184,7 @@ public class ErebusPortalBlock extends Block implements Portal, EntityBlock {
                 motionZ = random.nextFloat() * 2.0F * multi;
             }
 
-            level.addParticle(ParticleTypes.PORTAL, particleX, particleY, particleZ, motionX, motionY, motionZ);
+            level.addParticle(ModParticles.PORTAL.get(), particleX, particleY, particleZ, motionX, motionY, motionZ);
         }
 
         if (random.nextInt(20) == 0) {

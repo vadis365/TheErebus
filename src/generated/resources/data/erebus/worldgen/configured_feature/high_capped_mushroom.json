@@ -1,14 +1,4 @@
 {
-  "type": "minecraft:simple_block",
-  "config": {
-    "to_place": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "erebus:high_capped_mushroom",
-        "Properties": {
-          "half": "lower"
-        }
-      }
-    }
-  }
+  "type": "erebus:high_capped_mushroom",
+  "config": {}
 }

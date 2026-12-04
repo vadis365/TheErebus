@@ -1,8 +1,8 @@
 package erebus.world.feature.plant.config.population;
 
-import erebus.Config;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModBiomes;
+import erebus.world.feature.PetrifiedOrePalette;
 import erebus.world.feature.plant.config.BigLogsFeatureConfiguration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,11 +40,16 @@ public class PetrifiedLogPopulationFeatureConfiguration extends Feature<NoneFeat
 
     protected boolean placeLog(FeaturePlaceContext<NoneFeatureConfiguration> context, BlockPos pos, int length, int radius, Direction direction, int pass) {
         var bark = pass % 2 == 0 ? ModBlocks.PETRIFIED_BARK_BROWN : ModBlocks.PETRIFIED_BARK_RED;
-        var filler = Config.petrifiedQuartzGen ? ModBlocks.ORE_PETRIFIED_QUARTZ : ModBlocks.PETRIFIED_WOOD_ROCK;
-        var log = new BigLogsFeatureConfiguration(direction, bark, ModBlocks.PETRIFIED_LOG_INNER, filler, pass < 2) {
+        var oreSampler = PetrifiedOrePalette.sampler(context.level(), pos);
+        var log = new BigLogsFeatureConfiguration(direction, bark, ModBlocks.PETRIFIED_LOG_INNER, ModBlocks.ORE_PETRIFIED_QUARTZ, pass < 2) {
             @Override
             protected boolean isValidGround(BlockState state) {
                 return state.is(ModBlocks.VOLCANIC_ROCK);
+            }
+
+            @Override
+            protected BlockState sampleOre() {
+                return oreSampler.get();
             }
         };
         return log.placeSized(context.level(), pos, context.random(), length, radius);

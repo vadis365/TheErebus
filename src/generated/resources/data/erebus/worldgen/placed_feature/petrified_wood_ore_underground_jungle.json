@@ -10,19 +10,10 @@
       "min": 2
     },
     {
-      "type": "minecraft:in_square"
-    },
-    {
-      "type": "minecraft:height_range",
-      "height": {
-        "type": "minecraft:uniform",
-        "max_inclusive": {
-          "above_bottom": 64
-        },
-        "min_inclusive": {
-          "above_bottom": 6
-        }
-      }
+      "type": "erebus:ore_exposure",
+      "max_height": 64,
+      "min_height": 6,
+      "radius": 2
     },
     {
       "type": "minecraft:biome"

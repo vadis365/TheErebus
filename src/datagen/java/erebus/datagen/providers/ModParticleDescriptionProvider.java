@@ -22,6 +22,7 @@ public class ModParticleDescriptionProvider extends ParticleDescriptionProvider 
         spriteSet(ModParticles.WISP.get(), Erebus.prefix("wisp"));
         spriteSet(ModParticles.GNEISS_VENT.get(), Identifier.fromNamespaceAndPath("minecraft", "bubble"));
         spriteSet(ModParticles.SWAMP_VENT.get(), Identifier.fromNamespaceAndPath("minecraft", "bubble"));
+        spriteSet(ModParticles.PORTAL.get(), Identifier.withDefaultNamespace("generic"), 8, false);
         spriteSet(
                 ModParticles.REPELLENT.get(),
                 Identifier.fromNamespaceAndPath("minecraft", "generic_0"),

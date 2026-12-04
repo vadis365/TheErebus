@@ -11,27 +11,32 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import org.jspecify.annotations.NonNull;
 
 public class MossPopulationFeatureConfiguration extends Feature<NoneFeatureConfiguration> {
-    private final MossPatchFeatureConfiguration patch = new MossPatchFeatureConfiguration(ModBlocks.MOSS);
+    public enum Pass { MOSS, SWAMP_UPPER, MOULD }
 
-    private final boolean swampUpperPass;
+    private final MossPatchFeatureConfiguration patch;
+    private final Pass pass;
 
     public MossPopulationFeatureConfiguration() {
-        this(false);
+        this(Pass.MOSS);
     }
 
-    public MossPopulationFeatureConfiguration(boolean swampUpperPass) {
+    public MossPopulationFeatureConfiguration(Pass pass) {
         super(NoneFeatureConfiguration.CODEC);
-        this.swampUpperPass = swampUpperPass;
+        this.pass = pass;
+        this.patch = new MossPatchFeatureConfiguration(pass == Pass.MOULD ? ModBlocks.MOULD : ModBlocks.MOSS);
     }
 
     @Override
     public boolean place(@NonNull FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        if (!Config.generateMoss) return false;
+        if (!(pass == Pass.MOULD ? Config.generateMould : Config.generateMoss)) return false;
         var level = context.level();
         var biome = level.getBiome(context.origin());
         int attempts;
         int minimum = 30, range = 80;
-        if (swampUpperPass) {
+        if (pass == Pass.MOULD) {
+            if (!biome.is(ModBiomes.FUNGAL_FOREST_KEY)) return false;
+            attempts = 10;
+        } else if (pass == Pass.SWAMP_UPPER) {
             if (!biome.is(ModBiomes.SUBMERGED_SWAMP_KEY)) return false;
             attempts = 10;
         } else if (biome.is(ModBiomes.ELYSIAN_FIELDS_KEY) || biome.is(ModBiomes.ELYSIAN_FOREST_KEY)) attempts = 15;

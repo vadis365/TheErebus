@@ -36,7 +36,8 @@ public class ModStructureSets {
 
         register(ANTLION_DUNGEON, ModStructures.ANTLION_DUNGEON, new RandomSpreadStructurePlacement(16, 8, RandomSpreadType.LINEAR, 1435132));
         register(ANTLION_LAIR, ModStructures.ANTLION_LAIR, new RandomSpreadStructurePlacement(1, 0, RandomSpreadType.LINEAR, 1435134));
-        register(DRAGONFLY_DUNGEON, ModStructures.DRAGONFLY_DUNGEON, new RandomSpreadStructurePlacement(4, 1, RandomSpreadType.LINEAR, 1435135));
+        // Dungeons can shape their own pools, so neighboring swamp chunks need a spacing limit.
+        register(DRAGONFLY_DUNGEON, ModStructures.DRAGONFLY_DUNGEON, new RandomSpreadStructurePlacement(4, 2, RandomSpreadType.LINEAR, 1435135));
         register(DUNG_PILE, ModStructures.DUNG_PILE, new RandomSpreadStructurePlacement(1, 0, RandomSpreadType.LINEAR, 1435136));
         register(LOCUST_SHRINE, ModStructures.LOCUST_SHRINE, new RandomSpreadStructurePlacement(1, 0, RandomSpreadType.LINEAR, 1435137));
         register(SPIDER_DUNGEON, ModStructures.SPIDER_DUNGEON, new RandomSpreadStructurePlacement(1, 0, RandomSpreadType.LINEAR, 1435138));

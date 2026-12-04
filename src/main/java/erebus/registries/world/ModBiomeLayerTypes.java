@@ -21,6 +21,8 @@ public class ModBiomeLayerTypes {
     public static final DeferredHolder<BiomeLayerType, BiomeLayerType> ZOOM = registerType("zoom", () -> () -> ZoomLayer.Factory.CODEC);
     public static final DeferredHolder<BiomeLayerType, BiomeLayerType> STABILIZE = registerType("stabilize", () -> () -> StabilizeLayer.Factory.CODEC);
 
+    public static final DeferredHolder<BiomeLayerType, BiomeLayerType> WEIGHTED_BIOMES = registerType("weighted_biomes", () -> () -> WeightedBiomeLayer.CODEC);
+    public static final DeferredHolder<BiomeLayerType, BiomeLayerType> SUB_BIOME = registerType("sub_biome", () -> () -> SubBiomeLayer.CODEC);
     public static final DeferredHolder<BiomeLayerType, BiomeLayerType> TRANSITION_BIOMES = registerType("transition_biomes", () -> () -> TransitionBiomeLayer.CODEC);
 
     private static DeferredHolder<BiomeLayerType, BiomeLayerType> registerType(String name, Supplier<BiomeLayerType> factory) {

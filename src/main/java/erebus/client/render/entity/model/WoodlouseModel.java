@@ -8,13 +8,14 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.util.Mth;
 
 public class WoodlouseModel extends EntityModel<WoodlouseRenderState> {
     private final ModelPart AntBaseR, AntBaseL, AntR1, AntR2, AntL1, AntL2;
     private final ModelPart HL1, HR2, HR1, HL2, HM1, HM2;
     private final ModelPart ThxR2, ThxL2, ThxR3, ThxL3, ThxR4, ThxL4, ThxR5, ThxL5, ThxR6, ThxL6, ThxR7, ThxL7, ThxR8, ThxL8, ThxR9, ThxL9, ThxR10, ThxL10, Thx11, Thx12;
-    private final ModelPart RLA1, RLA2, RLA3, RLB1, RLB2, RLB3, RLC1, RLC2, RLC3, RLD1, RLD2, RLD3, RLE1, RLE2, RLE3, RLF1, RLF2, RLF3, RLG1, RLG2, RLG3;
-    private final ModelPart LLA1, LLA2, LLA3, LLB1, LLB2, LLB3, LLC1, LLC2, LLC3, LLD1, LLD2, LLD3, LLE1, LLE2, LLE3, LLF1, LLF2, LLF3, LLG1, LLG2, LLG3;
+    private final ModelPart[] oddLegSegments;
+    private final ModelPart[] evenLegSegments;
     public ModelPart root;
 
     public WoodlouseModel(ModelPart root) {
@@ -53,49 +54,26 @@ public class WoodlouseModel extends EntityModel<WoodlouseRenderState> {
         this.Thx11 = root.getChild("Thx11");
         this.Thx12 = root.getChild("Thx12");
 
-        this.RLA1 = root.getChild("RLA1");
-        this.RLA2 = root.getChild("RLA2");
-        this.RLA3 = root.getChild("RLA3");
-        this.RLB1 = root.getChild("RLB1");
-        this.RLB2 = root.getChild("RLB2");
-        this.RLB3 = root.getChild("RLB3");
-        this.RLC1 = root.getChild("RLC1");
-        this.RLC2 = root.getChild("RLC2");
-        this.RLC3 = root.getChild("RLC3");
-        this.RLD1 = root.getChild("RLD1");
-        this.RLD2 = root.getChild("RLD2");
-        this.RLD3 = root.getChild("RLD3");
-        this.RLE1 = root.getChild("RLE1");
-        this.RLE2 = root.getChild("RLE2");
-        this.RLE3 = root.getChild("RLE3");
-        this.RLF1 = root.getChild("RLF1");
-        this.RLF2 = root.getChild("RLF2");
-        this.RLF3 = root.getChild("RLF3");
-        this.RLG1 = root.getChild("RLG1");
-        this.RLG2 = root.getChild("RLG2");
-        this.RLG3 = root.getChild("RLG3");
+        oddLegSegments = legSegments(root, "RLA", "RLC", "RLE", "RLG", "LLA", "LLC", "LLE", "LLG");
+        evenLegSegments = legSegments(root, "RLB", "RLD", "RLF", "LLB", "LLD", "LLF");
+    }
 
-        this.LLA1 = root.getChild("LLA1");
-        this.LLA2 = root.getChild("LLA2");
-        this.LLA3 = root.getChild("LLA3");
-        this.LLB1 = root.getChild("LLB1");
-        this.LLB2 = root.getChild("LLB2");
-        this.LLB3 = root.getChild("LLB3");
-        this.LLC1 = root.getChild("LLC1");
-        this.LLC2 = root.getChild("LLC2");
-        this.LLC3 = root.getChild("LLC3");
-        this.LLD1 = root.getChild("LLD1");
-        this.LLD2 = root.getChild("LLD2");
-        this.LLD3 = root.getChild("LLD3");
-        this.LLE1 = root.getChild("LLE1");
-        this.LLE2 = root.getChild("LLE2");
-        this.LLE3 = root.getChild("LLE3");
-        this.LLF1 = root.getChild("LLF1");
-        this.LLF2 = root.getChild("LLF2");
-        this.LLF3 = root.getChild("LLF3");
-        this.LLG1 = root.getChild("LLG1");
-        this.LLG2 = root.getChild("LLG2");
-        this.LLG3 = root.getChild("LLG3");
+    private static ModelPart[] legSegments(ModelPart root, String... legs) {
+        ModelPart[] segments = new ModelPart[legs.length * 3];
+        for (int i = 0; i < legs.length; i++) {
+            for (int segment = 0; segment < 3; segment++) {
+                segments[i * 3 + segment] = root.getChild(legs[i] + (segment + 1));
+            }
+        }
+        return segments;
+    }
+
+    @Override
+    public void setupAnim(WoodlouseRenderState state) {
+        super.setupAnim(state);
+        float swing = Mth.cos(state.walkAnimationPos * 2.5F) * 0.9F * state.walkAnimationSpeed;
+        for (var segment : oddLegSegments) segment.xRot = -swing;
+        for (var segment : evenLegSegments) segment.xRot = swing;
     }
 
     public static LayerDefinition createBodyLayer() {
