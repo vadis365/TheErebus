@@ -12,7 +12,8 @@
     "WaterStridersCollisionMixin"
   ],
   "client": [
-    "EntityLightMixin"
+    "EntityLightMixin",
+    "PortalOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1
