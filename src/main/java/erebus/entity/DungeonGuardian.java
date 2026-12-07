@@ -7,6 +7,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.NonNull;
 
 abstract class DungeonGuardian extends Monster {
     protected DungeonGuardian(EntityType<? extends Monster> type, Level level) {
@@ -32,7 +33,7 @@ abstract class DungeonGuardian extends Monster {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+    public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float damage) {
         return (!isDormant() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
                 && super.hurtServer(level, source, damage);
     }

@@ -8,6 +8,7 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
+import org.jspecify.annotations.NonNull;
 
 record SwampShoreHeight(Holder<BiomeDensitySource> terrain) implements DensityFunction.SimpleFunction {
     static final MapCodec<SwampShoreHeight> CODEC = RegistryFileCodec.create(ModRegistries.BIOME_TERRAIN_DATA,
@@ -59,7 +60,7 @@ record SwampShoreHeight(Holder<BiomeDensitySource> terrain) implements DensityFu
     }
 
     @Override
-    public KeyDispatchDataCodec<? extends DensityFunction> codec() {
+    public @NonNull KeyDispatchDataCodec<? extends DensityFunction> codec() {
         return KEY_CODEC;
     }
 }

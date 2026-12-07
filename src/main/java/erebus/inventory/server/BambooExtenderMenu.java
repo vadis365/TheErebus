@@ -11,6 +11,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class BambooExtenderMenu extends AbstractContainerMenu {
     private final Container extender;
@@ -27,7 +28,7 @@ public class BambooExtenderMenu extends AbstractContainerMenu {
         for (int i = 0; i < 6; i++) {
             addSlot(new Slot(extender, i, 35 + 18 * i, 18) {
                 @Override
-                public boolean mayPlace(ItemStack stack) {
+                public boolean mayPlace(@NonNull ItemStack stack) {
                     return stack.is(ModBlocks.BAMBOO_BRIDGE.asItem()) || stack.is(ModBlocks.BAMBOO_NERD_POLE.asItem());
                 }
             });
@@ -46,7 +47,7 @@ public class BambooExtenderMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public ItemStack quickMoveStack(@Nonnull Player player, int slotIndex) {
+    public @NonNull ItemStack quickMoveStack(@Nonnull Player player, int slotIndex) {
         ItemStack itemStack = ItemStack.EMPTY;
         if (slotIndex < 0 || slotIndex >= slots.size() || !stillValid(player)) return ItemStack.EMPTY;
         Slot slot = slots.get(slotIndex);
@@ -72,7 +73,7 @@ public class BambooExtenderMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(@NonNull Player player) {
         super.removed(player);
         extender.stopOpen(player);
     }

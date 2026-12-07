@@ -18,6 +18,7 @@ import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
+import org.jspecify.annotations.NonNull;
 
 public final class PoweredGliderUpgradeRecipe extends NormalCraftingRecipe {
     private static final MapCodec<PoweredGliderUpgradeRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -44,12 +45,12 @@ public final class PoweredGliderUpgradeRecipe extends NormalCraftingRecipe {
     }
 
     @Override
-    public boolean matches(CraftingInput input, Level level) {
+    public boolean matches(@NonNull CraftingInput input, @NonNull Level level) {
         return shaped.matches(input, level) && input.items().stream().anyMatch(stack -> stack.is(ModItems.GLIDER_CHESTPLATE));
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input) {
+    public @NonNull ItemStack assemble(CraftingInput input) {
         for (var stack : input.items()) {
             if (stack.is(ModItems.GLIDER_CHESTPLATE)) return TransmuteRecipe.createWithOriginalComponents(result, stack);
         }
@@ -57,17 +58,17 @@ public final class PoweredGliderUpgradeRecipe extends NormalCraftingRecipe {
     }
 
     @Override
-    protected PlacementInfo createPlacementInfo() {
+    protected @NonNull PlacementInfo createPlacementInfo() {
         return shaped.placementInfo();
     }
 
     @Override
-    public List<RecipeDisplay> display() {
+    public @NonNull List<RecipeDisplay> display() {
         return shaped.display();
     }
 
     @Override
-    public RecipeSerializer<PoweredGliderUpgradeRecipe> getSerializer() {
+    public @NonNull RecipeSerializer<PoweredGliderUpgradeRecipe> getSerializer() {
         return SERIALIZER;
     }
 }

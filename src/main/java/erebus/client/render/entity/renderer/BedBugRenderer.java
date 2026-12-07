@@ -18,17 +18,17 @@ public class BedBugRenderer extends MobRenderer<BedBug, BedBugRenderState, BedBu
     }
 
     @Override
-    public BedBugRenderState createRenderState() {
+    public @NonNull BedBugRenderState createRenderState() {
         return new BedBugRenderState();
     }
 
     @Override
-    protected void scale(BedBugRenderState state, PoseStack pose) {
+    protected void scale(@NonNull BedBugRenderState state, PoseStack pose) {
         pose.scale(0.5F, 0.5F, 0.5F);
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(BedBugRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull BedBugRenderState state) {
         return Erebus.prefix("textures/entity/bed_bug.png");
     }
 }

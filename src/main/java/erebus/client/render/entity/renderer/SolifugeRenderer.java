@@ -7,6 +7,7 @@ import erebus.entity.Solifuge;
 import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class SolifugeRenderer extends ClimbingMobRenderer<Solifuge, SolifugeRenderState, SolifugeModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/solifuge.png");
@@ -16,17 +17,17 @@ public class SolifugeRenderer extends ClimbingMobRenderer<Solifuge, SolifugeRend
     }
 
     @Override
-    public void extractRenderState(Solifuge entity, SolifugeRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Solifuge entity, @NonNull SolifugeRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
     }
 
     @Override
-    public SolifugeRenderState createRenderState() {
+    public @NonNull SolifugeRenderState createRenderState() {
         return new SolifugeRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(SolifugeRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull SolifugeRenderState state) {
         return TEXTURE;
     }
 }

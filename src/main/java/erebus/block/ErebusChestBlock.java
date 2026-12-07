@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 public class ErebusChestBlock extends ChestBlock {
 
@@ -42,21 +43,21 @@ public class ErebusChestBlock extends ChestBlock {
     }
 
     @Override
-    protected @Nullable MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+    protected @Nullable MenuProvider getMenuProvider(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos) {
         return combine(state, level, pos, false).apply(new DoubleBlockCombiner.Combiner<ChestBlockEntity, MenuProvider>() {
             @Override
-            public MenuProvider acceptDouble(ChestBlockEntity first, ChestBlockEntity second) {
+            public @NonNull MenuProvider acceptDouble(@NonNull ChestBlockEntity first, @NonNull ChestBlockEntity second) {
                 var container = new CompoundContainer(first, second);
                 return new MenuProvider() {
                     @Override
-                    public Component getDisplayName() {
+                    public @NonNull Component getDisplayName() {
                         if (first.hasCustomName()) return first.getDisplayName();
                         if (second.hasCustomName()) return second.getDisplayName();
                         return Component.translatable("erebus.container.large." + unlocalizedName);
                     }
 
                     @Override
-                    public @Nullable AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+                    public @Nullable AbstractContainerMenu createMenu(int id, @NonNull Inventory inventory, @NonNull Player player) {
                         if (!first.canOpen(player) || !second.canOpen(player)) {
                             var center = first.getBlockPos().getCenter().lerp(second.getBlockPos().getCenter(), 0.5);
                             BaseContainerBlockEntity.sendChestLockedNotifications(center, player, getDisplayName());
@@ -72,7 +73,7 @@ public class ErebusChestBlock extends ChestBlock {
             }
 
             @Override
-            public MenuProvider acceptSingle(ChestBlockEntity chest) {
+            public @NonNull MenuProvider acceptSingle(@NonNull ChestBlockEntity chest) {
                 return chest;
             }
 

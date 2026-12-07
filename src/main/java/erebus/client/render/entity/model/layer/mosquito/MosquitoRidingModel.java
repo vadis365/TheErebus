@@ -11,14 +11,8 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 
 public class MosquitoRidingModel extends EntityModel<MosquitoRenderState> {
 
-    public final ModelPart ArmLeft1, ArmLeft2, ArmRight1, ArmRight2;
-
     public MosquitoRidingModel(ModelPart root) {
         super(root);
-        this.ArmLeft1 = root.getChild("ArmLeft1");
-        this.ArmLeft2 = root.getChild("ArmLeft2");
-        this.ArmRight1 = root.getChild("ArmRight1");
-        this.ArmRight2 = root.getChild("ArmRight2");
     }
 
     public static LayerDefinition createBodyLayer() {

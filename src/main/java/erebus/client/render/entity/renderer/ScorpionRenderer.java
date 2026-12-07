@@ -7,6 +7,7 @@ import erebus.entity.Scorpion;
 import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class ScorpionRenderer extends ClimbingMobRenderer<Scorpion, ScorpionRenderState, ScorpionModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/scorpion.png");
@@ -16,19 +17,19 @@ public class ScorpionRenderer extends ClimbingMobRenderer<Scorpion, ScorpionRend
     }
 
     @Override
-    public void extractRenderState(Scorpion entity, ScorpionRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Scorpion entity, @NonNull ScorpionRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.captured = entity.isVehicle();
         state.stingAngle = entity.getStingAngle(partialTicks);
     }
 
     @Override
-    public ScorpionRenderState createRenderState() {
+    public @NonNull ScorpionRenderState createRenderState() {
         return new ScorpionRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(ScorpionRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull ScorpionRenderState state) {
         return TEXTURE;
     }
 }

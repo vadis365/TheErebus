@@ -22,18 +22,18 @@ public class MoneySpiderRenderer extends ClimbingMobRenderer<MoneySpider, MoneyS
     }
 
     @Override
-    public MoneySpiderRenderState createRenderState() {
+    public @NonNull MoneySpiderRenderState createRenderState() {
         return new MoneySpiderRenderState();
     }
 
     @Override
-    public void extractRenderState(MoneySpider entity, MoneySpiderRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull MoneySpider entity, @NonNull MoneySpiderRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.skin = entity.getSkin();
     }
 
     @Override
-    protected void scale(MoneySpiderRenderState state, PoseStack pose) {
+    protected void scale(@NonNull MoneySpiderRenderState state, PoseStack pose) {
         pose.scale(0.3F, 0.3F, 0.3F);
     }
 

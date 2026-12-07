@@ -9,49 +9,32 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class ChameleonTickModel extends EntityModel<ChameleonTickRenderState> {
-    private final ModelPart LBL1, LBL2, LBL3, LBL4;
-    private final ModelPart LML1, LML2, LML3, LML4;
-    private final ModelPart LFL1, LFL2, LFL3, LFL4;
-    private final ModelPart RBL1, RBL2, RBL3, RBL4;
-    private final ModelPart RML1, RML2, RML3, RML4;
-    private final ModelPart RFL1, RFL2, RFL3, RFL4;
-    private final ModelPart Back1, Back2;
-    private final ModelPart HeadBack, HeadFront, Rmand, Lmand;
+    private final ModelPart LBL1, LBL3, LBL4;
+    private final ModelPart LML1;
+    private final ModelPart LFL1, LFL3, LFL4;
+    private final ModelPart RBL1, RBL3, RBL4;
+    private final ModelPart RML1;
+    private final ModelPart RFL1, RFL3, RFL4;
 
     public ChameleonTickModel(ModelPart root) {
         super(root);
         this.LBL1 = root.getChild("LBL1");
-        this.LBL2 = LBL1.getChild("LBL2");
         this.LBL3 = LBL1.getChild("LBL3");
         this.LBL4 = LBL1.getChild("LBL4");
         this.LML1 = root.getChild("LML1");
-        this.LML2 = LML1.getChild("LML2");
-        this.LML3 = LML1.getChild("LML3");
-        this.LML4 = LML1.getChild("LML4");
         this.LFL1 = root.getChild("LFL1");
-        this.LFL2 = LFL1.getChild("LFL2");
         this.LFL3 = LFL1.getChild("LFL3");
         this.LFL4 = LFL1.getChild("LFL4");
         this.RBL1 = root.getChild("RBL1");
-        this.RBL2 = RBL1.getChild("RBL2");
         this.RBL3 = RBL1.getChild("RBL3");
         this.RBL4 = RBL1.getChild("RBL4");
         this.RML1 = root.getChild("RML1");
-        this.RML2 = RML1.getChild("RML2");
-        this.RML3 = RML1.getChild("RML3");
-        this.RML4 = RML1.getChild("RML4");
         this.RFL1 = root.getChild("RFL1");
-        this.RFL2 = RFL1.getChild("RFL2");
         this.RFL3 = RFL1.getChild("RFL3");
         this.RFL4 = RFL1.getChild("RFL4");
-        this.Back1 = root.getChild("Back1");
-        this.Back2 = root.getChild("Back2");
-        this.HeadBack = root.getChild("HeadBack");
-        this.HeadFront = HeadBack.getChild("HeadFront");
-        this.Rmand = HeadBack.getChild("Rmand");
-        this.Lmand = HeadBack.getChild("Lmand");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -100,7 +83,7 @@ public class ChameleonTickModel extends EntityModel<ChameleonTickRenderState> {
     }
 
     @Override
-    public void setupAnim(ChameleonTickRenderState state) {
+    public void setupAnim(@NonNull ChameleonTickRenderState state) {
         super.setupAnim(state);
         float size = state.unfold * 0.1F;
         root.xScale = size;

@@ -15,12 +15,9 @@ public class BedBugModel extends EntityModel<BedBugRenderState> {
     private final ModelPart RightFrontLeg;
     private final ModelPart RightMidLeg;
     private final ModelPart RightBackLeg;
-    public ModelPart root;
 
     public BedBugModel(ModelPart root) {
         super(root);
-        root.getChild("HeadMain");
-        root.getChild("Body");
         this.LeftFrontLeg = root.getChild("LeftFrontLeg");
         this.LeftMidLeg = root.getChild("LeftMidLeg");
         this.LeftBackLeg = root.getChild("LeftBackLeg");

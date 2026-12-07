@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public final class ArmorGliderModel extends EntityModel<HumanoidRenderState> {
@@ -79,7 +80,7 @@ public final class ArmorGliderModel extends EntityModel<HumanoidRenderState> {
     }
 
     @Override
-    public void setupAnim(HumanoidRenderState state) {
+    public void setupAnim(@NonNull HumanoidRenderState state) {
         super.setupAnim(state);
         body.visible = rightArm.visible = leftArm.visible = mounts.visible = !wingsOnly;
         back.visible = wingsOnly;

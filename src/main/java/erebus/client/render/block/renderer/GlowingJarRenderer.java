@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public class GlowingJarRenderer implements BlockEntityRenderer<GlowingJarBlockEntity, GlowingJarBlockEntityRenderState> {
@@ -53,18 +54,18 @@ public class GlowingJarRenderer implements BlockEntityRenderer<GlowingJarBlockEn
     }
 
     @Override
-    public GlowingJarBlockEntityRenderState createRenderState() {
+    public @NonNull GlowingJarBlockEntityRenderState createRenderState() {
         return new GlowingJarBlockEntityRenderState();
     }
 
     @Override
-    public void extractRenderState(GlowingJarBlockEntity blockEntity, GlowingJarBlockEntityRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull GlowingJarBlockEntity blockEntity, @NonNull GlowingJarBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.particleSize = blockEntity.particleSize;
     }
 
     @Override
-    public void submit(GlowingJarBlockEntityRenderState renderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+    public void submit(GlowingJarBlockEntityRenderState renderState, @NonNull PoseStack poseStack, @NonNull SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
         submitWisp(poseStack, submitNodeCollector, renderState.particleSize, 180F + camera.yRot);
 
         poseStack.pushPose();

@@ -7,6 +7,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import org.jspecify.annotations.NonNull;
 
 public class BambooBridgeModel extends Model<BambooBridgeBlockEntityRenderState> {
 
@@ -59,7 +60,7 @@ public class BambooBridgeModel extends Model<BambooBridgeBlockEntityRenderState>
     }
 
     @Override
-    public void setupAnim(BambooBridgeBlockEntityRenderState state) {
+    public void setupAnim(@NonNull BambooBridgeBlockEntityRenderState state) {
         super.setupAnim(state);
         for (ModelPart part : rightRail) part.visible = state.renderSide1;
         for (ModelPart part : leftRail) part.visible = state.renderSide2;

@@ -96,17 +96,17 @@ public class LavaWebSpider extends ClimbingMonster {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return BlockPos.betweenClosedStream(getBoundingBox().deflate(0.001)).anyMatch(pos -> level.getFluidState(pos).is(FluidTags.LAVA));
     }
 
     @Override
-    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+    public boolean isWithinMeleeAttackRange(@NonNull LivingEntity target) {
         return distanceToSqr(target) < 4 + target.getBbWidth();
     }
 
     @Override
-    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, @NonNull DamageSource source) {
         return false;
     }
 

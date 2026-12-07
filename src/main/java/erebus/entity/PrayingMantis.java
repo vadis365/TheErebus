@@ -28,6 +28,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.NonNull;
 
 public class PrayingMantis extends Monster {
     private static final EntityDataAccessor<Float> ALPHA = SynchedEntityData.defineId(PrayingMantis.class, EntityDataSerializers.FLOAT);
@@ -47,7 +48,7 @@ public class PrayingMantis extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ALPHA, 1F);
         builder.define(WALKING_POSE, false);
@@ -58,7 +59,7 @@ public class PrayingMantis extends Monster {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 0.6, false) {
             @Override
-            protected boolean canPerformAttack(LivingEntity target) {
+            protected boolean canPerformAttack(@NonNull LivingEntity target) {
                 return isTimeToAttack() && mob.distanceToSqr(target) <= 4 + target.getBbWidth() && mob.getSensing().hasLineOfSight(target);
             }
         });
@@ -103,7 +104,7 @@ public class PrayingMantis extends Monster {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return true;
     }
 
@@ -118,28 +119,28 @@ public class PrayingMantis extends Monster {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected @NonNull SoundEvent getHurtSound(@NonNull DamageSource source) {
         return ModSounds.MANTIS_HURT.get();
     }
 
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @NonNull SoundEvent getDeathSound() {
         return ModSounds.SQUISH.get();
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, BlockState state) {
+    protected void playStepSound(@NonNull BlockPos pos, @NonNull BlockState state) {
         playSound(SoundEvents.SPIDER_STEP, 0.15F, 1);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putFloat("mantis_alpha", getCamouflageAlpha());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         float alpha = input.getFloatOr("mantis_alpha", 1);
         entityData.set(ALPHA, Float.isFinite(alpha) ? Mth.clamp(alpha, 0, 1) : 1);

@@ -34,7 +34,7 @@ public class CentipedeRenderer extends MobRenderer<Centipede, CentipedeRenderSta
     }
 
     @Override
-    public void submit(CentipedeRenderState state, @NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, @NonNull CameraRenderState camera) {
+    public void submit(@NonNull CentipedeRenderState state, @NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, @NonNull CameraRenderState camera) {
         boolean visible = isBodyVisible(state);
         boolean translucent = !visible && !state.isInvisibleToPlayer;
         RenderType type = getRenderType(state, visible, translucent, state.appearsGlowing());
@@ -59,17 +59,17 @@ public class CentipedeRenderer extends MobRenderer<Centipede, CentipedeRenderSta
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(Centipede entity) {
+    protected @NonNull AABB getBoundingBoxForCulling(Centipede entity) {
         return entity.getHitbox();
     }
 
     @Override
-    public CentipedeRenderState createRenderState() {
+    public @NonNull CentipedeRenderState createRenderState() {
         return new CentipedeRenderState();
     }
 
     @Override
-    public void extractRenderState(Centipede entity, CentipedeRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Centipede entity, @NonNull CentipedeRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.skin = entity.getSkin();
 
@@ -120,7 +120,7 @@ public class CentipedeRenderer extends MobRenderer<Centipede, CentipedeRenderSta
     }
 
     @Nullable
-    protected RenderType getRenderType(CentipedeRenderState state, boolean isVisible, boolean isTranslucentToPlayer, boolean isGlowing) {
+    protected RenderType getRenderType(@NonNull CentipedeRenderState state, boolean isVisible, boolean isTranslucentToPlayer, boolean isGlowing) {
         if (isTranslucentToPlayer)
             return RenderTypes.entityTranslucent(getTextureLocation(state));
         else if (isVisible)

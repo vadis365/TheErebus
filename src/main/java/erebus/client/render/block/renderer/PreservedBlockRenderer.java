@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public class PreservedBlockRenderer implements BlockEntityRenderer<PreservedBlockEntity, PreservedBlockEntityRenderState> {
@@ -22,12 +23,12 @@ public class PreservedBlockRenderer implements BlockEntityRenderer<PreservedBloc
     }
 
     @Override
-    public PreservedBlockEntityRenderState createRenderState() {
+    public @NonNull PreservedBlockEntityRenderState createRenderState() {
         return new PreservedBlockEntityRenderState();
     }
 
     @Override
-    public void extractRenderState(PreservedBlockEntity blockEntity, PreservedBlockEntityRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull PreservedBlockEntity blockEntity, @NonNull PreservedBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.displayEntity = null;
         state.rotation = blockEntity.rotation;
@@ -41,7 +42,7 @@ public class PreservedBlockRenderer implements BlockEntityRenderer<PreservedBloc
     }
 
     @Override
-    public void submit(PreservedBlockEntityRenderState state, PoseStack pose, SubmitNodeCollector submit, CameraRenderState camera) {
+    public void submit(PreservedBlockEntityRenderState state, @NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, @NonNull CameraRenderState camera) {
         if (state.displayEntity != null) {
             pose.pushPose();
             pose.translate(0.5F, 0.0F, 0.5F);

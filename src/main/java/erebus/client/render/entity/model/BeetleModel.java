@@ -14,16 +14,9 @@ public class BeetleModel<S extends BeetleRenderState> extends EntityModel<S> {
     private final ModelPart RightFrontLeg;
     private final ModelPart RightMidLeg;
     private final ModelPart RightBackLeg;
-    public ModelPart root;
 
     public BeetleModel(ModelPart root) {
         super(root);
-        this.root = root;
-        root.getChild("backbody");
-        root.getChild("body");
-        root.getChild("head");
-        root.getChild("bum");
-        root.getChild("head2");
         this.LeftFrontLeg = root.getChild("LeftFrontLeg");
         this.LeftMidLeg = root.getChild("LeftMidLeg");
         this.LeftBackLeg = root.getChild("LeftBackLeg");

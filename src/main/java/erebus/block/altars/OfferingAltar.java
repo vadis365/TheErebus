@@ -38,12 +38,12 @@ public class OfferingAltar extends Block implements EntityBlock {
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState state) {
+    protected boolean hasAnalogOutputSignal(@NonNull BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+    protected int getAnalogOutputSignal(@NonNull BlockState state, Level level, @NonNull BlockPos pos, @NonNull Direction direction) {
         if (!(level.getBlockEntity(pos) instanceof OfferingAltarBlockEntity altar)) return 0;
         int occupied = 0;
         for (var stack : altar.getItems()) {

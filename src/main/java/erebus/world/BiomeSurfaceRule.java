@@ -18,6 +18,7 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.jspecify.annotations.NonNull;
 
 public record BiomeSurfaceRule(List<Palette> palettes) implements SurfaceRules.RuleSource {
     public static final MapCodec<BiomeSurfaceRule> CODEC = Palette.CODEC.codec().listOf().fieldOf("palettes")
@@ -26,7 +27,7 @@ public record BiomeSurfaceRule(List<Palette> palettes) implements SurfaceRules.R
     private static final int BLEND_RADIUS = 8;
 
     @Override
-    public KeyDispatchDataCodec<BiomeSurfaceRule> codec() {
+    public @NonNull KeyDispatchDataCodec<BiomeSurfaceRule> codec() {
         return KEY_CODEC;
     }
 

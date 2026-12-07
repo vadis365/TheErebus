@@ -26,10 +26,12 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
 import net.neoforged.neoforge.common.world.PieceBeardifierModifier;
 import org.jspecify.annotations.NonNull;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -146,7 +148,7 @@ public class TarantulaDungeonPiece extends ScatteredFeaturePiece implements Terr
     }
 
     @Override
-    public BoundingBox getBeardifierBox() {
+    public @NonNull BoundingBox getBeardifierBox() {
         // The stored piece includes fourteen underground root layers. Beard to
         // the walkable trunk floor, not the bottom of those roots.
         return new BoundingBox(boundingBox.minX(), base().getY() + 1, boundingBox.minZ(),
@@ -154,13 +156,24 @@ public class TarantulaDungeonPiece extends ScatteredFeaturePiece implements Terr
     }
 
     @Override
-    public TerrainAdjustment getTerrainAdjustment() {
+    public @NonNull TerrainAdjustment getTerrainAdjustment() {
         return adaptTerrain ? TerrainAdjustment.BEARD_THIN : TerrainAdjustment.NONE;
     }
 
+    @SuppressWarnings("removal")
     @Override
     public int getGroundLevelDelta() {
         return 0;
+    }
+
+    @Override
+    public int getBeardifierGroundLevelDelta() {
+        return 0;
+    }
+
+    @Override
+    public @NonNull List<JigsawJunction> getBeardifierJunctions() {
+        return PieceBeardifierModifier.super.getBeardifierJunctions();
     }
 
     private static boolean clear(BlockPos pos, Function<BlockPos, BlockState> blocks,
@@ -180,7 +193,7 @@ public class TarantulaDungeonPiece extends ScatteredFeaturePiece implements Terr
     }
 
     @Override
-    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+    protected void addAdditionalSaveData(@NonNull StructurePieceSerializationContext context, @NonNull CompoundTag tag) {
         super.addAdditionalSaveData(context, tag);
         tag.putBoolean("GuardianSpawned", guardianSpawned);
         tag.putBoolean("Validated", validated);
@@ -257,7 +270,7 @@ public class TarantulaDungeonPiece extends ScatteredFeaturePiece implements Terr
     }
 
     @Override
-    protected void placeBlock(WorldGenLevel level, BlockState state, int x, int y, int z, BoundingBox clip) {
+    protected void placeBlock(@NonNull WorldGenLevel level, @NonNull BlockState state, int x, int y, int z, @NonNull BoundingBox clip) {
         super.placeBlock(level, state, x, y, z, clip);
         // StructurePiece's shape-check list names vanilla fences explicitly.
         // Queue our fence too, so connections resolve after adjacent chunks exist.

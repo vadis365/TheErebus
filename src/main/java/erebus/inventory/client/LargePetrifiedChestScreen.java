@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import org.jspecify.annotations.NonNull;
 
 public final class LargePetrifiedChestScreen extends AbstractContainerScreen<LargePetrifiedChestMenu> {
     private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/generic_54.png");
@@ -20,7 +21,7 @@ public final class LargePetrifiedChestScreen extends AbstractContainerScreen<Lar
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         // Repeat the vanilla slot grid and widen the blank space around the player inventory.
         blit(graphics, 0, 0, 0, 0, 169, STORAGE_HEIGHT, 169);

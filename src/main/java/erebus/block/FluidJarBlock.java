@@ -24,6 +24,7 @@ import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
 
 public class FluidJarBlock extends BaseEntityBlock {
 
@@ -58,7 +59,7 @@ public class FluidJarBlock extends BaseEntityBlock {
 
     @Nonnull
     @Override
-    public InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult useItemOn(@NonNull ItemStack stack, @NonNull BlockState state, @NonNull Level world, @NonNull BlockPos pos, @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hit) {
         if (hand == InteractionHand.MAIN_HAND && !isFluidContainer(stack) && isFluidContainer(player.getOffhandItem()))
             return InteractionResult.PASS;
         if (world.isClientSide())

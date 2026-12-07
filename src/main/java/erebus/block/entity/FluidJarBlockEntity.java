@@ -29,7 +29,7 @@ public class FluidJarBlockEntity extends BlockEntity {
     public static final int MAX_CAPACITY = FluidType.BUCKET_VOLUME * 32;
     public final FluidStacksResourceHandler tank = new FluidStacksResourceHandler(1, MAX_CAPACITY) {
         @Override
-        protected void onContentsChanged(int index, FluidStack previous) {
+        protected void onContentsChanged(int index, @NonNull FluidStack previous) {
             setChanged();
             needsClientUpdate = true;
         }
@@ -53,7 +53,7 @@ public class FluidJarBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider registries) {
         return saveCustomOnly(registries);
     }
 
@@ -62,7 +62,7 @@ public class FluidJarBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void onDataPacket(Connection net, ValueInput input) {
+    public void onDataPacket(@NonNull Connection net, @NonNull ValueInput input) {
         super.onDataPacket(net, input);
         loadAdditional(input);
     }
@@ -74,7 +74,7 @@ public class FluidJarBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
+    protected void saveAdditional(@NonNull ValueOutput output) {
         super.saveAdditional(output);
         tank.serialize(output);
     }
@@ -88,7 +88,7 @@ public class FluidJarBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter getter) {
+    protected void applyImplicitComponents(@NonNull DataComponentGetter getter) {
         super.applyImplicitComponents(getter);
         FluidResource resource = getter.getOrDefault(ModDataComponents.FLUID, FluidResource.EMPTY);
         if (resource.isEmpty()) return;

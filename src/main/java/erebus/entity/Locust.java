@@ -75,7 +75,7 @@ public class Locust extends Monster {
     }
 
     @Override
-    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+    public boolean isWithinMeleeAttackRange(@NonNull LivingEntity target) {
         return distanceToSqr(target) <= 4 + target.getBbWidth();
     }
 
@@ -148,7 +148,7 @@ public class Locust extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder data) {
         super.defineSynchedData(data);
         data.define(FLYING, false);
     }

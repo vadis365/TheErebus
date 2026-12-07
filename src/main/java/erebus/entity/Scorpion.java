@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 
 public class Scorpion extends ClimbingMonster {
     private static final EntityDataAccessor<Boolean> CLIMBING = SynchedEntityData.defineId(Scorpion.class, EntityDataSerializers.BOOLEAN);
@@ -55,7 +56,7 @@ public class Scorpion extends ClimbingMonster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CLIMBING, false);
         builder.define(STING_TICKS, 0);
@@ -66,7 +67,7 @@ public class Scorpion extends ClimbingMonster {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 0.3, false) {
             @Override
-            protected boolean canPerformAttack(LivingEntity target) {
+            protected boolean canPerformAttack(@NonNull LivingEntity target) {
                 return isTimeToAttack() && mob.distanceToSqr(target) <= 4 + target.getBbWidth() && mob.getSensing().hasLineOfSight(target);
             }
         });
@@ -79,7 +80,7 @@ public class Scorpion extends ClimbingMonster {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected @NonNull PathNavigation createNavigation(@NonNull Level level) {
         return new WallClimberNavigation(this, level);
     }
 
@@ -102,12 +103,12 @@ public class Scorpion extends ClimbingMonster {
     }
 
     @Override
-    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, @NonNull DamageSource source) {
         return false;
     }
 
     @Override
-    public void makeStuckInBlock(BlockState state, Vec3 multiplier) {
+    public void makeStuckInBlock(BlockState state, @NonNull Vec3 multiplier) {
         if (!state.is(Blocks.COBWEB)) super.makeStuckInBlock(state, multiplier);
     }
 
@@ -117,7 +118,7 @@ public class Scorpion extends ClimbingMonster {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return true;
     }
 
@@ -127,12 +128,12 @@ public class Scorpion extends ClimbingMonster {
     }
 
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @NonNull SoundEvent getDeathSound() {
         return ModSounds.SQUISH.get();
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, BlockState state) {
+    protected void playStepSound(@NonNull BlockPos pos, @NonNull BlockState state) {
         playSound(SoundEvents.SPIDER_STEP, 0.15F, 1);
     }
 
@@ -147,7 +148,7 @@ public class Scorpion extends ClimbingMonster {
     }
 
     @Override
-    public void playerTouch(Player player) {
+    public void playerTouch(@NonNull Player player) {
         super.playerTouch(player);
         if (!level().isClientSide() && Config.scorpionGrab && !isVehicle() && !isPassenger()
                 && isAlive() && player.isAlive() && !player.isCreative() && !player.isSpectator()
@@ -157,7 +158,7 @@ public class Scorpion extends ClimbingMonster {
     }
 
     @Override
-    protected void positionRider(Entity passenger, Entity.MoveFunction move) {
+    protected void positionRider(@NonNull Entity passenger, Entity.@NonNull MoveFunction move) {
         if (hasPassenger(passenger)) {
             double yaw = Math.toRadians(yBodyRot);
             var attachment = passenger.getVehicleAttachmentPoint(this);

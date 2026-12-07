@@ -15,6 +15,7 @@ import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
+import org.jspecify.annotations.NonNull;
 
 @JeiPlugin
 public class ModJeiPlugin implements IModPlugin {
@@ -22,7 +23,7 @@ public class ModJeiPlugin implements IModPlugin {
     static final IRecipeHolderType<OfferingAltarRecipe> OFFERING_ALTAR = IRecipeHolderType.create(Erebus.prefix("offering_altar"));
 
     @Override
-    public Identifier getPluginUid() {
+    public @NonNull Identifier getPluginUid() {
         return Erebus.prefix("jei");
     }
 

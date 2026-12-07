@@ -46,7 +46,7 @@ public class FlameParticle extends RisingParticle {
         }
 
         @Override
-        public @Nullable Particle createParticle(ColorParticleOption options, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+        public @Nullable Particle createParticle(ColorParticleOption options, @NonNull ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, @NonNull RandomSource random) {
             FlameParticle particle = new FlameParticle(level, x, y, z, xSpeed, ySpeed, zSpeed, sprite.get(random));
             particle.setColor(options.getRed(), options.getGreen(), options.getBlue());
             return particle;

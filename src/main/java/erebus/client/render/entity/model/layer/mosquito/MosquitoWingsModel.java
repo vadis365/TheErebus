@@ -8,6 +8,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import org.jspecify.annotations.NonNull;
 
 public class MosquitoWingsModel extends EntityModel<MosquitoRenderState> {
 
@@ -30,7 +31,7 @@ public class MosquitoWingsModel extends EntityModel<MosquitoRenderState> {
     }
 
     @Override
-    public void setupAnim(MosquitoRenderState state) {
+    public void setupAnim(@NonNull MosquitoRenderState state) {
         super.setupAnim(state);
         WingLeft.zRot = state.wingAngle;
         WingRight.zRot = -state.wingAngle;

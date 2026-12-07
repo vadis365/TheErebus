@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.NonNull;
 
 public class ChameleonTick extends Monster {
     private static final EntityDataAccessor<BlockState> CAMOUFLAGE = SynchedEntityData.defineId(ChameleonTick.class, EntityDataSerializers.BLOCK_STATE);
@@ -50,7 +51,7 @@ public class ChameleonTick extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CAMOUFLAGE, Blocks.GRASS_BLOCK.defaultBlockState());
         builder.define(UNFOLD, (byte) 0);
@@ -116,17 +117,17 @@ public class ChameleonTick extends Monster {
     }
 
     @Override
-    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+    public boolean isWithinMeleeAttackRange(@NonNull LivingEntity target) {
         return distanceToSqr(target) < 4 + target.getBbWidth();
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel level, Entity target) {
+    public boolean doHurtTarget(@NonNull ServerLevel level, @NonNull Entity target) {
         return getUnfold() >= 9 && getSensing().hasLineOfSight(target) && super.doHurtTarget(level, target);
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return true;
     }
 
@@ -141,14 +142,14 @@ public class ChameleonTick extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput output) {
+    public void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.store("Camouflage", BlockState.CODEC, getCamouflage());
         output.putByte("Unfold", (byte) getUnfold());
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput input) {
+    public void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         var camouflage = input.read("Camouflage", BlockState.CODEC).orElse(Blocks.GRASS_BLOCK.defaultBlockState());
         entityData.set(CAMOUFLAGE, camouflage.isAir() ? Blocks.GRASS_BLOCK.defaultBlockState() : camouflage);

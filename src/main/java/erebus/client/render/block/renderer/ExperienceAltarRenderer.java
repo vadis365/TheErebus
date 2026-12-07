@@ -50,12 +50,12 @@ public class ExperienceAltarRenderer implements BlockEntityRenderer<ExperienceAl
     }
 
     @Override
-    public ExperienceAltarBlockEntityRenderState createRenderState() {
+    public @NonNull ExperienceAltarBlockEntityRenderState createRenderState() {
         return new ExperienceAltarBlockEntityRenderState();
     }
 
     @Override
-    public void extractRenderState(ExperienceAltarBlockEntity blockEntity, ExperienceAltarBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull ExperienceAltarBlockEntity blockEntity, @NonNull ExperienceAltarBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.animationTicks = blockEntity.animationTicks;
         state.facingRotation = blockEntity.getBlockState().getValue(erebus.block.altars.AltarAbstract.FACING).toYRot();

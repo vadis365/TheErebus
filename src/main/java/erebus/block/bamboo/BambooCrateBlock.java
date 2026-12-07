@@ -62,14 +62,14 @@ public class BambooCrateBlock extends Block implements EntityBlock, WorldlyConta
     }
 
     @Override
-    public @Nullable WorldlyContainer getContainer(BlockState state, LevelAccessor level, BlockPos pos) {
+    public @Nullable WorldlyContainer getContainer(@NonNull BlockState state, LevelAccessor level, @NonNull BlockPos pos) {
         if (!(level.getBlockEntity(pos) instanceof BambooCrateBlockEntity crate)) return null;
         var inventory = crate.getColossalInventory();
         return inventory != null ? inventory : crate;
     }
 
     @Override
-    public @NonNull BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public @NonNull BlockState playerWillDestroy(Level level, @NonNull BlockPos pos, @NonNull BlockState state, @NonNull Player player) {
         // Creative breaks skip the loot table, so drop filled crates explicitly.
         if (!level.isClientSide() && player.preventsBlockDrops()
                 && level.getBlockEntity(pos) instanceof BambooCrateBlockEntity crate && !crate.isEmpty()) {
@@ -88,7 +88,7 @@ public class BambooCrateBlock extends Block implements EntityBlock, WorldlyConta
     }
 
     @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    protected @NonNull BlockState rotate(BlockState state, @NonNull Rotation rotation) {
         var type = state.getValue(CRATE_TYPE);
         if (type == EnumCrateType.DEFAULT) return state;
         int x = type.x();
@@ -103,7 +103,7 @@ public class BambooCrateBlock extends Block implements EntityBlock, WorldlyConta
     }
 
     @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
+    protected @NonNull BlockState mirror(BlockState state, @NonNull Mirror mirror) {
         var type = state.getValue(CRATE_TYPE);
         if (type == EnumCrateType.DEFAULT) return state;
         return switch (mirror) {
@@ -157,7 +157,7 @@ public class BambooCrateBlock extends Block implements EntityBlock, WorldlyConta
     }
 
     @Override
-    public @NotNull InteractionResult useItemOn(@Nonnull ItemStack stack, @Nonnull BlockState state, Level level,
+    public @NotNull InteractionResult useItemOn(@Nonnull ItemStack stack, @Nonnull BlockState state, @NonNull Level level,
                                                 @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand, @Nonnull BlockHitResult hit) {
         if (stack.is(ModItems.WAND_OF_ANIMATION) || stack.is(ModItems.BAMBOO_CRATE)) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;

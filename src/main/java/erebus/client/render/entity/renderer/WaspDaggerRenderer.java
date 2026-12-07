@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public final class WaspDaggerRenderer extends EntityRenderer<WaspDagger, WaspDaggerRenderState> {
     private final WaspDaggerModel model;
@@ -23,12 +24,12 @@ public final class WaspDaggerRenderer extends EntityRenderer<WaspDagger, WaspDag
     }
 
     @Override
-    public WaspDaggerRenderState createRenderState() {
+    public @NonNull WaspDaggerRenderState createRenderState() {
         return new WaspDaggerRenderState();
     }
 
     @Override
-    public void extractRenderState(WaspDagger entity, WaspDaggerRenderState state, float partialTick) {
+    public void extractRenderState(@NonNull WaspDagger entity, @NonNull WaspDaggerRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.yaw = Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot());
         state.pitch = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
@@ -36,7 +37,7 @@ public final class WaspDaggerRenderer extends EntityRenderer<WaspDagger, WaspDag
     }
 
     @Override
-    public void submit(WaspDaggerRenderState state, PoseStack pose, SubmitNodeCollector submit, CameraRenderState camera) {
+    public void submit(WaspDaggerRenderState state, PoseStack pose, SubmitNodeCollector submit, @NonNull CameraRenderState camera) {
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(state.yaw - 90));
         pose.mulPose(Axis.ZP.rotationDegrees(state.pitch - state.ageInTicks * 20));

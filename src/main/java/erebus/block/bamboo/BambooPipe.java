@@ -69,13 +69,13 @@ public class BambooPipe extends DirectionalBlock implements EntityBlock {
 
     @Nonnull
     @Override
-    public VoxelShape getShape(BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos, @Nonnull CollisionContext context) {
+    public VoxelShape getShape(@NonNull BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos, @Nonnull CollisionContext context) {
         return BambooPipeConnections.shape(state);
     }
 
     @Nonnull
     @Override
-    public VoxelShape getInteractionShape(BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos) {
+    public VoxelShape getInteractionShape(@NonNull BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos) {
         return BambooPipeConnections.shape(state);
     }
 
@@ -86,12 +86,12 @@ public class BambooPipe extends DirectionalBlock implements EntityBlock {
     }
 
     @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    protected @NonNull BlockState rotate(@NonNull BlockState state, Rotation rotation) {
         return BambooPipeConnections.transform(state, rotation::rotate);
     }
 
     @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
+    protected @NonNull BlockState mirror(@NonNull BlockState state, Mirror mirror) {
         return BambooPipeConnections.transform(state, mirror::mirror);
     }
 
@@ -101,7 +101,7 @@ public class BambooPipe extends DirectionalBlock implements EntityBlock {
     }
 
     @Override
-    protected @NonNull BlockState updateShape(BlockState state, @NonNull LevelReader level, @NonNull ScheduledTickAccess ticks, @NonNull BlockPos pos, @NonNull Direction directionToNeighbour, @NonNull BlockPos neighbourPos, @NonNull BlockState neighbourState, @NonNull RandomSource random) {
+    protected @NonNull BlockState updateShape(@NonNull BlockState state, @NonNull LevelReader level, @NonNull ScheduledTickAccess ticks, @NonNull BlockPos pos, @NonNull Direction directionToNeighbour, @NonNull BlockPos neighbourPos, @NonNull BlockState neighbourState, @NonNull RandomSource random) {
         return withConnections(state, level, pos);
     }
 

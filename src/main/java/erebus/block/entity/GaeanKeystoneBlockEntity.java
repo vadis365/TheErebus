@@ -15,6 +15,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.Collection;
 import java.util.List;
+import org.jspecify.annotations.NonNull;
 
 public class GaeanKeystoneBlockEntity extends BlockEntity {
 
@@ -54,7 +55,7 @@ public class GaeanKeystoneBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+    public void preRemoveSideEffects(@NonNull BlockPos pos, @NonNull BlockState state) {
         super.preRemoveSideEffects(pos, state);
         if (level instanceof ServerLevel server && state.getValue(GaeanKeystoneBlock.ACTIVE)) {
             Block.popResource(server, pos, takeStaff());
@@ -63,14 +64,14 @@ public class GaeanKeystoneBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
+    protected void loadAdditional(@NonNull ValueInput input) {
         super.loadAdditional(input);
         portalBlocks = input.read("portalBlocks", BlockPos.CODEC.listOf()).orElse(List.of());
         staff = input.read("staff", ItemStack.CODEC).orElse(ItemStack.EMPTY);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
+    protected void saveAdditional(@NonNull ValueOutput output) {
         super.saveAdditional(output);
         if (!portalBlocks.isEmpty()) output.store("portalBlocks", BlockPos.CODEC.listOf(), portalBlocks);
         if (!staff.isEmpty()) output.store("staff", ItemStack.CODEC, staff);

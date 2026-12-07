@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public class StagBeetle extends TamableAnimal implements PlayerRideable {
@@ -55,7 +56,7 @@ public class StagBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(SADDLED, false);
         builder.define(HEAD_POSITION, 1);
@@ -63,7 +64,7 @@ public class StagBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+    public boolean isWithinMeleeAttackRange(@NonNull LivingEntity target) {
         return distanceToSqr(target) <= 4 + target.getBbWidth();
     }
 
@@ -117,17 +118,17 @@ public class StagBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    public boolean isFood(ItemStack stack) {
+    public boolean isFood(@NonNull ItemStack stack) {
         return isTame() && stack.is(ModItems.TURNIP);
     }
 
     @Override
-    public boolean canMate(Animal partner) {
+    public boolean canMate(@NonNull Animal partner) {
         return isTame() && partner instanceof StagBeetle beetle && beetle.isTame() && super.canMate(partner);
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+    public @Nullable AgeableMob getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob partner) {
         var larva = ModEntities.BEETLE_LARVA.get().create(level, EntitySpawnReason.BREEDING);
         if (larva != null) {
             larva.setLarvaType((byte) 5);
@@ -137,7 +138,7 @@ public class StagBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+    public @NonNull InteractionResult mobInteract(Player player, @NonNull InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if (!isTame() && stack.is(ModItems.BEETLE_TAMING_AMULET)) {
             if (!level().isClientSide()) {
@@ -188,19 +189,19 @@ public class StagBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    protected Vec3 getRiddenInput(Player player, Vec3 input) {
+    protected @NonNull Vec3 getRiddenInput(Player player, @NonNull Vec3 input) {
         float forward = player.zza * 0.3F;
         if (forward <= 0) forward *= 0.25F;
         return new Vec3(player.xxa * 0.3F, 0, forward);
     }
 
     @Override
-    protected float getRiddenSpeed(Player player) {
+    protected float getRiddenSpeed(@NonNull Player player) {
         return (float) getAttributeValue(Attributes.MOVEMENT_SPEED);
     }
 
     @Override
-    protected void tickRidden(Player player, Vec3 input) {
+    protected void tickRidden(Player player, @NonNull Vec3 input) {
         setYRot(player.getYRot());
         yRotO = getYRot();
         setXRot(player.getXRot() * 0.5F);
@@ -209,7 +210,7 @@ public class StagBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+    protected @NonNull Vec3 getPassengerAttachmentPoint(@NonNull Entity passenger, @NonNull EntityDimensions dimensions, float scale) {
         double yaw = Math.toRadians(yBodyRot);
         return new Vec3(Math.sin(yaw) * 0.75, 0.8, -Math.cos(yaw) * 0.75);
     }
@@ -226,7 +227,7 @@ public class StagBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel level, Entity target) {
+    public boolean doHurtTarget(@NonNull ServerLevel level, @NonNull Entity target) {
         return !(isTame() && target instanceof Player) && super.doHurtTarget(level, target);
     }
 
@@ -261,7 +262,7 @@ public class StagBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected SoundEvent getHurtSound(@NonNull DamageSource source) {
         return ModSounds.BOMBARDIER_BEETLE_HURT.get();
     }
 
@@ -271,24 +272,24 @@ public class StagBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, BlockState state) {
+    protected void playStepSound(@NonNull BlockPos pos, @NonNull BlockState state) {
         playSound(SoundEvents.SPIDER_STEP, 0.15F, 1);
     }
 
     @Override
-    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
+    protected void dropCustomDeathLoot(@NonNull ServerLevel level, @NonNull DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
         if (hasSaddle()) spawnAtLocation(level, ModItems.BEETLE_RIDING_KIT.get());
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putBoolean("HasSaddle", hasSaddle());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         entityData.set(SADDLED, input.getBooleanOr("HasSaddle", false));
         applyTamingSideEffects();

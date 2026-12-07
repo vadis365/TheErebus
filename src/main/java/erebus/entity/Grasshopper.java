@@ -119,13 +119,13 @@ public class Grasshopper extends PathfinderMob {
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput output) {
+    public void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("PlantsEaten", plantsEaten);
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput input) {
+    public void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         setPlantsEaten(input.getIntOr("PlantsEaten", 0));
         isEating = false;

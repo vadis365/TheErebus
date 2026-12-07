@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.NonNull;
 
 public class TarantulaEggRenderer extends EntityRenderer<TarantulaEgg, TarantulaEggRenderer.State> {
     private final ItemModelResolver itemModels;
@@ -25,12 +26,12 @@ public class TarantulaEggRenderer extends EntityRenderer<TarantulaEgg, Tarantula
     }
 
     @Override
-    public State createRenderState() {
+    public @NonNull State createRenderState() {
         return new State();
     }
 
     @Override
-    public void extractRenderState(TarantulaEgg entity, State state, float partialTicks) {
+    public void extractRenderState(@NonNull TarantulaEgg entity, @NonNull State state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         // Renderer construction also runs before item components are bound at the title screen.
         if (egg.isEmpty()) egg = new ItemStack(ModBlocks.TARANTULA_EGG.get());
@@ -39,7 +40,7 @@ public class TarantulaEggRenderer extends EntityRenderer<TarantulaEgg, Tarantula
     }
 
     @Override
-    public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(State state, PoseStack pose, @NonNull SubmitNodeCollector collector, @NonNull CameraRenderState camera) {
         pose.pushPose();
         pose.translate(0, 0.5, 0);
         pose.mulPose(Axis.YP.rotationDegrees(state.spin));

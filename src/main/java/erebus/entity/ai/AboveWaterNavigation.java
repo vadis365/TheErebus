@@ -16,6 +16,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public class AboveWaterNavigation extends GroundPathNavigation {
@@ -38,13 +39,13 @@ public class AboveWaterNavigation extends GroundPathNavigation {
     }
 
     @Override
-    protected PathFinder createPathFinder(int maxVisitedNodes) {
+    protected @NonNull PathFinder createPathFinder(int maxVisitedNodes) {
         nodeEvaluator = new SurfaceNodes();
         return new PathFinder(nodeEvaluator, maxVisitedNodes);
     }
 
     @Override
-    public boolean isStableDestination(BlockPos pos) {
+    public boolean isStableDestination(@NonNull BlockPos pos) {
         return isWaterSurface(level, pos);
     }
 
@@ -58,17 +59,17 @@ public class AboveWaterNavigation extends GroundPathNavigation {
     }
 
     @Override
-    protected boolean hasValidPathType(PathType type) {
+    protected boolean hasValidPathType(@NonNull PathType type) {
         return type == PathType.WATER || super.hasValidPathType(type);
     }
 
     @Override
-    public boolean canCutCorner(PathType type) {
+    public boolean canCutCorner(@NonNull PathType type) {
         return type != PathType.WATER && super.canCutCorner(type);
     }
 
     @Override
-    protected double getGroundY(Vec3 target) {
+    protected double getGroundY(@NonNull Vec3 target) {
         var pos = BlockPos.containing(target);
         return isWaterSurface(level, pos) ? waterSurfaceY(mob, pos) : super.getGroundY(target);
     }
@@ -81,20 +82,20 @@ public class AboveWaterNavigation extends GroundPathNavigation {
         private boolean stayOnWater;
 
         @Override
-        public void prepare(PathNavigationRegion level, Mob mob) {
+        public void prepare(@NonNull PathNavigationRegion level, @NonNull Mob mob) {
             super.prepare(level, mob);
             stayOnWater = isOverWater(level, mob);
         }
 
         @Override
-        public PathType getPathTypeOfMob(PathfindingContext context, int x, int y, int z, Mob mob) {
+        public @NonNull PathType getPathTypeOfMob(@NonNull PathfindingContext context, int x, int y, int z, @NonNull Mob mob) {
             var type = super.getPathTypeOfMob(context, x, y, z, mob);
             // Land is available for the return trip when the skater starts ashore.
             return stayOnWater && type != PathType.WATER && type != PathType.OPEN ? PathType.BLOCKED : type;
         }
 
         @Override
-        public PathType getPathType(PathfindingContext context, int x, int y, int z) {
+        public @NonNull PathType getPathType(PathfindingContext context, int x, int y, int z) {
             var pos = new BlockPos(x, y, z);
             if (context.level().getFluidState(pos).is(FluidTags.WATER)) {
                 return isWaterSurface(context.level(), pos) ? PathType.WATER : PathType.BLOCKED;
@@ -103,7 +104,7 @@ public class AboveWaterNavigation extends GroundPathNavigation {
         }
 
         @Override
-        protected double getFloorLevel(BlockPos pos) {
+        protected double getFloorLevel(@NonNull BlockPos pos) {
             return isWaterSurface(currentContext.level(), pos) ? waterSurfaceY(mob, pos) : super.getFloorLevel(pos);
         }
     }

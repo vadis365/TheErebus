@@ -33,7 +33,7 @@ public class MosquitoRenderer extends MobRenderer<Mosquito, MosquitoRenderState,
     }
 
     @Override
-    public void extractRenderState(Mosquito entity, MosquitoRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Mosquito entity, @NonNull MosquitoRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.wingAngle = Mth.lerp(partialTicks, entity.wingFloatO, entity.wingFloat);
         state.isRiding = entity.isFeeding();
@@ -42,12 +42,12 @@ public class MosquitoRenderer extends MobRenderer<Mosquito, MosquitoRenderState,
     }
 
     @Override
-    public MosquitoRenderState createRenderState() {
+    public @NonNull MosquitoRenderState createRenderState() {
         return new MosquitoRenderState();
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(MosquitoRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull MosquitoRenderState state) {
         return TEXTURE;
     }
 }

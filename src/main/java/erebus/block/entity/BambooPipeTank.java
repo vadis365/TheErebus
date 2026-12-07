@@ -9,6 +9,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -51,7 +52,7 @@ class BambooPipeTank extends FluidStacksResourceHandler {
         }
 
         @Override
-        public FluidResource getResource(int index) {
+        public @NonNull FluidResource getResource(int index) {
             return tank.getResource(index);
         }
 
@@ -61,22 +62,22 @@ class BambooPipeTank extends FluidStacksResourceHandler {
         }
 
         @Override
-        public long getCapacityAsLong(int index, FluidResource resource) {
+        public long getCapacityAsLong(int index, @NonNull FluidResource resource) {
             return tank.getCapacityAsLong(index, resource);
         }
 
         @Override
-        public boolean isValid(int index, FluidResource resource) {
+        public boolean isValid(int index, @NonNull FluidResource resource) {
             return side == input.get() && tank.isValid(index, resource);
         }
 
         @Override
-        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+        public int insert(int index, @NonNull FluidResource resource, int amount, @NonNull TransactionContext transaction) {
             return side == input.get() ? tank.insert(index, resource, amount, transaction) : 0;
         }
 
         @Override
-        public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+        public int extract(int index, @NonNull FluidResource resource, int amount, @NonNull TransactionContext transaction) {
             return side != input.get() ? tank.extract(index, resource, amount, transaction) : 0;
         }
     }

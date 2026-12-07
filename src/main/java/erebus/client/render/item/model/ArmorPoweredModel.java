@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class ArmorPoweredModel extends EntityModel<HumanoidRenderState> {
 
@@ -59,7 +60,7 @@ public class ArmorPoweredModel extends EntityModel<HumanoidRenderState> {
     }
 
     @Override
-    public void setupAnim(HumanoidRenderState state) {
+    public void setupAnim(@NonNull HumanoidRenderState state) {
         super.setupAnim(state);
         this.LeftWingBase.y = state.isCrouching ? 3.0F : 0.0F;
         this.LeftWingUpgradeTop.y = state.isCrouching ? 3.0F : 0.0F;

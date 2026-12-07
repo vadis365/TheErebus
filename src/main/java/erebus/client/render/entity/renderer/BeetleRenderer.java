@@ -24,12 +24,12 @@ public class BeetleRenderer extends MobRenderer<Beetle, BeetleRenderState, Beetl
     }
 
     @Override
-    public BeetleRenderState createRenderState() {
+    public @NonNull BeetleRenderState createRenderState() {
         return new BeetleRenderState();
     }
 
     @Override
-    public void extractRenderState(Beetle entity, BeetleRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Beetle entity, @NonNull BeetleRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.skin = entity.getSkin();
     }

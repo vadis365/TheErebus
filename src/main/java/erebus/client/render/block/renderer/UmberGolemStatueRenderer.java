@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public class UmberGolemStatueRenderer implements BlockEntityRenderer<UmberGolemStatueBlockEntity, UmberGolemStatueRenderState> {
@@ -28,18 +29,18 @@ public class UmberGolemStatueRenderer implements BlockEntityRenderer<UmberGolemS
     }
 
     @Override
-    public UmberGolemStatueRenderState createRenderState() {
+    public @NonNull UmberGolemStatueRenderState createRenderState() {
         return new UmberGolemStatueRenderState();
     }
 
     @Override
-    public void extractRenderState(UmberGolemStatueBlockEntity entity, UmberGolemStatueRenderState state, float partialTick, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
+    public void extractRenderState(@NonNull UmberGolemStatueBlockEntity entity, @NonNull UmberGolemStatueRenderState state, float partialTick, @NonNull Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
         BlockEntityRenderer.super.extractRenderState(entity, state, partialTick, camera, breaking);
         state.facing = entity.getBlockState().getValue(UmberGolemStatueBlock.FACING);
     }
 
     @Override
-    public void submit(UmberGolemStatueRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(UmberGolemStatueRenderState state, PoseStack pose, SubmitNodeCollector collector, @NonNull CameraRenderState camera) {
         pose.pushPose();
         pose.translate(0.5 - state.facing.getStepX() * 0.25, 1.1, 0.5 - state.facing.getStepZ() * 0.25);
         pose.scale(0.75F, -0.75F, -0.75F);

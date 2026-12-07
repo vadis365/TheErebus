@@ -6,26 +6,11 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class WaspModel extends EntityModel<WaspRenderState> {
-    public ModelPart root;
-    public ModelPart Thx;
-    public ModelPart ThxS;
-    public ModelPart ThxTop;
-    public ModelPart Ab;
     public ModelPart AbF;
-    public ModelPart AbSide;
-    public ModelPart AbTop;
-    public ModelPart AbBack;
-    public ModelPart Neck;
     public ModelPart Head1;
-    public ModelPart Head2;
-    public ModelPart Head3;
-    public ModelPart RMandible1;
-    public ModelPart RMandible2;
-    public ModelPart LMandible1;
-    public ModelPart LMandible2;
-    public ModelPart Eyes;
     public ModelPart AntLE;
     public ModelPart AntRE;
     public ModelPart AntRS;
@@ -54,33 +39,11 @@ public class WaspModel extends EntityModel<WaspRenderState> {
     public ModelPart RBL2;
     public ModelPart RBL3;
     public ModelPart RBL4;
-    public ModelPart Sting;
-    public ModelPart ThxRW;
-    public ModelPart ThxLW;
 
     public WaspModel(ModelPart root) {
         super(root);
-        this.root = root;
-        this.Thx = root.getChild("Thx");
-        this.ThxS = root.getChild("Thx").getChild("ThxS");
-        this.ThxTop = root.getChild("ThxTop");
-        this.Sting = root.getChild("AbF").getChild("Ab").getChild("Sting");
-        this.ThxRW = root.getChild("ThxRW");
-        this.ThxLW = root.getChild("ThxLW");
-        this.Ab = root.getChild("AbF").getChild("Ab");
         this.AbF = root.getChild("AbF");
-        this.AbSide = root.getChild("AbF").getChild("Ab").getChild("AbSide");
-        this.AbTop = root.getChild("AbF").getChild("Ab").getChild("AbTop");
-        this.AbBack = root.getChild("AbF").getChild("Ab").getChild("AbBack");
-        this.Neck = root.getChild("Thx").getChild("Neck");
         this.Head1 = root.getChild("Head1");
-        this.Head2 = root.getChild("Head1").getChild("Head2");
-        this.Head3 = root.getChild("Head1").getChild("Head3");
-        this.RMandible1 = root.getChild("Head1").getChild("RMandible1");
-        this.RMandible2 = root.getChild("Head1").getChild("RMandible1").getChild("RMandible2");
-        this.LMandible1 = root.getChild("Head1").getChild("LMandible1");
-        this.LMandible2 = root.getChild("Head1").getChild("LMandible1").getChild("LMandible2");
-        this.Eyes = root.getChild("Head1").getChild("Eyes");
         this.AntLE = root.getChild("Head1").getChild("AntLS").getChild("AntLE");
         this.AntRE = root.getChild("Head1").getChild("AntRS").getChild("AntRE");
         this.AntRS = root.getChild("Head1").getChild("AntRS");
@@ -176,7 +139,7 @@ public class WaspModel extends EntityModel<WaspRenderState> {
     }
 
     @Override
-    public void setupAnim(WaspRenderState state) {
+    public void setupAnim(@NonNull WaspRenderState state) {
         super.setupAnim(state);
         float smoothedTicks = state.prevAnimationTicks + (state.animationTicks - state.prevAnimationTicks) * state.partialTick;
         float flap2 = Mth.sin(smoothedTicks * 0.5F) * 0.25F;

@@ -38,7 +38,7 @@ public class OfferingAltarRenderer implements BlockEntityRenderer<OfferingAltarB
     }
 
     @Override
-    public void extractRenderState(OfferingAltarBlockEntity blockEntity, OfferingAltarBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull OfferingAltarBlockEntity blockEntity, @NonNull OfferingAltarBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.partialTick = partialTicks;
         state.time = blockEntity.time;
@@ -65,12 +65,12 @@ public class OfferingAltarRenderer implements BlockEntityRenderer<OfferingAltarB
     }
 
     @Override
-    public OfferingAltarBlockEntityRenderState createRenderState() {
+    public @NonNull OfferingAltarBlockEntityRenderState createRenderState() {
         return new OfferingAltarBlockEntityRenderState();
     }
 
     @Override
-    public void submit(OfferingAltarBlockEntityRenderState renderState, PoseStack pose, SubmitNodeCollector submit, @NonNull CameraRenderState camera) {
+    public void submit(@NonNull OfferingAltarBlockEntityRenderState renderState, PoseStack pose, SubmitNodeCollector submit, @NonNull CameraRenderState camera) {
         SpriteId sprite = Sheets.BLOCKS_MAPPER.apply(TEXTURE);
 
         pose.pushPose();

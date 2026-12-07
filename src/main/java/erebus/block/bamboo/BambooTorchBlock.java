@@ -77,7 +77,7 @@ public class BambooTorchBlock extends Block {
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    public @NonNull BlockState playerWillDestroy(Level level, @NonNull BlockPos pos, @NonNull BlockState state, @NonNull Player player) {
         if (!level.isClientSide() && player.preventsBlockDrops() && state.getValue(HALF) == EnumTorchBlockHalf.LOWER) {
             var otherPos = pos.above();
             var other = level.getBlockState(otherPos);

@@ -6,6 +6,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class AntlionBossModel extends EntityModel<AntlionBossRenderState> {
 
@@ -17,51 +18,15 @@ public class AntlionBossModel extends EntityModel<AntlionBossRenderState> {
     private final ModelPart MandL3;
     private final ModelPart Head;
     private final ModelPart Neck1;
-    private final ModelPart Neck2;
-    private final ModelPart HR2;
-    private final ModelPart HL2;
-    private final ModelPart ThxR2;
-    private final ModelPart ThxL2;
-    private final ModelPart ThxR3;
-    private final ModelPart ThxL3;
-    private final ModelPart ThxR4;
-    private final ModelPart ThxL4;
-    private final ModelPart ThxR5;
-    private final ModelPart ThxL5;
-    private final ModelPart ThxR6;
-    private final ModelPart ThxL6;
-    private final ModelPart ThxR7;
-    private final ModelPart ThxL7;
-    private final ModelPart ThxR9;
-    private final ModelPart ThxL9;
-    private final ModelPart ThxR10;
-    private final ModelPart ThxL10;
-    private final ModelPart Thx11;
-    private final ModelPart Thx12;
     private final ModelPart RF1;
-    private final ModelPart RF2;
-    private final ModelPart RF3;
     private final ModelPart RM1;
-    private final ModelPart RM2;
-    private final ModelPart RM3;
     private final ModelPart RB1;
-    private final ModelPart RB2;
-    private final ModelPart RB3;
     private final ModelPart LF1;
-    private final ModelPart LF2;
-    private final ModelPart LF3;
     private final ModelPart LM1;
-    private final ModelPart LM2;
-    private final ModelPart LM3;
     private final ModelPart LB1;
-    private final ModelPart LB2;
-    private final ModelPart LB3;
-    public ModelPart root;
-    private float addHead = 0;
 
     public AntlionBossModel(ModelPart root) {
         super(root);
-        this.root = root;
         this.Head = root.getChild("Head");
         this.MandR1 = Head.getChild("MandR1");
         this.MandR2 = Head.getChild("MandR2");
@@ -70,45 +35,12 @@ public class AntlionBossModel extends EntityModel<AntlionBossRenderState> {
         this.MandL2 = Head.getChild("MandL2");
         this.MandL3 = Head.getChild("MandL3");
         this.Neck1 = root.getChild("Neck1");
-        this.Neck2 = root.getChild("Neck2");
-        this.HR2 = root.getChild("HR2");
-        this.HL2 = root.getChild("HL2");
-        this.ThxR2 = root.getChild("ThxR2");
-        this.ThxL2 = root.getChild("ThxL2");
-        this.ThxR3 = root.getChild("ThxR3");
-        this.ThxL3 = root.getChild("ThxL3");
-        this.ThxR4 = root.getChild("ThxR4");
-        this.ThxL4 = root.getChild("ThxL4");
-        this.ThxR5 = root.getChild("ThxR5");
-        this.ThxL5 = root.getChild("ThxL5");
-        this.ThxR6 = root.getChild("ThxR6");
-        this.ThxL6 = root.getChild("ThxL6");
-        this.ThxR7 = root.getChild("ThxR7");
-        this.ThxL7 = root.getChild("ThxL7");
-        this.ThxR9 = root.getChild("ThxR9");
-        this.ThxL9 = root.getChild("ThxL9");
-        this.ThxR10 = root.getChild("ThxR10");
-        this.ThxL10 = root.getChild("ThxL10");
-        this.Thx11 = root.getChild("Thx11");
-        this.Thx12 = root.getChild("Thx12");
         this.RF1 = root.getChild("RF1");
-        this.RF2 = RF1.getChild("RF2");
-        this.RF3 = RF1.getChild("RF3");
         this.RM1 = root.getChild("RM1");
-        this.RM2 = RM1.getChild("RM2");
-        this.RM3 = RM1.getChild("RM3");
         this.RB1 = root.getChild("RB1");
-        this.RB2 = RB1.getChild("RB2");
-        this.RB3 = RB1.getChild("RB3");
         this.LF1 = root.getChild("LF1");
-        this.LF2 = LF1.getChild("LF2");
-        this.LF3 = LF1.getChild("LF3");
         this.LM1 = root.getChild("LM1");
-        this.LM2 = LM1.getChild("LM2");
-        this.LM3 = LM1.getChild("LM3");
         this.LB1 = root.getChild("LB1");
-        this.LB2 = LB1.getChild("LB2");
-        this.LB3 = LB1.getChild("LB3");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -143,91 +75,91 @@ public class AntlionBossModel extends EntityModel<AntlionBossRenderState> {
                 .texOffs(83, 35)
                 .addBox(14.5F, 5F, -23F, 1, 2, 5, CubeDeformation.NONE), PartPose.rotation(0F, 0.3490659F, 0F));
 
-        PartDefinition Neck1 = part.addOrReplaceChild("Neck1", CubeListBuilder.create()
+        part.addOrReplaceChild("Neck1", CubeListBuilder.create()
                 .texOffs(93, 78)
                 .addBox(-3.5F, -2F, -8.5F, 7, 4, 5, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 16F, -15.5F, 0.6981317F, 0F, 0F));
 
-        PartDefinition Neck2 = part.addOrReplaceChild("Neck2", CubeListBuilder.create()
+        part.addOrReplaceChild("Neck2", CubeListBuilder.create()
                 .texOffs(88, 88)
                 .addBox(-5.5F, -2F, -4F, 11, 5, 6, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 16F, -15.5F, 0.5235988F, 0F, 0F));
 
-        PartDefinition HR2 = part.addOrReplaceChild("HR2", CubeListBuilder.create()
+        part.addOrReplaceChild("HR2", CubeListBuilder.create()
                 .texOffs(100, 100)
                 .addBox(-0.4F, -2F, 0F, 8, 7, 5, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 13F, -10.5F, -0.1745329F, -3.141593F, -0.1745329F));
 
-        PartDefinition HL2 = part.addOrReplaceChild("HL2", CubeListBuilder.create()
+        part.addOrReplaceChild("HL2", CubeListBuilder.create()
                 .texOffs(73, 100)
                 .addBox(-7.6F, -2F, 0F, 8, 7, 5, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 13F, -10.5F, -0.1745329F, 3.141593F, 0.1745329F));
 
-        PartDefinition ThxR2 = part.addOrReplaceChild("ThxR2", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxR2", CubeListBuilder.create()
                 .texOffs(40, 0)
                 .addBox(-10.1F, -5F, 0F, 11, 9, 5, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 14F, -11F, 0F, 0F, -0.1745329F));
 
-        PartDefinition ThxL2 = part.addOrReplaceChild("ThxL2", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxL2", CubeListBuilder.create()
                 .texOffs(0, 0)
                 .addBox(-0.9F, -5F, 0F, 11, 9, 5, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 14F, -11F, 0F, 0F, 0.1745329F));
 
-        PartDefinition ThxR3 = part.addOrReplaceChild("ThxR3", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxR3", CubeListBuilder.create()
                 .texOffs(40, 15)
                 .addBox(-11F, -5.5F, 0F, 12, 11, 4, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 13F, -6F, 0F, 0F, -0.1745329F));
 
-        PartDefinition ThxL3 = part.addOrReplaceChild("ThxL3", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxL3", CubeListBuilder.create()
                 .texOffs(0, 15)
                 .addBox(-1F, -5.5F, -6F, 12, 11, 4, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 13F, 0F, 0F, 0F, 0.1745329F));
 
-        PartDefinition ThxR4 = part.addOrReplaceChild("ThxR4", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxR4", CubeListBuilder.create()
                 .texOffs(40, 31)
                 .addBox(-11.9F, -6F, 0F, 13, 12, 5, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 13F, -2F, 0F, 0F, -0.1745329F));
 
-        PartDefinition ThxL4 = part.addOrReplaceChild("ThxL4", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxL4", CubeListBuilder.create()
                 .texOffs(0, 31)
                 .addBox(-1.1F, -6F, 0F, 13, 12, 5, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 13F, -2F, 0F, 0F, 0.1745329F));
 
-        PartDefinition ThxR5 = part.addOrReplaceChild("ThxR5", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxR5", CubeListBuilder.create()
                 .texOffs(44, 49)
                 .addBox(-11.8F, -6.5F, 0F, 13, 12, 5, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 13F, 3F, 0F, 0F, -0.1745329F));
 
-        PartDefinition ThxL5 = part.addOrReplaceChild("ThxL5", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxL5", CubeListBuilder.create()
                 .texOffs(0, 49)
                 .addBox(-1.2F, -6.5F, 0F, 13, 12, 5, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 13F, 3F, 0F, 0F, 0.1745329F));
 
-        PartDefinition ThxR6 = part.addOrReplaceChild("ThxR6", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxR6", CubeListBuilder.create()
                 .texOffs(44, 67)
                 .addBox(-11.9F, -6F, 0F, 13, 10, 6, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 13F, 8F, 0F, 0F, -0.1745329F));
 
-        PartDefinition ThxL6 = part.addOrReplaceChild("ThxL6", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxL6", CubeListBuilder.create()
                 .texOffs(0, 67)
                 .addBox(-1.1F, -6F, 0F, 13, 10, 6, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 13F, 8F, 0F, 0F, 0.1745329F));
 
-        PartDefinition ThxR7 = part.addOrReplaceChild("ThxR7", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxR7", CubeListBuilder.create()
                 .texOffs(44, 84)
                 .addBox(-11F, -5.5F, 0F, 12, 9, 5, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 14F, 14F, 0F, 0F, -0.1745329F));
 
-        PartDefinition ThxL7 = part.addOrReplaceChild("ThxL7", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxL7", CubeListBuilder.create()
                 .texOffs(0, 84)
                 .addBox(-1F, -5.5F, 0F, 12, 9, 5, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 14F, 14F, 0F, 0F, 0.1745329F));
 
-        PartDefinition ThxR9 = part.addOrReplaceChild("ThxR9", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxR9", CubeListBuilder.create()
                 .texOffs(44, 99)
                 .addBox(-9.4F, -3.5F, 0F, 10, 8, 3, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 14F, 18.5F, -0.1745329F, 0F, -0.1745329F));
 
-        PartDefinition ThxL9 = part.addOrReplaceChild("ThxL9", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxL9", CubeListBuilder.create()
                 .texOffs(0, 99)
                 .addBox(-0.6F, -3.5F, 0F, 10, 8, 3, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 14F, 18.5F, -0.1745329F, 0F, 0.1745329F));
 
-        PartDefinition ThxR10 = part.addOrReplaceChild("ThxR10", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxR10", CubeListBuilder.create()
                 .texOffs(44, 111)
                 .addBox(-7.6F, -2F, 0F, 8, 7, 2, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 14F, 21.5F, -0.1745329F, 0F, -0.1745329F));
 
-        PartDefinition ThxL10 = part.addOrReplaceChild("ThxL10", CubeListBuilder.create()
+        part.addOrReplaceChild("ThxL10", CubeListBuilder.create()
                 .texOffs(0, 111)
                 .addBox(-0.4F, -2F, 0F, 8, 7, 2, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 14F, 21.5F, -0.1745329F, 0F, 0.1745329F));
 
-        PartDefinition Thx11 = part.addOrReplaceChild("Thx11", CubeListBuilder.create()
+        part.addOrReplaceChild("Thx11", CubeListBuilder.create()
                 .texOffs(0, 121)
                 .addBox(-6.5F, 0F, 0F, 13, 5, 2, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 15F, 23.5F, -0.1745329F, 0F, 0F));
 
-        PartDefinition Thx12 = part.addOrReplaceChild("Thx12", CubeListBuilder.create()
+        part.addOrReplaceChild("Thx12", CubeListBuilder.create()
                 .texOffs(40, 122)
                 .addBox(-4.5F, 2F, 0F, 9, 3, 2, CubeDeformation.NONE), PartPose.offsetAndRotation(0F, 15F, 25.5F, -0.1745329F, 0F, 0F));
 
@@ -307,7 +239,7 @@ public class AntlionBossModel extends EntityModel<AntlionBossRenderState> {
     }
 
     @Override
-    public void setupAnim(AntlionBossRenderState state) {
+    public void setupAnim(@NonNull AntlionBossRenderState state) {
         super.setupAnim(state);
         float cos1 = Mth.cos(state.walkAnimationPos + Mth.PI) * 0.5F * state.walkAnimationSpeed;
         float cos2 = Mth.cos(state.walkAnimationPos) * 0.5F * state.walkAnimationSpeed;
@@ -315,7 +247,7 @@ public class AntlionBossModel extends EntityModel<AntlionBossRenderState> {
         float headX = state.xRot / (180F / (float) Math.PI);
 
         if (state.blam == 2) {
-            for (addHead = 0; addHead < 17; addHead++) {
+            for (float addHead = 0; addHead < 17; addHead++) {
                 headX = headX - addHead * 0.0053702F;
             }
         }

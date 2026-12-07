@@ -23,12 +23,12 @@ public class WaspRenderer extends MobRenderer<Wasp, WaspRenderState, WaspModel> 
     }
 
     @Override
-    public WaspRenderState createRenderState() {
+    public @NonNull WaspRenderState createRenderState() {
         return new WaspRenderState();
     }
 
     @Override
-    public void extractRenderState(Wasp entity, WaspRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Wasp entity, @NonNull WaspRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.isBoss = entity.getIsBoss();
         state.animationTicks = entity.animationTicks;

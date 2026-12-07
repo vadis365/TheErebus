@@ -8,6 +8,7 @@ import erebus.entity.BabyTarantula;
 import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class BabyTarantulaRenderer extends ClimbingMobRenderer<BabyTarantula, TarantulaBabyRenderState, TarantulaBabyModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/tarantula.png");
@@ -19,23 +20,23 @@ public class BabyTarantulaRenderer extends ClimbingMobRenderer<BabyTarantula, Ta
     }
 
     @Override
-    public void extractRenderState(BabyTarantula entity, TarantulaBabyRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull BabyTarantula entity, @NonNull TarantulaBabyRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.skin = entity.getSkin();
     }
 
     @Override
-    protected void scale(TarantulaBabyRenderState state, PoseStack pose) {
+    protected void scale(@NonNull TarantulaBabyRenderState state, PoseStack pose) {
         pose.scale(0.3F, 0.3F, 0.3F);
     }
 
     @Override
-    public TarantulaBabyRenderState createRenderState() {
+    public @NonNull TarantulaBabyRenderState createRenderState() {
         return new TarantulaBabyRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(TarantulaBabyRenderState state) {
+    public @NonNull Identifier getTextureLocation(TarantulaBabyRenderState state) {
         return switch (state.skin) {
             case 1 -> TURQUOISE;
             case 2 -> YELLOW;

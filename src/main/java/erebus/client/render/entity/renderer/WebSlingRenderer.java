@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.FallingBlockRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import org.jspecify.annotations.NonNull;
 
 public class WebSlingRenderer extends EntityRenderer<WebSling, FallingBlockRenderState> {
     public WebSlingRenderer(EntityRendererProvider.Context context) {
@@ -15,12 +16,12 @@ public class WebSlingRenderer extends EntityRenderer<WebSling, FallingBlockRende
     }
 
     @Override
-    public FallingBlockRenderState createRenderState() {
+    public @NonNull FallingBlockRenderState createRenderState() {
         return new FallingBlockRenderState();
     }
 
     @Override
-    public void extractRenderState(WebSling entity, FallingBlockRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull WebSling entity, @NonNull FallingBlockRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         var block = state.movingBlockRenderState;
         block.randomSeedPos = entity.blockPosition();
@@ -34,7 +35,7 @@ public class WebSlingRenderer extends EntityRenderer<WebSling, FallingBlockRende
     }
 
     @Override
-    public void submit(FallingBlockRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(FallingBlockRenderState state, PoseStack pose, SubmitNodeCollector collector, @NonNull CameraRenderState camera) {
         pose.pushPose();
         pose.translate(-0.5, 0, -0.5);
         collector.submitMovingBlock(pose, state.movingBlockRenderState);

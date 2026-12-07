@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
@@ -56,7 +57,7 @@ public class BlenderMenu extends AbstractContainerMenu {
             }
 
             @Override
-            public boolean mayPlace(ItemStack stack) {
+            public boolean mayPlace(@NonNull ItemStack stack) {
                 return (getItem().isEmpty() || data.get(BlenderBlockEntity.DATA_FINISHED) == 0) && isContainer(stack);
             }
         });
@@ -128,7 +129,7 @@ public class BlenderMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(@NonNull Player player) {
         super.removed(player);
         blender.stopOpen(player);
     }

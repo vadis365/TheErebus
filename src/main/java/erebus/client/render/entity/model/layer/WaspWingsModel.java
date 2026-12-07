@@ -6,23 +6,16 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class WaspWingsModel extends EntityModel<WaspRenderState> {
     public ModelPart RWingMid;
     public ModelPart LWingMid;
-    public ModelPart RWingBack;
-    public ModelPart RWingFront;
-    public ModelPart LWingBack;
-    public ModelPart LWingFront;
 
     public WaspWingsModel(ModelPart root) {
         super(root);
         this.RWingMid = root.getChild("RWingMid");
         this.LWingMid = root.getChild("LWingMid");
-        this.RWingBack = root.getChild("RWingMid").getChild("RWingBack");
-        this.RWingFront = root.getChild("RWingMid").getChild("RWingFront");
-        this.LWingBack = root.getChild("LWingMid").getChild("LWingBack");
-        this.LWingFront = root.getChild("LWingMid").getChild("LWingFront");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -41,7 +34,7 @@ public class WaspWingsModel extends EntityModel<WaspRenderState> {
     }
 
     @Override
-    public void setupAnim(WaspRenderState state) {
+    public void setupAnim(@NonNull WaspRenderState state) {
         super.setupAnim(state);
         float smoothedTicks = state.prevAnimationTicks + (state.animationTicks - state.prevAnimationTicks) * state.partialTick;
         float flap = Mth.sin(smoothedTicks * 1.2F) * 0.5F;

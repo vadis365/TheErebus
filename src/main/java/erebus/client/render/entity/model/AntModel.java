@@ -15,21 +15,9 @@ public class AntModel extends EntityModel<AntRenderState> {
     private final ModelPart LeftFrontLeg;
     private final ModelPart LeftMidLeg;
     private final ModelPart LeftBackLeg;
-    public ModelPart root;
 
     public AntModel(ModelPart root) {
         super(root);
-        this.root = root;
-        root.getChild("Thx");
-        root.getChild("ThxTop");
-        root.getChild("ThxS");
-        root.getChild("Thx2Ab");
-        root.getChild("Ab");
-        root.getChild("AbF");
-        root.getChild("AbSide");
-        root.getChild("AbTop");
-        root.getChild("AbBack");
-        root.getChild("Neck");
         this.Head1 = root.getChild("Head1");
         this.RightFrontLeg = root.getChild("RightFrontLeg");
         this.RightMidLeg = root.getChild("RightMidLeg");

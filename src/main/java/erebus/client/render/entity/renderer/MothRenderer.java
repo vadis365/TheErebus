@@ -22,12 +22,12 @@ public class MothRenderer extends MobRenderer<Moth, MothRenderState, MothModel> 
     }
 
     @Override
-    public MothRenderState createRenderState() {
+    public @NonNull MothRenderState createRenderState() {
         return new MothRenderState();
     }
 
     @Override
-    public void extractRenderState(Moth entity, MothRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Moth entity, @NonNull MothRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.skin = entity.getSkin();
 
@@ -36,7 +36,7 @@ public class MothRenderer extends MobRenderer<Moth, MothRenderState, MothModel> 
     }
 
     @Override
-    protected void scale(MothRenderState state, PoseStack pose) {
+    protected void scale(@NonNull MothRenderState state, PoseStack pose) {
         pose.scale(0.5F, 0.5F, 0.5F);
     }
 

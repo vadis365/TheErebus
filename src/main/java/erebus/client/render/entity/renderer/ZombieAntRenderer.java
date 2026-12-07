@@ -20,17 +20,17 @@ public class ZombieAntRenderer extends MobRenderer<ZombieAnt, ZombieAntRenderSta
     }
 
     @Override
-    public ZombieAntRenderState createRenderState() {
+    public @NonNull ZombieAntRenderState createRenderState() {
         return new ZombieAntRenderState();
     }
 
     @Override
-    public void extractRenderState(ZombieAnt entity, ZombieAntRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull ZombieAnt entity, @NonNull ZombieAntRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(ZombieAntRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull ZombieAntRenderState state) {
         return TEXTURE;
     }
 }

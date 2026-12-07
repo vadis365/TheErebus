@@ -41,7 +41,7 @@ public final class HealingAltarSpecialRenderer implements NoDataSpecialModelRend
     }
 
     @Override
-    public void submit(PoseStack pose, SubmitNodeCollector submit, int light, int overlay, boolean hasFoil, int outlineColor) {
+    public void submit(@NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, int light, int overlay, boolean hasFoil, int outlineColor) {
         HealingAltarBlockEntityRenderState state = new HealingAltarBlockEntityRenderState();
         state.lightCoords = light;
         submit(base, state, pose, submit);

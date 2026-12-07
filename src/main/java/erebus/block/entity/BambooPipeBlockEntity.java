@@ -27,7 +27,7 @@ import javax.annotation.Nullable;
 public class BambooPipeBlockEntity extends BlockEntity {
     private final BambooPipeTank tank = new BambooPipeTank(() -> getBlockState().getValue(BambooPipe.FACING)) {
         @Override
-        protected void onContentsChanged(int index, FluidStack previous) {
+        protected void onContentsChanged(int index, @NonNull FluidStack previous) {
             setChanged();
             needsClientUpdate = true;
         }
@@ -63,7 +63,7 @@ public class BambooPipeBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider registries) {
         return saveCustomOnly(registries);
     }
 
@@ -85,13 +85,13 @@ public class BambooPipeBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter getter) {
+    protected void applyImplicitComponents(@NonNull DataComponentGetter getter) {
         super.applyImplicitComponents(getter);
         tank.restoreContents(getter);
     }
 
     @Override
-    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+    protected void collectImplicitComponents(DataComponentMap.@NonNull Builder builder) {
         super.collectImplicitComponents(builder);
         tank.collectContents(builder);
     }

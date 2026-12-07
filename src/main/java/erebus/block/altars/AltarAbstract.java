@@ -25,6 +25,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public abstract class AltarAbstract extends HorizontalDirectionalBlock implements EntityBlock {
     public static final VoxelShape ALTAR_AABB = Block.box(0D, 0D, 0D, 16D, 15D, 16D);
@@ -69,8 +70,8 @@ public abstract class AltarAbstract extends HorizontalDirectionalBlock implement
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
-                                          Player player, InteractionHand hand, BlockHitResult hit) {
+    protected @NonNull InteractionResult useItemOn(ItemStack stack, @NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos,
+                                          @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hit) {
         if (!stack.is(ModItems.WAND_OF_ANIMATION)) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof AltarAbstractBlockEntity altar)) return InteractionResult.PASS;

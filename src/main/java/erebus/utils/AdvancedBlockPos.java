@@ -8,6 +8,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 
 import java.util.Objects;
+import org.jspecify.annotations.NonNull;
 
 public class AdvancedBlockPos extends BlockPos {
     private final Level level;
@@ -57,7 +58,7 @@ public class AdvancedBlockPos extends BlockPos {
     }
 
     @Override
-    public boolean equals(Object other) {
+    public boolean equals(@NonNull Object other) {
         if (this == other) return true;
         if (!(other instanceof AdvancedBlockPos otherPos)) return false;
         if (pos.getX() != otherPos.pos.getX()) return false;

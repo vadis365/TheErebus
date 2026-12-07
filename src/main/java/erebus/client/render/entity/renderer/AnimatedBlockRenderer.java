@@ -44,7 +44,7 @@ public class AnimatedBlockRenderer extends ClimbingMobRenderer<AnimatedBlock, An
     }
 
     @Override
-    public void submit(AnimatedBlockRenderState state, @NonNull PoseStack pose, @NonNull SubmitNodeCollector node, @NonNull CameraRenderState camera) {
+    public void submit(@NonNull AnimatedBlockRenderState state, @NonNull PoseStack pose, @NonNull SubmitNodeCollector node, @NonNull CameraRenderState camera) {
         pose.pushPose();
         orientClimbingModel(state, pose, state.bodyRot, 1.0F);
 
@@ -60,7 +60,7 @@ public class AnimatedBlockRenderer extends ClimbingMobRenderer<AnimatedBlock, An
         pose.pushPose();
         pose.scale(-1.0F, -1.0F, 1.0F);
         pose.translate(0.0F, -1.501F, 0.0F);
-        node.submitModelPart(model.root, pose, rt, state.lightCoords, OverlayTexture.NO_OVERLAY, state.sprite, false, false, -1, null, state.outlineColor);
+        node.submitModelPart(model.root(), pose, rt, state.lightCoords, OverlayTexture.NO_OVERLAY, state.sprite, false, false, -1, null, state.outlineColor);
         pose.popPose();
         pose.popPose();
     }

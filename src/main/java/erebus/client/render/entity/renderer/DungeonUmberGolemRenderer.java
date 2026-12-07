@@ -9,6 +9,7 @@ import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class DungeonUmberGolemRenderer extends MobRenderer<DungeonUmberGolem, UmberGolemRenderState, UmberGolemModel> {
     private static final Identifier[] TEXTURES = {
@@ -21,23 +22,23 @@ public class DungeonUmberGolemRenderer extends MobRenderer<DungeonUmberGolem, Um
     }
 
     @Override
-    public UmberGolemRenderState createRenderState() {
+    public @NonNull UmberGolemRenderState createRenderState() {
         return new UmberGolemRenderState();
     }
 
     @Override
-    public void extractRenderState(DungeonUmberGolem entity, UmberGolemRenderState state, float partialTick) {
+    public void extractRenderState(@NonNull DungeonUmberGolem entity, @NonNull UmberGolemRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.guardianVariant = entity.getVariant();
     }
 
     @Override
-    public Identifier getTextureLocation(UmberGolemRenderState state) {
+    public @NonNull Identifier getTextureLocation(UmberGolemRenderState state) {
         return TEXTURES[state.guardianVariant];
     }
 
     @Override
-    protected void scale(UmberGolemRenderState state, PoseStack pose) {
+    protected void scale(@NonNull UmberGolemRenderState state, PoseStack pose) {
         pose.scale(1.4F, 1.4F, 1.4F);
     }
 }

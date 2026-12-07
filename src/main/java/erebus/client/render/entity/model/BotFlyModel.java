@@ -5,6 +5,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import org.jspecify.annotations.NonNull;
 
 public class BotFlyModel extends EntityModel<BotFlyRenderState> {
     private final boolean wingsOnly;
@@ -12,7 +13,6 @@ public class BotFlyModel extends EntityModel<BotFlyRenderState> {
     private final ModelPart RWing2;
     private final ModelPart LWing1;
     private final ModelPart LWing2;
-    public ModelPart root;
 
     public BotFlyModel(ModelPart root) {
         this(root, false);
@@ -21,42 +21,10 @@ public class BotFlyModel extends EntityModel<BotFlyRenderState> {
     public BotFlyModel(ModelPart root, boolean wingsOnly) {
         super(root);
         this.wingsOnly = wingsOnly;
-        this.root = root;
-        root.getChild("Head");
-        root.getChild("HeadFront");
-        root.getChild("HeadTop");
-        root.getChild("HeadBottom");
-        root.getChild("EyeR");
-        root.getChild("EveL");
-        root.getChild("Thorax1");
-        root.getChild("Thorax2");
-        root.getChild("Thorax3");
-        root.getChild("Ab1");
-        root.getChild("Ab2");
-        root.getChild("Ab3");
-        root.getChild("Ab4");
         this.RWing1 = root.getChild("RWing1");
         this.RWing2 = root.getChild("RWing2");
         this.LWing1 = root.getChild("LWing1");
         this.LWing2 = root.getChild("LWing2");
-        root.getChild("LegRF1");
-        root.getChild("LegRF2");
-        root.getChild("LegRF3");
-        root.getChild("LegLF1");
-        root.getChild("LegLF2");
-        root.getChild("LegLF3");
-        root.getChild("LegRM1");
-        root.getChild("LegRM2");
-        root.getChild("LegRM3");
-        root.getChild("LegLM1");
-        root.getChild("LegLM2");
-        root.getChild("LegLM3");
-        root.getChild("LegRB1");
-        root.getChild("LegRB2");
-        root.getChild("LegRB3");
-        root.getChild("LegLB1");
-        root.getChild("LegLB2");
-        root.getChild("LegLB3");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -137,7 +105,7 @@ public class BotFlyModel extends EntityModel<BotFlyRenderState> {
     }
 
     @Override
-    public void setupAnim(BotFlyRenderState state) {
+    public void setupAnim(@NonNull BotFlyRenderState state) {
         super.setupAnim(state);
         root.getAllParts().forEach(part -> part.visible = part == root ||
                 (wingsOnly == (part == RWing1 || part == RWing2 || part == LWing1 || part == LWing2)));

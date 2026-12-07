@@ -8,89 +8,47 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import org.jspecify.annotations.NonNull;
 
 public class SolifugeModel extends EntityModel<SolifugeRenderState> {
-    private final ModelPart HeadMain, HeadTop, HeadFront, Neck, REye, LEye, Thorax;
     private final ModelPart RMand1, RMand2, LMand1, LMand2;
-    private final ModelPart Ab1, Ab2, Ab3, Ab4;
-    private final ModelPart RBL1, RBL2, RBL3, RBL4;
-    private final ModelPart LBL1, LBL2, LBL3, LBL4;
-    private final ModelPart RMBL1, RMBL2, RMBL3, RMBL4;
-    private final ModelPart LMBL1, LMBL2, LMBL3, LMBL4;
-    private final ModelPart RMFL1, RMFL2, RMFL3, RMFL4;
-    private final ModelPart LMFL1, LMFL2, LMFL3, LMFL4;
-    private final ModelPart RFL1, RFL2, RFL3, RFL4;
-    private final ModelPart LFL1, LFL2, LFL3, LFL4;
-    private final ModelPart ClawR1, ClawR2, ClawR3;
-    private final ModelPart ClawL1, ClawL2, ClawL3;
-    public ModelPart root;
+    private final ModelPart RBL1;
+    private final ModelPart LBL1;
+    private final ModelPart RMBL1;
+    private final ModelPart LMBL1;
+    private final ModelPart RMFL1;
+    private final ModelPart LMFL1;
+    private final ModelPart RFL1;
+    private final ModelPart LFL1;
+    private final ModelPart ClawR1;
+    private final ModelPart ClawL1;
 
     public SolifugeModel(ModelPart root) {
         super(root);
-        this.root = root;
-        this.HeadMain = root.getChild("HeadMain");
-        this.HeadTop = root.getChild("HeadTop");
-        this.HeadFront = root.getChild("HeadFront");
-        this.Neck = root.getChild("Neck");
-        this.REye = root.getChild("REye");
-        this.LEye = root.getChild("LEye");
-        this.Thorax = root.getChild("Thorax");
         this.RMand1 = root.getChild("RMand1");
         this.RMand2 = root.getChild("RMand2");
         this.LMand1 = root.getChild("LMand1");
         this.LMand2 = root.getChild("LMand2");
-        this.Ab1 = root.getChild("Ab1");
-        this.Ab2 = root.getChild("Ab2");
-        this.Ab3 = root.getChild("Ab3");
-        this.Ab4 = root.getChild("Ab4");
 
         this.RBL1 = root.getChild("RBL1");
-        this.RBL2 = RBL1.getChild("RBL2");
-        this.RBL3 = RBL1.getChild("RBL3");
-        this.RBL4 = RBL1.getChild("RBL4");
 
         this.LBL1 = root.getChild("LBL1");
-        this.LBL2 = LBL1.getChild("LBL2");
-        this.LBL3 = LBL1.getChild("LBL3");
-        this.LBL4 = LBL1.getChild("LBL4");
 
         this.RMBL1 = root.getChild("RMBL1");
-        this.RMBL2 = RMBL1.getChild("RMBL2");
-        this.RMBL3 = RMBL1.getChild("RMBL3");
-        this.RMBL4 = RMBL1.getChild("RMBL4");
 
         this.LMBL1 = root.getChild("LMBL1");
-        this.LMBL2 = LMBL1.getChild("LMBL2");
-        this.LMBL3 = LMBL1.getChild("LMBL3");
-        this.LMBL4 = LMBL1.getChild("LMBL4");
 
         this.RMFL1 = root.getChild("RMFL1");
-        this.RMFL2 = RMFL1.getChild("RMFL2");
-        this.RMFL3 = RMFL1.getChild("RMFL3");
-        this.RMFL4 = RMFL1.getChild("RMFL4");
 
         this.LMFL1 = root.getChild("LMFL1");
-        this.LMFL2 = LMFL1.getChild("LMFL2");
-        this.LMFL3 = LMFL1.getChild("LMFL3");
-        this.LMFL4 = LMFL1.getChild("LMFL4");
 
         this.RFL1 = root.getChild("RFL1");
-        this.RFL2 = RFL1.getChild("RFL2");
-        this.RFL3 = RFL1.getChild("RFL3");
-        this.RFL4 = RFL1.getChild("RFL4");
 
         this.LFL1 = root.getChild("LFL1");
-        this.LFL2 = LFL1.getChild("LFL2");
-        this.LFL3 = LFL1.getChild("LFL3");
-        this.LFL4 = LFL1.getChild("LFL4");
 
         this.ClawR1 = root.getChild("ClawR1");
-        this.ClawR2 = ClawR1.getChild("ClawR2");
-        this.ClawR3 = ClawR1.getChild("ClawR3");
 
         this.ClawL1 = root.getChild("ClawL1");
-        this.ClawL2 = ClawL1.getChild("ClawL2");
-        this.ClawL3 = ClawL1.getChild("ClawL3");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -165,7 +123,7 @@ public class SolifugeModel extends EntityModel<SolifugeRenderState> {
     }
 
     @Override
-    public void setupAnim(SolifugeRenderState state) {
+    public void setupAnim(@NonNull SolifugeRenderState state) {
         super.setupAnim(state);
         float first = (float) Math.cos(state.walkAnimationPos + Math.PI) * state.walkAnimationSpeed;
         float second = (float) Math.cos(state.walkAnimationPos) * state.walkAnimationSpeed;

@@ -20,17 +20,17 @@ public class FungalWeevilRenderer extends MobRenderer<FungalWeevil, WeevilRender
     }
 
     @Override
-    public WeevilRenderState createRenderState() {
+    public @NonNull WeevilRenderState createRenderState() {
         return new WeevilRenderState();
     }
 
     @Override
-    protected void scale(WeevilRenderState weevil, PoseStack pose) {
+    protected void scale(@NonNull WeevilRenderState weevil, PoseStack pose) {
         pose.scale(0.6F, 0.6F, 0.6F);
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(WeevilRenderState weevil) {
+    public @NonNull Identifier getTextureLocation(@NonNull WeevilRenderState weevil) {
         return TEXTURE;
     }
 }

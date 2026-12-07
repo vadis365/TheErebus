@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
+import org.jspecify.annotations.NonNull;
 
 public class GlowWorm extends PathfinderMob {
     private static final EntityDataAccessor<Boolean> NEAR_PLAYER = SynchedEntityData.defineId(GlowWorm.class, EntityDataSerializers.BOOLEAN);
@@ -32,7 +33,7 @@ public class GlowWorm extends PathfinderMob {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(NEAR_PLAYER, false);
     }
@@ -74,7 +75,7 @@ public class GlowWorm extends PathfinderMob {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected SoundEvent getHurtSound(@NonNull DamageSource source) {
         return ModSounds.GLOW_WORM_HURT.get();
     }
 
@@ -84,7 +85,7 @@ public class GlowWorm extends PathfinderMob {
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, BlockState state) {
+    protected void playStepSound(@NonNull BlockPos pos, @NonNull BlockState state) {
         playSound(SoundEvents.SPIDER_STEP, 0.15F, 1);
     }
 }

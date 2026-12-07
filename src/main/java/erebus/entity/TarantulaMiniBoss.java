@@ -81,7 +81,7 @@ public class TarantulaMiniBoss extends DungeonGuardian {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder entityData) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder entityData) {
         super.defineSynchedData(entityData);
         entityData.define(SKIN_TYPE, (byte) 1);
     }
@@ -112,7 +112,7 @@ public class TarantulaMiniBoss extends DungeonGuardian {
     }
 
     @Override
-    public void makeStuckInBlock(BlockState state, Vec3 speedMultiplier) {
+    public void makeStuckInBlock(BlockState state, @NonNull Vec3 speedMultiplier) {
         if (!state.is(Blocks.COBWEB))
             super.makeStuckInBlock(state, speedMultiplier);
     }
@@ -164,13 +164,13 @@ public class TarantulaMiniBoss extends DungeonGuardian {
     }
 
     @Override
-    public void startSeenByPlayer(ServerPlayer player) {
+    public void startSeenByPlayer(@NonNull ServerPlayer player) {
         super.startSeenByPlayer(player);
         bossEvent.addPlayer(player);
     }
 
     @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
+    public void stopSeenByPlayer(@NonNull ServerPlayer player) {
         super.stopSeenByPlayer(player);
         bossEvent.removePlayer(player);
     }
@@ -190,7 +190,7 @@ public class TarantulaMiniBoss extends DungeonGuardian {
 
     // The extended death sequence owns the full XP reward, as with the Antlion boss.
     @Override
-    protected void dropExperience(ServerLevel level, @Nullable Entity killer) {
+    protected void dropExperience(@NonNull ServerLevel level, @Nullable Entity killer) {
     }
 
     @Override

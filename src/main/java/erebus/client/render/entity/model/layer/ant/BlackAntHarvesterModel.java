@@ -5,6 +5,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import org.jspecify.annotations.NonNull;
 
 public class BlackAntHarvesterModel extends EntityModel<BlackAntRenderState> {
     private final ModelPart RightShears;
@@ -27,7 +28,7 @@ public class BlackAntHarvesterModel extends EntityModel<BlackAntRenderState> {
     }
 
     @Override
-    public void setupAnim(BlackAntRenderState state) {
+    public void setupAnim(@NonNull BlackAntRenderState state) {
         super.setupAnim(state);
         RightShears.yRot = LeftShears.yRot = state.yRot / (180F / (float) Math.PI);
         RightShears.xRot = LeftShears.xRot = state.xRot / (180F / (float) Math.PI) - 1F + 1.64F;

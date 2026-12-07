@@ -9,9 +9,10 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class ScorpionModel extends EntityModel<ScorpionRenderState> {
-    private final ModelPart RMand, LMand, Head, EyeL, EyeR, Body1, Body2;
+    private final ModelPart RMand, LMand;
     private final ModelPart RBL1;
     private final ModelPart RML1;
     private final ModelPart RFL1;
@@ -23,18 +24,11 @@ public class ScorpionModel extends EntityModel<ScorpionRenderState> {
     private final ModelPart ClawR1, ClawR2, ClawR3, ClawR4, ClawR5Top, ClawR5Bot;
     private final ModelPart ClawL1, ClawL2, ClawL3, ClawL4, ClawL5Top, ClawL5Bot;
     private final ModelPart Tail1, Tail2, Tail3, Tail4, Tail5, Tail6, Sting1, Sting2;
-    public ModelPart root;
 
     public ScorpionModel(ModelPart root) {
         super(root);
-        this.root = root;
         this.RMand = root.getChild("RMand");
         this.LMand = root.getChild("LMand");
-        this.Head = root.getChild("Head");
-        this.EyeL = root.getChild("EyeL");
-        this.EyeR = root.getChild("EyeR");
-        this.Body1 = root.getChild("Body1");
-        this.Body2 = root.getChild("Body2");
 
         this.RBL1 = root.getChild("RBL1");
 
@@ -144,7 +138,7 @@ public class ScorpionModel extends EntityModel<ScorpionRenderState> {
     }
 
     @Override
-    public void setupAnim(ScorpionRenderState state) {
+    public void setupAnim(@NonNull ScorpionRenderState state) {
         super.setupAnim(state);
         float cosz1 = Mth.cos(state.walkAnimationPos + (float) Math.PI) * 0.3F * state.walkAnimationSpeed;
         float cosz2 = Mth.cos(state.walkAnimationPos) * 0.3F * state.walkAnimationSpeed;

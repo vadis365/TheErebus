@@ -10,6 +10,7 @@ import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class MidgeSwarmRenderer extends MobRenderer<MidgeSwarm, MidgeSwarmRenderState, MidgeSwarmModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/midge_swarm.png");
@@ -20,23 +21,23 @@ public class MidgeSwarmRenderer extends MobRenderer<MidgeSwarm, MidgeSwarmRender
     }
 
     @Override
-    public void extractRenderState(MidgeSwarm entity, MidgeSwarmRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull MidgeSwarm entity, @NonNull MidgeSwarmRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.health = entity.getHealth();
     }
 
     @Override
-    public MidgeSwarmRenderState createRenderState() {
+    public @NonNull MidgeSwarmRenderState createRenderState() {
         return new MidgeSwarmRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(MidgeSwarmRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull MidgeSwarmRenderState state) {
         return TEXTURE;
     }
 
     @Override
-    protected void scale(MidgeSwarmRenderState state, PoseStack pose) {
+    protected void scale(@NonNull MidgeSwarmRenderState state, PoseStack pose) {
         pose.scale(0.4F, 0.4F, 0.4F);
     }
 }

@@ -27,12 +27,12 @@ public class GrasshopperRenderer extends MobRenderer<Grasshopper, GrasshopperRen
     }
 
     @Override
-    public GrasshopperRenderState createRenderState() {
+    public @NonNull GrasshopperRenderState createRenderState() {
         return new GrasshopperRenderState();
     }
 
     @Override
-    public void extractRenderState(Grasshopper entity, GrasshopperRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Grasshopper entity, @NonNull GrasshopperRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.jump = entity.getJumpCompletion(partialTicks);
 
@@ -44,7 +44,7 @@ public class GrasshopperRenderer extends MobRenderer<Grasshopper, GrasshopperRen
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(GrasshopperRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull GrasshopperRenderState state) {
         return TEXTURE;
     }
 }

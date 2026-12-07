@@ -8,6 +8,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class BloodSnailModel extends EntityModel<BloodSnailRenderState> {
     private final ModelPart leftFeeler;
@@ -45,7 +46,7 @@ public class BloodSnailModel extends EntityModel<BloodSnailRenderState> {
     }
 
     @Override
-    public void setupAnim(BloodSnailRenderState state) {
+    public void setupAnim(@NonNull BloodSnailRenderState state) {
         super.setupAnim(state);
         float swing = Mth.cos(state.walkAnimationPos) * state.walkAnimationSpeed * 0.5F;
         leftFeeler.xRot -= swing;

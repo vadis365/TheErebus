@@ -5,14 +5,9 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import org.jspecify.annotations.NonNull;
 
 public class BogMawModel extends EntityModel<BogMawRenderState> {
-    private final ModelPart roots;
-    private final ModelPart main;
-    private final ModelPart rim1;
-    private final ModelPart rim2;
-    private final ModelPart rim3;
-    private final ModelPart rim4;
     private final ModelPart jawmain1;
     private final ModelPart jawtip1;
     private final ModelPart jawmain2;
@@ -24,12 +19,8 @@ public class BogMawModel extends EntityModel<BogMawRenderState> {
 
     public BogMawModel(ModelPart root) {
         super(root);
-        roots = root.getChild("roots");
-        main = roots.getChild("main");
-        rim1 = main.getChild("rim1");
-        rim2 = main.getChild("rim2");
-        rim3 = main.getChild("rim3");
-        rim4 = main.getChild("rim4");
+        ModelPart roots = root.getChild("roots");
+        ModelPart main = roots.getChild("main");
         jawmain1 = main.getChild("jawmain1");
         jawtip1 = jawmain1.getChild("jawtip1");
         jawmain2 = main.getChild("jawmain2");
@@ -104,7 +95,7 @@ public class BogMawModel extends EntityModel<BogMawRenderState> {
     }
 
     @Override
-    public void setupAnim(BogMawRenderState state) {
+    public void setupAnim(@NonNull BogMawRenderState state) {
         super.setupAnim(state);
         jawmain1.xRot = state.jawAngle;
         jawtip1.xRot = 0;

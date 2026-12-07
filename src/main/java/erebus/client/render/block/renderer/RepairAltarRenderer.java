@@ -50,12 +50,12 @@ public class RepairAltarRenderer implements BlockEntityRenderer<RepairAltarBlock
     }
 
     @Override
-    public RepairAltarBlockEntityRenderState createRenderState() {
+    public @NonNull RepairAltarBlockEntityRenderState createRenderState() {
         return new RepairAltarBlockEntityRenderState();
     }
 
     @Override
-    public void extractRenderState(RepairAltarBlockEntity blockEntity, RepairAltarBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull RepairAltarBlockEntity blockEntity, @NonNull RepairAltarBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.animationTicks = blockEntity.animationTicks;
         state.facingRotation = blockEntity.getBlockState().getValue(erebus.block.altars.AltarAbstract.FACING).toYRot();

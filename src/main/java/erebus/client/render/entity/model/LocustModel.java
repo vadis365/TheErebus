@@ -6,6 +6,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class LocustModel extends EntityModel<LocustRenderState> {
     private final boolean wingsOnly;
@@ -117,7 +118,7 @@ public class LocustModel extends EntityModel<LocustRenderState> {
 
         PartDefinition LBL5 = LBL4.addOrReplaceChild("LBL5", CubeListBuilder.create().texOffs(52, 5).addBox(-0.5F, -1.0326F, 0.3521F, 1.0F, 2.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 10.5263F, -0.2321F, -0.6981F, 0.0F, 0.0F));
 
-        PartDefinition LBL6 = LBL5.addOrReplaceChild("LBL6", CubeListBuilder.create().texOffs(41, 18).addBox(-0.5F, -0.7821F, 0.131F, 1.0F, 1.0F, 4.0F, new CubeDeformation(-0.001F)), PartPose.offsetAndRotation(0.0F, -0.0326F, 3.3521F, 0.1745F, 0.0F, 0.0F));
+        LBL5.addOrReplaceChild("LBL6", CubeListBuilder.create().texOffs(41, 18).addBox(-0.5F, -0.7821F, 0.131F, 1.0F, 1.0F, 4.0F, new CubeDeformation(-0.001F)), PartPose.offsetAndRotation(0.0F, -0.0326F, 3.3521F, 0.1745F, 0.0F, 0.0F));
 
         PartDefinition RightFrontLeg = root.addOrReplaceChild("RightFrontLeg", CubeListBuilder.create(), PartPose.offset(-2.0F, 17.0F, -7.0F));
 
@@ -151,7 +152,7 @@ public class LocustModel extends EntityModel<LocustRenderState> {
 
         PartDefinition RBL5 = RBL4.addOrReplaceChild("RBL5", CubeListBuilder.create().texOffs(52, 5).addBox(-0.5F, -1.0326F, 0.3521F, 1.0F, 2.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 10.5263F, -0.2321F, -0.6981F, 0.0F, 0.0F));
 
-        PartDefinition RBL6 = RBL5.addOrReplaceChild("RBL6", CubeListBuilder.create().texOffs(41, 18).addBox(-0.5F, -0.7821F, 0.131F, 1.0F, 1.0F, 4.0F, new CubeDeformation(-0.001F)), PartPose.offsetAndRotation(0.0F, -0.0326F, 3.3521F, 0.1745F, 0.0F, 0.0F));
+        RBL5.addOrReplaceChild("RBL6", CubeListBuilder.create().texOffs(41, 18).addBox(-0.5F, -0.7821F, 0.131F, 1.0F, 1.0F, 4.0F, new CubeDeformation(-0.001F)), PartPose.offsetAndRotation(0.0F, -0.0326F, 3.3521F, 0.1745F, 0.0F, 0.0F));
 
         PartDefinition Body = root.addOrReplaceChild("Body", CubeListBuilder.create(), PartPose.offset(0.0F, 16.0F, -9.0F));
 
@@ -163,19 +164,19 @@ public class LocustModel extends EntityModel<LocustRenderState> {
 
         Body.addOrReplaceChild("Ab2", CubeListBuilder.create().texOffs(13, 56).addBox(-1.5F, -1.5F, 28.0F, 3.0F, 3.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.0873F, 0.0F, 0.0F));
 
-        PartDefinition LFWing = root.addOrReplaceChild("LFWing", CubeListBuilder.create().texOffs(0, 62).addBox(-2.5F, 0.0F, 0.0F, 5.0F, 1.0F, 19.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 13.0F, -5.0F));
+        root.addOrReplaceChild("LFWing", CubeListBuilder.create().texOffs(0, 62).addBox(-2.5F, 0.0F, 0.0F, 5.0F, 1.0F, 19.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 13.0F, -5.0F));
 
-        PartDefinition RFWing = root.addOrReplaceChild("RFWing", CubeListBuilder.create().texOffs(0, 62).addBox(-2.5F, 0.0F, 0.0F, 5.0F, 1.0F, 19.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 13.0F, -5.0F));
+        root.addOrReplaceChild("RFWing", CubeListBuilder.create().texOffs(0, 62).addBox(-2.5F, 0.0F, 0.0F, 5.0F, 1.0F, 19.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 13.0F, -5.0F));
 
-        PartDefinition LBWing = root.addOrReplaceChild("LBWing", CubeListBuilder.create().texOffs(0, 62).addBox(-2.5F, 0.0F, 0.0F, 5.0F, 1.0F, 19.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 13.0F, -5.0F));
+        root.addOrReplaceChild("LBWing", CubeListBuilder.create().texOffs(0, 62).addBox(-2.5F, 0.0F, 0.0F, 5.0F, 1.0F, 19.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 13.0F, -5.0F));
 
-        PartDefinition RBWing = root.addOrReplaceChild("RBWing", CubeListBuilder.create().texOffs(0, 62).addBox(-2.5F, 0.0F, 0.0F, 5.0F, 1.0F, 19.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 13.0F, -5.0F));
+        root.addOrReplaceChild("RBWing", CubeListBuilder.create().texOffs(0, 62).addBox(-2.5F, 0.0F, 0.0F, 5.0F, 1.0F, 19.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 13.0F, -5.0F));
 
         return LayerDefinition.create(meshdefinition, 64, 128);
     }
 
     @Override
-    public void setupAnim(LocustRenderState state) {
+    public void setupAnim(@NonNull LocustRenderState state) {
         super.setupAnim(state);
         HeadMain.visible = Body.visible = LeftFrontLeg.visible = LeftMidLeg.visible = LeftBackLeg.visible
                 = RightFrontLeg.visible = RightMidLeg.visible = RightBackLeg.visible = !wingsOnly;

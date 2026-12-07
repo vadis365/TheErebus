@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class RhinoBeetleModel extends EntityModel<RhinoBeetleRenderState> {
     private final ModelPart leftFrontLeg, leftMiddleLeg, leftBackLeg;
@@ -86,7 +87,7 @@ public class RhinoBeetleModel extends EntityModel<RhinoBeetleRenderState> {
     }
 
     @Override
-    public void setupAnim(RhinoBeetleRenderState state) {
+    public void setupAnim(@NonNull RhinoBeetleRenderState state) {
         super.setupAnim(state);
         float cos1 = Mth.cos(state.walkAnimationPos + (float) Math.PI) * 0.5F * state.walkAnimationSpeed;
         float cos2 = Mth.cos(state.walkAnimationPos) * 0.5F * state.walkAnimationSpeed;

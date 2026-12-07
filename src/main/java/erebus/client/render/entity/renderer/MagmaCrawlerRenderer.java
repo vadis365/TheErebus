@@ -11,6 +11,7 @@ import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class MagmaCrawlerRenderer extends MobRenderer<MagmaCrawler, MagmaCrawlerRenderState, MagmaCrawlerModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/magma_crawler.png");
@@ -20,13 +21,13 @@ public class MagmaCrawlerRenderer extends MobRenderer<MagmaCrawler, MagmaCrawler
     }
 
     @Override
-    public void extractRenderState(MagmaCrawler entity, MagmaCrawlerRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull MagmaCrawler entity, @NonNull MagmaCrawlerRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.onCeiling = entity.getOnCeiling();
     }
 
     @Override
-    public MagmaCrawlerRenderState createRenderState() {
+    public @NonNull MagmaCrawlerRenderState createRenderState() {
         return new MagmaCrawlerRenderState();
     }
 
@@ -41,7 +42,7 @@ public class MagmaCrawlerRenderer extends MobRenderer<MagmaCrawler, MagmaCrawler
     }
 
     @Override
-    public Identifier getTextureLocation(MagmaCrawlerRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull MagmaCrawlerRenderState state) {
         return TEXTURE;
     }
 }

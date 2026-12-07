@@ -59,7 +59,7 @@ public class BlockOfBonesBlockEntity extends BlockEntityInventoryHelper {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider registries) {
         var tag = saveCustomOnly(registries);
         tag.remove("Items");
         return tag;

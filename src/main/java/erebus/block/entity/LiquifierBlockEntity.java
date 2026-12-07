@@ -49,7 +49,7 @@ public class LiquifierBlockEntity extends BlockEntityInventoryHelper implements 
         }
 
         @Override
-        protected void onContentsChanged(int index, FluidStack previous) {
+        protected void onContentsChanged(int index, @NonNull FluidStack previous) {
             setChanged();
         }
     };
@@ -118,12 +118,12 @@ public class LiquifierBlockEntity extends BlockEntityInventoryHelper implements 
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(@NonNull Player player) {
         return Container.stillValidBlockEntity(this, player);
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider registries) {
         return saveCustomOnly(registries);
     }
 

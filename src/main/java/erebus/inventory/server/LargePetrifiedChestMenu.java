@@ -6,6 +6,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.Slot;
+import org.jspecify.annotations.NonNull;
 
 public final class LargePetrifiedChestMenu extends ChestMenu {
     public static final int COLUMNS = 12;
@@ -22,7 +23,7 @@ public final class LargePetrifiedChestMenu extends ChestMenu {
     }
 
     @Override
-    protected Slot addSlot(Slot slot) {
+    protected @NonNull Slot addSlot(@NonNull Slot slot) {
         if (slots.size() < CAPACITY) {
             int index = slot.getContainerSlot();
             return super.addSlot(new Slot(slot.container, index, 8 + index % COLUMNS * 18, 18 + index / COLUMNS * 18));
@@ -31,7 +32,7 @@ public final class LargePetrifiedChestMenu extends ChestMenu {
     }
 
     @Override
-    protected void addStandardInventorySlots(Container inventory, int left, int top) {
+    protected void addStandardInventorySlots(@NonNull Container inventory, int left, int top) {
         super.addStandardInventorySlots(inventory, left + (COLUMNS - 9) * 9, 18 + ROWS * 18 + 13);
     }
 }

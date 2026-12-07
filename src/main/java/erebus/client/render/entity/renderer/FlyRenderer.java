@@ -23,12 +23,12 @@ public class FlyRenderer extends MobRenderer<Fly, FlyRenderState, FlyModel> {
     }
 
     @Override
-    public FlyRenderState createRenderState() {
+    public @NonNull FlyRenderState createRenderState() {
         return new FlyRenderState();
     }
 
     @Override
-    public void extractRenderState(Fly entity, FlyRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Fly entity, @NonNull FlyRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.isHanging = entity.getIsFlyHanging();
         state.animationTicks = entity.animationTicks;
@@ -36,17 +36,17 @@ public class FlyRenderer extends MobRenderer<Fly, FlyRenderState, FlyModel> {
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(FlyRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull FlyRenderState state) {
         return TEXTURE;
     }
 
     @Override
-    protected void scale(FlyRenderState state, PoseStack stack) {
+    protected void scale(@NonNull FlyRenderState state, PoseStack stack) {
         stack.scale(0.75F, 0.75F, 0.75F);
     }
 
     @Override
-    protected void setupRotations(FlyRenderState state, PoseStack pose, float bodyRot, float entityScale) {
+    protected void setupRotations(FlyRenderState state, @NonNull PoseStack pose, float bodyRot, float entityScale) {
         if (state.isHanging) {
             pose.translate(0F, 0.5F, 0F);
             pose.mulPose(Axis.XP.rotationDegrees(180F));

@@ -53,7 +53,7 @@ public class HoneyCombBlockEntity extends BlockEntityInventoryHelper implements 
 
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(@NonNull Player player) {
         return !isRemoved() && level == player.level() && level.getBlockEntity(worldPosition) == this
                 && player.distanceToSqr(worldPosition.getCenter()) <= 64;
     }

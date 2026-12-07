@@ -22,6 +22,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import org.jspecify.annotations.NonNull;
 
 public class WaspDungeonPiece extends ScatteredFeaturePiece implements TerrainCheckedPiece {
 
@@ -73,7 +74,7 @@ public class WaspDungeonPiece extends ScatteredFeaturePiece implements TerrainCh
     }
 
     @Override
-    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+    protected void addAdditionalSaveData(@NonNull StructurePieceSerializationContext context, @NonNull CompoundTag tag) {
         super.addAdditionalSaveData(context, tag);
         tag.putInt("LayoutVersion", 1);
         tag.putBoolean("Validated", validated);
@@ -86,8 +87,8 @@ public class WaspDungeonPiece extends ScatteredFeaturePiece implements TerrainCh
     }
 
     @Override
-    public synchronized void postProcess(WorldGenLevel level, StructureManager manager, ChunkGenerator generator,
-                                         RandomSource random, BoundingBox clip, ChunkPos chunk, BlockPos ignored) {
+    public synchronized void postProcess(@NonNull WorldGenLevel level, @NonNull StructureManager manager, @NonNull ChunkGenerator generator,
+                                         @NonNull RandomSource random, @NonNull BoundingBox clip, ChunkPos chunk, @NonNull BlockPos ignored) {
         long key = ((long) chunk.getMinBlockX() << 32) ^ (chunk.getMinBlockZ() & 0xffffffffL);
         if (rejected || processedChunks.contains(key)) return;
         if (!validated) {

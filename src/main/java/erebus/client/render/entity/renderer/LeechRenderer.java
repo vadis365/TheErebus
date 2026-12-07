@@ -32,7 +32,7 @@ public class LeechRenderer extends MobRenderer<Leech, LeechRenderState, LeechMod
     }
 
     @Override
-    protected void scale(@NonNull LeechRenderState state, PoseStack pose) {
+    protected void scale(@NonNull LeechRenderState state, @NonNull PoseStack pose) {
         if (state.isFeeding) {
             pose.rotateAround(Axis.YP.rotationDegrees(180F), 0, 1, 0);
             pose.translate(0, 0, 0.5F);

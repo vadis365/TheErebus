@@ -12,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public class SwampVentBlock extends Block {
     public SwampVentBlock(Properties properties) {
@@ -19,7 +20,7 @@ public class SwampVentBlock extends Block {
     }
 
     @Override
-    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+    protected void randomTick(@NonNull BlockState state, ServerLevel level, BlockPos pos, @NonNull RandomSource random) {
         if (!level.isEmptyBlock(pos.above())) return;
         var gas = ModEntities.SWAMP_VENT_GAS.get().create(level, EntitySpawnReason.TRIGGERED);
         if (gas == null) return;

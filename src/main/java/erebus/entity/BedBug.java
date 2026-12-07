@@ -47,7 +47,7 @@ public class BedBug extends Monster {
     }
 
     @Override
-    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+    public boolean isWithinMeleeAttackRange(@NonNull LivingEntity target) {
         return distanceToSqr(target) <= 4 + target.getBbWidth();
     }
 

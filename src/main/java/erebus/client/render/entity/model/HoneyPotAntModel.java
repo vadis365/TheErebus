@@ -20,21 +20,14 @@ public class HoneyPotAntModel extends EntityModel<HoneyPotAntRenderState> {
     private final ModelPart LeftFrontLeg;
     private final ModelPart LeftMidLeg;
     private final ModelPart LeftBackLeg;
-    public ModelPart root;
 
     public HoneyPotAntModel(ModelPart root) {
         super(root);
-        this.root = root;
-        root.getChild("Thx");
-        root.getChild("ThxTop");
-        root.getChild("ThxS");
-        root.getChild("Thx2Ab");
         this.Ab = root.getChild("Ab");
         this.AbF = root.getChild("AbF");
         this.AbSide = root.getChild("AbSide");
         this.AbTop = root.getChild("AbTop");
         this.AbBack = root.getChild("AbBack");
-        root.getChild("Neck");
         this.Head1 = root.getChild("Head1");
         this.RightFrontLeg = root.getChild("RightFrontLeg");
         this.RightMidLeg = root.getChild("RightMidLeg");

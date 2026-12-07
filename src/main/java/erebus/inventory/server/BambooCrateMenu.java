@@ -36,7 +36,7 @@ public class BambooCrateMenu extends AbstractContainerMenu {
             for (k = 0; k < 9; ++k)
                 addSlot(new Slot(crate, k + j * 9, 8 + k * 18, 18 + j * 18) {
                     @Override
-                    public boolean mayPlace(ItemStack stack) {
+                    public boolean mayPlace(@NonNull ItemStack stack) {
                         return stack.canFitInsideContainerItems();
                     }
                 });
@@ -63,7 +63,7 @@ public class BambooCrateMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(@NonNull Player player) {
         super.removed(player);
         crate.stopOpen(player);
     }

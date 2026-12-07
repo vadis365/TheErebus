@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class ChameleonTickRenderer extends MobRenderer<ChameleonTick, ChameleonTickRenderState, ChameleonTickModel> {
     public ChameleonTickRenderer(EntityRendererProvider.Context context) {
@@ -20,7 +21,7 @@ public class ChameleonTickRenderer extends MobRenderer<ChameleonTick, ChameleonT
     }
 
     @Override
-    public void extractRenderState(ChameleonTick entity, ChameleonTickRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull ChameleonTick entity, @NonNull ChameleonTickRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.unfold = entity.getUnfold(partialTicks);
         var block = state.camouflage;
@@ -37,7 +38,7 @@ public class ChameleonTickRenderer extends MobRenderer<ChameleonTick, ChameleonT
     }
 
     @Override
-    public void submit(ChameleonTickRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(ChameleonTickRenderState state, @NonNull PoseStack pose, @NonNull SubmitNodeCollector collector, @NonNull CameraRenderState camera) {
         if (!state.isInvisible) {
             pose.pushPose();
             pose.mulPose(Axis.YN.rotationDegrees(state.bodyRot));
@@ -55,12 +56,12 @@ public class ChameleonTickRenderer extends MobRenderer<ChameleonTick, ChameleonT
     }
 
     @Override
-    public ChameleonTickRenderState createRenderState() {
+    public @NonNull ChameleonTickRenderState createRenderState() {
         return new ChameleonTickRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(ChameleonTickRenderState state) {
+    public @NonNull Identifier getTextureLocation(ChameleonTickRenderState state) {
         return state.texture;
     }
 }

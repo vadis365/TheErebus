@@ -41,12 +41,12 @@ public final class AdventurersArmchairBlock extends HorizontalDirectionalBlock i
     }
 
     @Override
-    public AdventurersArmchairBlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    public AdventurersArmchairBlockEntity newBlockEntity(@NonNull BlockPos pos, @NonNull BlockState state) {
         return new AdventurersArmchairBlockEntity(pos, state);
     }
 
     @Override
-    protected @NonNull InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    protected @NonNull InteractionResult useWithoutItem(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, Player player, @NonNull BlockHitResult hit) {
         if (player.isSpectator() || player.isPassenger()) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (player instanceof ServerPlayer serverPlayer && level.getBlockEntity(pos) instanceof AdventurersArmchairBlockEntity chair

@@ -20,17 +20,17 @@ public class CropWeevilRenderer extends MobRenderer<CropWeevil, WeevilRenderStat
     }
 
     @Override
-    public WeevilRenderState createRenderState() {
+    public @NonNull WeevilRenderState createRenderState() {
         return new WeevilRenderState();
     }
 
     @Override
-    protected void scale(WeevilRenderState state, PoseStack matrix) {
+    protected void scale(@NonNull WeevilRenderState state, PoseStack matrix) {
         matrix.scale(0.6F, 0.6F, 0.6F);
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(WeevilRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull WeevilRenderState state) {
         return TEXTURE;
     }
 }

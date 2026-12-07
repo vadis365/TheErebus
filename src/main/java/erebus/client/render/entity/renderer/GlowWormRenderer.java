@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import org.jspecify.annotations.NonNull;
 
 public class GlowWormRenderer extends MobRenderer<GlowWorm, GlowWormRenderState, GlowWormModel> {
     private static final Identifier GLOW_TEXTURE = Erebus.prefix("textures/entity/glow_worm_glow.png");
@@ -20,23 +21,23 @@ public class GlowWormRenderer extends MobRenderer<GlowWorm, GlowWormRenderState,
     }
 
     @Override
-    public void extractRenderState(GlowWorm entity, GlowWormRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull GlowWorm entity, @NonNull GlowWormRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.bioluminescent = entity.isNearPlayer() && entity.level().environmentAttributes().getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, entity.position(), null) < 0.5F;
     }
 
     @Override
-    public GlowWormRenderState createRenderState() {
+    public @NonNull GlowWormRenderState createRenderState() {
         return new GlowWormRenderState();
     }
 
     @Override
-    protected void scale(GlowWormRenderState state, PoseStack pose) {
+    protected void scale(@NonNull GlowWormRenderState state, PoseStack pose) {
         pose.scale(0.75F, 0.75F, 0.75F);
     }
 
     @Override
-    public Identifier getTextureLocation(GlowWormRenderState state) {
+    public @NonNull Identifier getTextureLocation(GlowWormRenderState state) {
         return state.bioluminescent ? GLOW_TEXTURE : TEXTURE;
     }
 }

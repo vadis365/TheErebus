@@ -24,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -60,18 +61,18 @@ public class BlenderRenderer implements BlockEntityRenderer<BlenderBlockEntity, 
     }
 
     @Override
-    public BlenderRenderState createRenderState() {
+    public @NonNull BlenderRenderState createRenderState() {
         return new BlenderRenderState();
     }
 
     @Override
-    public AABB getRenderBoundingBox(BlenderBlockEntity blockEntity) {
+    public @NonNull AABB getRenderBoundingBox(BlenderBlockEntity blockEntity) {
         return new AABB(blockEntity.getBlockPos()).inflate(MODEL_PIXEL, 0, MODEL_PIXEL).expandTowards(0, 1, 0);
     }
 
     @Override
-    public void extractRenderState(BlenderBlockEntity blender, BlenderRenderState state, float partialTicks,
-                                   Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull BlenderBlockEntity blender, @NonNull BlenderRenderState state, float partialTicks,
+                                   @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blender, state, partialTicks, cameraPosition, breakProgress);
         state.facingRotation = 180 - blender.getBlockState().getValue(BlenderBlock.FACING).toYRot();
         state.pitcherColor = blender.getPitcherColor();
@@ -99,7 +100,7 @@ public class BlenderRenderer implements BlockEntityRenderer<BlenderBlockEntity, 
     }
 
     @Override
-    public void submit(BlenderRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(BlenderRenderState state, PoseStack pose, @NonNull SubmitNodeCollector collector, @NonNull CameraRenderState camera) {
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(state.facingRotation));

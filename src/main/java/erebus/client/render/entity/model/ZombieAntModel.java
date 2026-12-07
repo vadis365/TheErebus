@@ -8,11 +8,6 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 
 public class ZombieAntModel extends EntityModel<ZombieAntRenderState> {
-    private final ModelPart Ab;
-    private final ModelPart AbF;
-    private final ModelPart AbSide;
-    private final ModelPart AbTop;
-    private final ModelPart AbBack;
     private final ModelPart Head1;
     private final ModelPart RightFrontLeg;
     private final ModelPart RightMidLeg;
@@ -20,21 +15,9 @@ public class ZombieAntModel extends EntityModel<ZombieAntRenderState> {
     private final ModelPart LeftFrontLeg;
     private final ModelPart LeftMidLeg;
     private final ModelPart LeftBackLeg;
-    public ModelPart root;
 
     public ZombieAntModel(ModelPart root) {
         super(root);
-        this.root = root;
-        root.getChild("Thx");
-        root.getChild("ThxTop");
-        root.getChild("ThxS");
-        root.getChild("Thx2Ab");
-        this.Ab = root.getChild("Ab");
-        this.AbF = root.getChild("AbF");
-        this.AbSide = root.getChild("AbSide");
-        this.AbTop = root.getChild("AbTop");
-        this.AbBack = root.getChild("AbBack");
-        root.getChild("Neck");
         this.Head1 = root.getChild("Head1");
         this.RightFrontLeg = root.getChild("RightFrontLeg");
         this.RightMidLeg = root.getChild("RightMidLeg");

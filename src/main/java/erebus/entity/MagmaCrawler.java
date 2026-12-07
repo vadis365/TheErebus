@@ -29,6 +29,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.NonNull;
 
 public class MagmaCrawler extends Monster {
     private static final EntityDataAccessor<Boolean> CEILING_ENABLED = SynchedEntityData.defineId(MagmaCrawler.class, EntityDataSerializers.BOOLEAN);
@@ -46,13 +47,13 @@ public class MagmaCrawler extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CEILING_ENABLED, true);
     }
 
     @Override
-    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+    public boolean isWithinMeleeAttackRange(@NonNull LivingEntity target) {
         return distanceToSqr(target) <= 4 + target.getBbWidth();
     }
 
@@ -102,12 +103,12 @@ public class MagmaCrawler extends Monster {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel level, Entity target) {
+    public boolean doHurtTarget(@NonNull ServerLevel level, @NonNull Entity target) {
         return hasLineOfSight(target) && super.doHurtTarget(level, target);
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return level.isEmptyBlock(blockPosition()) && level.getBlockState(blockPosition().above()).is(ModBlocks.GNEISS);
     }
 
@@ -122,12 +123,12 @@ public class MagmaCrawler extends Monster {
     }
 
     @Override
-    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, @NonNull DamageSource source) {
         return false;
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(double y, boolean onGround, @NonNull BlockState state, @NonNull BlockPos pos) {
     }
 
     @Override
@@ -136,28 +137,28 @@ public class MagmaCrawler extends Monster {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected @NonNull SoundEvent getHurtSound(@NonNull DamageSource source) {
         return ModSounds.MAGMACRAWLER_HURT.get();
     }
 
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @NonNull SoundEvent getDeathSound() {
         return ModSounds.MAGMACRAWLER_DEATH.get();
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, BlockState state) {
+    protected void playStepSound(@NonNull BlockPos pos, @NonNull BlockState state) {
         playSound(SoundEvents.SPIDER_STEP, 0.15F, 1);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putBoolean("CeilingEnabled", entityData.get(CEILING_ENABLED));
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         setOnCeiling(input.getBooleanOr("CeilingEnabled", true));
     }

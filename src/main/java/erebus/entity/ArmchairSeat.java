@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public final class ArmchairSeat extends Entity {
@@ -39,7 +40,7 @@ public final class ArmchairSeat extends Entity {
     }
 
     @Override
-    protected void positionRider(Entity passenger, MoveFunction move) {
+    protected void positionRider(@NonNull Entity passenger, MoveFunction move) {
         move.accept(passenger, getX(), getY(), getZ());
     }
 
@@ -56,7 +57,7 @@ public final class ArmchairSeat extends Entity {
     }
 
     @Override
-    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+    public @NonNull Vec3 getDismountLocationForPassenger(@NonNull LivingEntity passenger) {
         if (level() instanceof ServerLevel server && chair != null) {
             var facing = chair.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
             var exit = ErebusSpawn.findArmchairExit(server, chair.getBlockPos(), facing);
@@ -66,11 +67,11 @@ public final class ArmchairSeat extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float amount) {
         return false;
     }
 

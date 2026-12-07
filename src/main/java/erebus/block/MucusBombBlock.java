@@ -39,7 +39,7 @@ public final class MucusBombBlock extends TntBlock {
     }
 
     @Override
-    public boolean onCaughtFire(@NonNull BlockState state, Level level, @NonNull BlockPos pos, @Nullable Direction face, @Nullable LivingEntity igniter) {
+    public boolean onCaughtFire(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @Nullable Direction face, @Nullable LivingEntity igniter) {
         if (!(level instanceof ServerLevel server) || !server.getGameRules().get(GameRules.TNT_EXPLODES)) return false;
         var bomb = create(level, pos);
         if (!level.addFreshEntity(bomb)) return false;

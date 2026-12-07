@@ -28,6 +28,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 
 public class MidgeSwarm extends Monster {
     public MidgeSwarm(EntityType<? extends Monster> type, Level level) {
@@ -62,7 +63,7 @@ public class MidgeSwarm extends Monster {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 0.5, true) {
             @Override
-            protected boolean canPerformAttack(LivingEntity target) {
+            protected boolean canPerformAttack(@NonNull LivingEntity target) {
                 return isTimeToAttack() && mob.distanceToSqr(target) <= 4 + target.getBbWidth() && mob.getSensing().hasLineOfSight(target);
             }
         });
@@ -79,7 +80,7 @@ public class MidgeSwarm extends Monster {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected @NonNull PathNavigation createNavigation(@NonNull Level level) {
         return new FlyingPathNavigation(this, level);
     }
 
@@ -91,7 +92,7 @@ public class MidgeSwarm extends Monster {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel level, Entity target) {
+    public boolean doHurtTarget(@NonNull ServerLevel level, @NonNull Entity target) {
         if (!hasLineOfSight(target) || !super.doHurtTarget(level, target)) return false;
         int duration = switch (level.getDifficulty()) {
             case NORMAL -> 160;
@@ -104,7 +105,7 @@ public class MidgeSwarm extends Monster {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return validHabitat(level, blockPosition(), random);
     }
 
@@ -129,17 +130,17 @@ public class MidgeSwarm extends Monster {
     }
 
     @Override
-    protected MovementEmission getMovementEmission() {
+    protected @NonNull MovementEmission getMovementEmission() {
         return MovementEmission.NONE;
     }
 
     @Override
-    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, @NonNull DamageSource source) {
         return false;
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(double y, boolean onGround, @NonNull BlockState state, @NonNull BlockPos pos) {
     }
 
     @Override
@@ -158,12 +159,12 @@ public class MidgeSwarm extends Monster {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected @NonNull SoundEvent getHurtSound(@NonNull DamageSource source) {
         return ModSounds.FLY_HURT.get();
     }
 
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @NonNull SoundEvent getDeathSound() {
         return ModSounds.SQUISH.get();
     }
 }

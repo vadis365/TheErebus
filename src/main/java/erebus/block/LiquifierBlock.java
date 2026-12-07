@@ -70,7 +70,7 @@ public class LiquifierBlock extends HorizontalDirectionalBlock implements Entity
     }
 
     @Override
-    public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public @NonNull InteractionResult useItemOn(@NonNull ItemStack stack, @NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hit) {
         if (hand == InteractionHand.MAIN_HAND && !FluidJarBlock.isFluidContainer(stack)
                 && FluidJarBlock.isFluidContainer(player.getOffhandItem())) return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;

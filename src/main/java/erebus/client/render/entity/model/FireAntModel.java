@@ -9,67 +9,25 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class FireAntModel extends EntityModel<FireAntRenderState> {
-    private final ModelPart Thx, ThxTop, ThxS, ThxToAb;
-    private final ModelPart Ab, AbF, AbSide, AbTop, AbBack;
-    private final ModelPart Neck;
-    private final ModelPart HeadA, HeadB, RMandibleA, RMandibleB, LMandibleA, LMandibleB, Eyes, AntLS, AntLE, AntRS, AntRE;
-    private final ModelPart LBLA, LBLB, LBLC, LBLD;
-    private final ModelPart LMLA, LMLB, LMLC, LMLD;
-    private final ModelPart LFLA, LFLB, LFLC, LFLD;
-    private final ModelPart RFLA, RFLB, RFLC, RFLD;
-    private final ModelPart RMLA, RMLB, RMLC, RMLD;
-    private final ModelPart RBLA, RBLB, RBLC, RBLD;
-    public ModelPart root;
+    private final ModelPart HeadA;
+    private final ModelPart LBLA;
+    private final ModelPart LMLA;
+    private final ModelPart LFLA;
+    private final ModelPart RFLA;
+    private final ModelPart RMLA;
+    private final ModelPart RBLA;
     public FireAntModel(ModelPart root) {
         super(root);
-        this.root = root;
-        this.Thx = root.getChild("Thx");
-        this.ThxTop = root.getChild("ThxTop");
-        this.ThxS = root.getChild("ThxS");
-        this.ThxToAb = root.getChild("ThxToAb");
-        this.Ab = root.getChild("Ab");
-        this.AbF = root.getChild("AbF");
-        this.AbSide = root.getChild("AbSide");
-        this.AbTop = root.getChild("AbTop");
-        this.AbBack = root.getChild("AbBack");
-        this.Neck = root.getChild("Neck");
         this.HeadA = root.getChild("HeadA");
-        this.HeadB = HeadA.getChild("HeadB");
-        this.RMandibleA = HeadA.getChild("RMandibleA");
-        this.RMandibleB = HeadA.getChild("RMandibleB");
-        this.LMandibleA = HeadA.getChild("LMandibleA");
-        this.LMandibleB = HeadA.getChild("LMandibleB");
-        this.Eyes = HeadA.getChild("Eyes");
-        this.AntLS = HeadA.getChild("AntLS");
-        this.AntLE = HeadA.getChild("AntLE");
-        this.AntRS = HeadA.getChild("AntRS");
-        this.AntRE = HeadA.getChild("AntRE");
         this.LBLA = root.getChild("LBLA");
-        this.LBLB = LBLA.getChild("LBLB");
-        this.LBLC = LBLA.getChild("LBLC");
-        this.LBLD = LBLA.getChild("LBLD");
         this.LMLA = root.getChild("LMLA");
-        this.LMLB = LMLA.getChild("LMLB");
-        this.LMLC = LMLA.getChild("LMLC");
-        this.LMLD = LMLA.getChild("LMLD");
         this.LFLA = root.getChild("LFLA");
-        this.LFLB = LFLA.getChild("LFLB");
-        this.LFLC = LFLA.getChild("LFLC");
-        this.LFLD = LFLA.getChild("LFLD");
         this.RFLA = root.getChild("RFLA");
-        this.RFLB = RFLA.getChild("RFLB");
-        this.RFLC = RFLA.getChild("RFLC");
-        this.RFLD = RFLA.getChild("RFLD");
         this.RMLA = root.getChild("RMLA");
-        this.RMLB = RMLA.getChild("RMLB");
-        this.RMLC = RMLA.getChild("RMLC");
-        this.RMLD = RMLA.getChild("RMLD");
         this.RBLA = root.getChild("RBLA");
-        this.RBLB = RBLA.getChild("RBLB");
-        this.RBLC = RBLA.getChild("RBLC");
-        this.RBLD = RBLA.getChild("RBLD");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -133,7 +91,7 @@ public class FireAntModel extends EntityModel<FireAntRenderState> {
     }
 
     @Override
-    public void setupAnim(FireAntRenderState state) {
+    public void setupAnim(@NonNull FireAntRenderState state) {
         super.setupAnim(state);
         HeadA.yRot += state.yRot * ((float) Math.PI / 180);
         HeadA.xRot += state.xRot * ((float) Math.PI / 180);

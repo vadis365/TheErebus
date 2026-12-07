@@ -26,6 +26,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.UUID;
+import org.jspecify.annotations.NonNull;
 
 public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implements MenuProvider {
     private boolean extending;
@@ -152,7 +153,7 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
     }
 
     @Override
-    public void saveAdditional(ValueOutput output) {
+    public void saveAdditional(@NonNull ValueOutput output) {
         super.saveAdditional(output);
         output.putBoolean("extending", extending);
         if (deployedLength > 0) {
@@ -164,7 +165,7 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
     }
 
     @Override
-    public void loadAdditional(ValueInput input) {
+    public void loadAdditional(@NonNull ValueInput input) {
         super.loadAdditional(input);
         extending = input.getBooleanOr("extending", false);
         deployedLength = Math.max(0, input.getIntOr("deployed_length", 0));
@@ -177,7 +178,7 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(@NonNull Player player) {
         return Container.stillValidBlockEntity(this, player);
     }
 
@@ -187,27 +188,27 @@ public class BambooExtenderBlockEntity extends BlockEntityInventoryHelper implem
     }
 
     @Override
-    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
+    public boolean canPlaceItemThroughFace(int slot, @NonNull ItemStack stack, Direction side) {
         return canPlaceItem(slot, stack);
     }
 
     @Override
-    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+    public boolean canTakeItemThroughFace(int slot, @NonNull ItemStack stack, @NonNull Direction side) {
         return true;
     }
 
     @Override
-    public ItemStack removeItemNoUpdate(int slot) {
+    public @NonNull ItemStack removeItemNoUpdate(int slot) {
         return ContainerHelper.takeItem(getItems(), slot);
     }
 
     @Override
-    public Component getDisplayName() {
+    public @NonNull Component getDisplayName() {
         return Component.translatable("erebus.container.bamboo_extender");
     }
 
     @Override
-    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+    public AbstractContainerMenu createMenu(int id, @NonNull Inventory inventory, @NonNull Player player) {
         return new BambooExtenderMenu(id, inventory, this);
     }
 }

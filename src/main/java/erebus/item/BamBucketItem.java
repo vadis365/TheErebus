@@ -90,7 +90,7 @@ public class BamBucketItem extends BucketItem {
     }
 
     @Override
-    public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType, FuelValues fuelValues) {
+    public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType, @NonNull FuelValues fuelValues) {
         if (stack.is(ModItems.FILLED_BAMBUCKET) && getContent(stack) == Fluids.LAVA) {
             return fuelValues.burnDuration(Items.LAVA_BUCKET.getDefaultInstance());
         }
@@ -104,7 +104,7 @@ public class BamBucketItem extends BucketItem {
     }
 
     @Override
-    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
+    public @NonNull InteractionResult interactLivingEntity(ItemStack stack, @NonNull Player player, @NonNull LivingEntity target, @NonNull InteractionHand hand) {
         if (!stack.is(ModItems.BAMBUCKET) || !(target instanceof AbstractCow cow) || cow.isBaby())
             return InteractionResult.PASS;
         if (!player.level().isClientSide()) {
@@ -117,19 +117,19 @@ public class BamBucketItem extends BucketItem {
     }
 
     @Override
-    public int getUseDuration(ItemStack stack, LivingEntity user) {
+    public int getUseDuration(@NonNull ItemStack stack, @NonNull LivingEntity user) {
         var drink = drink(getContent(stack));
         return drink != null ? drink.consumeTicks() : super.getUseDuration(stack, user);
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+    public @NonNull ItemUseAnimation getUseAnimation(@NonNull ItemStack stack) {
         var drink = drink(getContent(stack));
         return drink != null ? drink.animation() : super.getUseAnimation(stack);
     }
 
     @Override
-    public void onUseTick(Level level, LivingEntity user, ItemStack stack, int ticksRemaining) {
+    public void onUseTick(@NonNull Level level, @NonNull LivingEntity user, @NonNull ItemStack stack, int ticksRemaining) {
         var drink = drink(getContent(stack));
         if (drink != null && drink.shouldEmitParticlesAndSounds(ticksRemaining)) {
             drink.emitParticlesAndSounds(user.getRandom(), user, stack, 5);
@@ -137,7 +137,7 @@ public class BamBucketItem extends BucketItem {
     }
 
     @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
+    public @NonNull ItemStack finishUsingItem(@NonNull ItemStack stack, @NonNull Level level, @NonNull LivingEntity user) {
         var fluid = getContent(stack);
         var drink = drink(fluid);
         if (drink == null) return super.finishUsingItem(stack, level, user);
@@ -149,14 +149,14 @@ public class BamBucketItem extends BucketItem {
     }
 
     @Override
-    public Component getName(ItemStack stack) {
+    public @NonNull Component getName(ItemStack stack) {
         var fluid = FluidResource.of(stack.get(ModDataComponents.BAMBUCKET_FLUID));
         return fluid.isEmpty() ? super.getName(stack)
                 : Component.translatable(getDescriptionId(), fluid.getHoverName());
     }
 
     @Override
-    public boolean emptyContents(@Nullable LivingEntity user, Level level, BlockPos pos,
+    public boolean emptyContents(@Nullable LivingEntity user, @NonNull Level level, @NonNull BlockPos pos,
                                  @Nullable BlockHitResult hit, @Nullable ItemStack stack) {
         if (getContent() == Fluids.EMPTY && stack != null && stack.is(ModItems.FILLED_BAMBUCKET)) {
             var fluid = getContent(stack);

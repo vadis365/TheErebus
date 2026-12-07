@@ -14,6 +14,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public class SiloTankBlockEntity extends BlockEntityInventoryHelper implements MenuProvider {
 
@@ -58,7 +59,7 @@ public class SiloTankBlockEntity extends BlockEntityInventoryHelper implements M
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(@NonNull Player player) {
         return isComplete() && level == player.level() && level.getBlockEntity(worldPosition) == this
                 && player.distanceToSqr(worldPosition.getCenter()) <= 64;
     }

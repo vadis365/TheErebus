@@ -8,6 +8,7 @@ import erebus.entity.FireAnt;
 import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class FireAntRenderer extends ClimbingMobRenderer<FireAnt, FireAntRenderState, FireAntModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/fire_ant.png");
@@ -17,17 +18,17 @@ public class FireAntRenderer extends ClimbingMobRenderer<FireAnt, FireAntRenderS
     }
 
     @Override
-    public FireAntRenderState createRenderState() {
+    public @NonNull FireAntRenderState createRenderState() {
         return new FireAntRenderState();
     }
 
     @Override
-    protected void scale(FireAntRenderState state, PoseStack pose) {
+    protected void scale(@NonNull FireAntRenderState state, PoseStack pose) {
         pose.scale(0.5F, 0.5F, 0.5F);
     }
 
     @Override
-    public Identifier getTextureLocation(FireAntRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull FireAntRenderState state) {
         return TEXTURE;
     }
 }

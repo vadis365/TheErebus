@@ -51,12 +51,12 @@ public class BotFlySpawnerBlock extends ErebusSpawnerBlock {
      * Adds the TYPE property to the block state definition.
      */
     @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    protected @NonNull BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(TYPE, state.getValue(TYPE).transform(rotation::rotate));
     }
 
     @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
+    protected @NonNull BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(TYPE, state.getValue(TYPE).transform(mirror::mirror));
     }
 
@@ -90,8 +90,8 @@ public class BotFlySpawnerBlock extends ErebusSpawnerBlock {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
-                                     Direction direction, BlockPos neighborPos, BlockState neighbor, RandomSource random) {
+    protected @NonNull BlockState updateShape(BlockState state, @NonNull LevelReader level, @NonNull ScheduledTickAccess ticks, @NonNull BlockPos pos,
+                                     @NonNull Direction direction, @NonNull BlockPos neighborPos, @NonNull BlockState neighbor, @NonNull RandomSource random) {
         if (direction == state.getValue(TYPE).supportDirection() && !state.canSurvive(level, pos)) {
             return Blocks.AIR.defaultBlockState();
         }
@@ -134,7 +134,7 @@ public class BotFlySpawnerBlock extends ErebusSpawnerBlock {
         }
 
         @Override
-        public String getSerializedName() {
+        public @NonNull String getSerializedName() {
             return name().toLowerCase(Locale.ROOT);
         }
 

@@ -18,6 +18,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
 import java.util.List;
+import org.jspecify.annotations.NonNull;
 
 public class LiquifierMenu extends AbstractContainerMenu {
     public final FluidStacksResourceHandler tank;
@@ -42,7 +43,7 @@ public class LiquifierMenu extends AbstractContainerMenu {
         addDataSlots(data);
         addSlot(new Slot(inventory, 0, 36, 36) {
             @Override
-            public boolean mayPlace(ItemStack stack) {
+            public boolean mayPlace(@NonNull ItemStack stack) {
                 return stack.is(ModItems.HONEY_DRIP);
             }
         });
@@ -54,12 +55,12 @@ public class LiquifierMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(@NonNull Player player) {
         return inventory.stillValid(player);
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(@NonNull Player player) {
         super.removed(player);
         inventory.stopOpen(player);
     }
@@ -71,7 +72,7 @@ public class LiquifierMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int index) {
+    public @NonNull ItemStack quickMoveStack(@NonNull Player player, int index) {
         if (index < 0 || index >= slots.size() || !stillValid(player)) return ItemStack.EMPTY;
         Slot slot = slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;

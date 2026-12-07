@@ -9,20 +9,18 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class UmberGolemModel extends EntityModel<UmberGolemRenderState> {
     private final ModelPart HeadTop, HeadMain, HeadFront, HeadBottom, EyeR, EyeL;
-    private final ModelPart MandibleR1, MandibleR2, MandibleL1, MandibleL2, Neck;
-    private final ModelPart BodyTop, BodyMid, BodyMain, BodyBack;
-    private final ModelPart ArmR1, ArmR2, ArmR3, PincerR1, PincerROuter, PincerRInner;
-    private final ModelPart ArmL1, ArmL2, ArmL3, PincerL1, PincerLOuter, PincerLInner;
-    private final ModelPart LegR1, LegR2, FootR, FootRFront, ToeROuter1, ToeROuter2, ToeRInner1, ToeRInner2, FootRBack, ToeRBack1, ToeRBack2;
-    private final ModelPart LegL1, LegL2, FootL, FootLFront, ToeLOuter1, ToeLOuter2, ToeLInner1, ToeLInner2, FootLBack, ToeLBack1, ToeLBack2;
-    public ModelPart root;
+    private final ModelPart MandibleR1, MandibleR2, MandibleL1, MandibleL2;
+    private final ModelPart ArmR1;
+    private final ModelPart ArmL1;
+    private final ModelPart LegR1, LegR2, FootR;
+    private final ModelPart LegL1, LegL2, FootL;
 
     public UmberGolemModel(ModelPart root) {
         super(root);
-        this.root = root;
         this.HeadTop = root.getChild("HeadTop");
         this.HeadMain = root.getChild("HeadMain");
         this.HeadFront = root.getChild("HeadFront");
@@ -33,49 +31,18 @@ public class UmberGolemModel extends EntityModel<UmberGolemRenderState> {
         this.MandibleR2 = root.getChild("MandibleR2");
         this.MandibleL1 = root.getChild("MandibleL1");
         this.MandibleL2 = root.getChild("MandibleL2");
-        this.Neck = root.getChild("Neck");
-        this.BodyTop = root.getChild("BodyTop");
-        this.BodyMid = root.getChild("BodyMid");
-        this.BodyMain = root.getChild("BodyMain");
-        this.BodyBack = root.getChild("BodyBack");
 
         this.ArmR1 = root.getChild("ArmR1");
-        this.ArmR2 = ArmR1.getChild("ArmR2");
-        this.ArmR3 = ArmR1.getChild("ArmR3");
-        this.PincerR1 = ArmR1.getChild("PincerR1");
-        this.PincerROuter = ArmR1.getChild("PincerROuter");
-        this.PincerRInner = ArmR1.getChild("PincerRInner");
 
         this.ArmL1 = root.getChild("ArmL1");
-        this.ArmL2 = ArmL1.getChild("ArmL2");
-        this.ArmL3 = ArmL1.getChild("ArmL3");
-        this.PincerL1 = ArmL1.getChild("PincerL1");
-        this.PincerLOuter = ArmL1.getChild("PincerLOuter");
-        this.PincerLInner = ArmL1.getChild("PincerLInner");
 
         this.LegR1 = root.getChild("LegR1");
         this.LegR2 = LegR1.getChild("LegR2");
         this.FootR = root.getChild("FootR");
-        this.FootRFront = FootR.getChild("FootRFront");
-        this.ToeROuter1 = FootR.getChild("ToeROuter1");
-        this.ToeROuter2 = FootR.getChild("ToeROuter2");
-        this.ToeRInner1 = FootR.getChild("ToeRInner1");
-        this.ToeRInner2 = FootR.getChild("ToeRInner2");
-        this.FootRBack = FootR.getChild("FootRBack");
-        this.ToeRBack1 = FootR.getChild("ToeRBack1");
-        this.ToeRBack2 = FootR.getChild("ToeRBack2");
 
         this.LegL1 = root.getChild("LegL1");
         this.LegL2 = LegL1.getChild("LegL2");
         this.FootL = root.getChild("FootL");
-        this.FootLFront = FootL.getChild("FootLFront");
-        this.ToeLOuter1 = FootL.getChild("ToeLOuter1");
-        this.ToeLOuter2 = FootL.getChild("ToeLOuter2");
-        this.ToeLInner1 = FootL.getChild("ToeLInner1");
-        this.ToeLInner2 = FootL.getChild("ToeLInner2");
-        this.FootLBack = FootL.getChild("FootLBack");
-        this.ToeLBack1 = FootL.getChild("ToeLBack1");
-        this.ToeLBack2 = FootL.getChild("ToeLBack2");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -143,7 +110,7 @@ public class UmberGolemModel extends EntityModel<UmberGolemRenderState> {
     }
 
     @Override
-    public void setupAnim(UmberGolemRenderState state) {
+    public void setupAnim(@NonNull UmberGolemRenderState state) {
         super.setupAnim(state);
         float movcos1 = Mth.cos(state.walkAnimationPos * 0.7F) * 0.3F * state.walkAnimationSpeed;
         float movsin1 = Mth.sin(state.walkAnimationPos * 0.7F) * 1.2F * state.walkAnimationSpeed;

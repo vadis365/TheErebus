@@ -238,20 +238,20 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
     }
 
     @Override
-    public void onTransfer(int slot, int amount, TransactionContext transaction) {
+    public void onTransfer(int slot, int amount, @NonNull TransactionContext transaction) {
         inventoryChanges.updateSnapshots(transaction);
     }
 
     public WorldlyContainerWrapper itemHandler(Direction side) {
         return new WorldlyContainerWrapper(this, side) {
             @Override
-            public long getCapacityAsLong(int slot, ItemResource resource) {
+            public long getCapacityAsLong(int slot, @NonNull ItemResource resource) {
                 return slot < 3 ? Math.min(1, super.getCapacityAsLong(slot, resource))
                         : super.getCapacityAsLong(slot, resource);
             }
 
             @Override
-            public int insert(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            public int insert(int slot, @NonNull ItemResource resource, int amount, @NonNull TransactionContext transaction) {
                 if (slot < 3) {
                     if (!getItem(slot).isEmpty()) return 0;
                     amount = Math.min(1, amount);
@@ -260,14 +260,14 @@ public class OfferingAltarBlockEntity extends BlockEntityInventoryHelper {
             }
 
             @Override
-            public int extract(int slot, ItemResource resource, int amount, TransactionContext transaction) {
+            public int extract(int slot, @NonNull ItemResource resource, int amount, @NonNull TransactionContext transaction) {
                 return slot == 3 ? super.extract(slot, resource, amount, transaction) : 0;
             }
         };
     }
 
     @Override
-    public ItemStack removeItem(int slot, int count) {
+    public @NonNull ItemStack removeItem(int slot, int count) {
         var removed = super.removeItem(slot, count);
         if (!removed.isEmpty()) updateBlockWhenChanged();
         return removed;

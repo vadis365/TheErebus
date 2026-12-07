@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class HoneyCombMenu extends AbstractContainerMenu {
     private static final int numRows = 3;
@@ -46,7 +47,7 @@ public class HoneyCombMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public ItemStack quickMoveStack(@Nonnull Player player, int slotIndex) {
+    public @NonNull ItemStack quickMoveStack(@Nonnull Player player, int slotIndex) {
         ItemStack is = ItemStack.EMPTY;
         if (slotIndex < 0 || slotIndex >= slots.size() || !stillValid(player)) return ItemStack.EMPTY;
         Slot slot = slots.get(slotIndex);
@@ -71,7 +72,7 @@ public class HoneyCombMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(@NonNull Player player) {
         super.removed(player);
         honey_comb.stopOpen(player);
     }

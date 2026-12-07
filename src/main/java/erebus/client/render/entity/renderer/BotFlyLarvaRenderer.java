@@ -27,7 +27,7 @@ public class BotFlyLarvaRenderer extends MobRenderer<BotFlyLarva, BotFlyLarvaRen
     }
 
     @Override
-    public void submit(BotFlyLarvaRenderState state, @NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, @NonNull CameraRenderState camera) {
+    public void submit(@NonNull BotFlyLarvaRenderState state, @NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, @NonNull CameraRenderState camera) {
         boolean isTranslucentToPlayer = !isBodyVisible(state) && !state.isInvisibleToPlayer;
         int overlay = getOverlayCoords(state, getWhiteOverlayProgress(state));
         int colour = isTranslucentToPlayer ? 654311423 : -1;
@@ -58,18 +58,18 @@ public class BotFlyLarvaRenderer extends MobRenderer<BotFlyLarva, BotFlyLarvaRen
     }
 
     @Override
-    public BotFlyLarvaRenderState createRenderState() {
+    public @NonNull BotFlyLarvaRenderState createRenderState() {
         return new BotFlyLarvaRenderState();
     }
 
     @Override
-    public void extractRenderState(BotFlyLarva entity, BotFlyLarvaRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull BotFlyLarva entity, @NonNull BotFlyLarvaRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.parasiteCount = entity.getParasiteCount();
     }
 
     @Override
-    protected @Nullable RenderType getRenderType(BotFlyLarvaRenderState state, boolean isBodyVisible, boolean forceTransparent, boolean appearGlowing) {
+    protected @Nullable RenderType getRenderType(@NonNull BotFlyLarvaRenderState state, boolean isBodyVisible, boolean forceTransparent, boolean appearGlowing) {
         if (!forceTransparent)
             return RenderTypes.entityTranslucentEmissive(getTextureLocation(state));
         else if (isBodyVisible)
@@ -84,7 +84,7 @@ public class BotFlyLarvaRenderer extends MobRenderer<BotFlyLarva, BotFlyLarvaRen
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(BotFlyLarvaRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull BotFlyLarvaRenderState state) {
         return TEXTURE;
     }
 }

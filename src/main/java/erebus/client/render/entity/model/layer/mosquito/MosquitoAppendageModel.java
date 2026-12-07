@@ -11,26 +11,8 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 
 public class MosquitoAppendageModel extends EntityModel<MosquitoRenderState> {
 
-    public final ModelPart Tail;
-    public final ModelPart Head1;
-    public final ModelPart LegLeft1, LegLeft2, LegLeft3;
-    public final ModelPart LegRight1, LegRight2, LegRight3;
-    public final ModelPart ArmLeft1, ArmLeft2, ArmRight1, ArmRight2;
-
     public MosquitoAppendageModel(ModelPart root) {
         super(root);
-        this.Tail = root.getChild("Tail");
-        this.Head1 = root.getChild("Head1");
-        this.LegLeft1 = root.getChild("LegLeft1");
-        this.LegLeft2 = root.getChild("LegLeft2");
-        this.LegLeft3 = root.getChild("LegLeft3");
-        this.LegRight1 = root.getChild("LegRight1");
-        this.LegRight2 = root.getChild("LegRight2");
-        this.LegRight3 = root.getChild("LegRight3");
-        this.ArmLeft1 = root.getChild("ArmLeft1");
-        this.ArmLeft2 = root.getChild("ArmLeft2");
-        this.ArmRight1 = root.getChild("ArmRight1");
-        this.ArmRight2 = root.getChild("ArmRight2");
     }
 
     public static LayerDefinition createBodyLayer() {

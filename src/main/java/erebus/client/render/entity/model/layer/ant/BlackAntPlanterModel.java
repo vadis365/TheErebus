@@ -5,11 +5,9 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import org.jspecify.annotations.NonNull;
 
 public class BlackAntPlanterModel extends EntityModel<BlackAntRenderState> {
-    private final ModelPart LeftPack;
-    private final ModelPart StrapPack;
-    private final ModelPart RightPack;
 
     private final ModelPart HatTop;
     private final ModelPart HatBrimF;
@@ -19,9 +17,6 @@ public class BlackAntPlanterModel extends EntityModel<BlackAntRenderState> {
 
     public BlackAntPlanterModel(ModelPart root) {
         super(root);
-        LeftPack = root.getChild("LeftPack");
-        StrapPack = root.getChild("StrapPack");
-        RightPack = root.getChild("RightPack");
 
         HatTop = root.getChild("HatTop");
         HatBrimF = root.getChild("HatBrimF");
@@ -48,7 +43,7 @@ public class BlackAntPlanterModel extends EntityModel<BlackAntRenderState> {
     }
 
     @Override
-    public void setupAnim(BlackAntRenderState state) {
+    public void setupAnim(@NonNull BlackAntRenderState state) {
         super.setupAnim(state);
         HatTop.yRot = HatBrimF.yRot = HatBrimL.yRot = HatBrimMain.yRot = HatBrimR.yRot = state.yRot / (180F / (float) Math.PI);
         HatTop.xRot = HatBrimF.xRot = HatBrimL.xRot = HatBrimMain.xRot = HatBrimR.xRot = state.xRot / (180F / (float) Math.PI) - 1F + 0.5F;

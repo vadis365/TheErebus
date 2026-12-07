@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.crafting.display.ForFluidStacks;
+import org.jspecify.annotations.NonNull;
 
 final class BlendingCategory extends AbstractRecipeCategory<RecipeHolder<SmoothieRecipe>> {
     BlendingCategory(IGuiHelper gui) {
@@ -21,7 +22,7 @@ final class BlendingCategory extends AbstractRecipeCategory<RecipeHolder<Smoothi
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<SmoothieRecipe> holder, IFocusGroup focuses) {
+    public void setRecipe(@NonNull IRecipeLayoutBuilder builder, RecipeHolder<SmoothieRecipe> holder, @NonNull IFocusGroup focuses) {
         var recipe = holder.value();
         var fluids = recipe.getFluidIngredients();
         for (int index = 0; index < fluids.size(); index++) {
@@ -43,7 +44,7 @@ final class BlendingCategory extends AbstractRecipeCategory<RecipeHolder<Smoothi
     }
 
     @Override
-    public void createRecipeExtras(IRecipeExtrasBuilder builder, RecipeHolder<SmoothieRecipe> holder, IFocusGroup focuses) {
+    public void createRecipeExtras(IRecipeExtrasBuilder builder, @NonNull RecipeHolder<SmoothieRecipe> holder, @NonNull IFocusGroup focuses) {
         builder.addRecipePlusSignWidget().setPosition(43, 16);
         builder.addAnimatedRecipeArrowWidget(BlenderBlockEntity.BLEND_TICKS).setPosition(118, 15)
                 .setTooltip(Component.translatable("gui.jei.category.smelting.time.seconds", BlenderBlockEntity.BLEND_TICKS / 20.0F));

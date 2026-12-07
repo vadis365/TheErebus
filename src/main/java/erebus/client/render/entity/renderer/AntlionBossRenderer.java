@@ -9,6 +9,7 @@ import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class AntlionBossRenderer extends MobRenderer<AntlionBoss, AntlionBossRenderState, AntlionBossModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/antlion_overlord.png");
@@ -18,7 +19,7 @@ public class AntlionBossRenderer extends MobRenderer<AntlionBoss, AntlionBossRen
     }
 
     @Override
-    public void extractRenderState(AntlionBoss entity, AntlionBossRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull AntlionBoss entity, @NonNull AntlionBossRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.blam = entity.getBlam();
         state.overlordDeathTicks = entity.getDeathTicks();
@@ -31,12 +32,12 @@ public class AntlionBossRenderer extends MobRenderer<AntlionBoss, AntlionBossRen
     }
 
     @Override
-    public AntlionBossRenderState createRenderState() {
+    public @NonNull AntlionBossRenderState createRenderState() {
         return new AntlionBossRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(AntlionBossRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull AntlionBossRenderState state) {
         return TEXTURE;
     }
 }

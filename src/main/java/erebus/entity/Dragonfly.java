@@ -220,7 +220,7 @@ public class Dragonfly extends Monster {
     }
 
     @Override
-    protected Component getTypeName() {
+    protected @NonNull Component getTypeName() {
         return getSkin() == 0 ? Component.translatable("entity.erebus.ender_dragonfly") : super.getTypeName();
     }
 
@@ -243,7 +243,7 @@ public class Dragonfly extends Monster {
     }
 
     @Override
-    public void playerTouch(Player player) {
+    public void playerTouch(@NonNull Player player) {
         super.playerTouch(player);
         if (level().isClientSide() || !Config.dragonflyGrab || !isAlive() || !player.isAlive()
                 || player.isCreative() || player.isSpectator() || player.isPassenger() || captured() || getDropped()
@@ -271,14 +271,14 @@ public class Dragonfly extends Monster {
     }
 
     @Override
-    public void positionRider(Entity passenger, Entity.MoveFunction move) {
+    public void positionRider(@NonNull Entity passenger, Entity.@NonNull MoveFunction move) {
         if (!hasPassenger(passenger)) return;
         double angle = Math.toRadians(yBodyRot);
         move.accept(passenger, getX() - Math.sin(angle) * 0.6, getY() - passenger.getBbHeight(), getZ() + Math.cos(angle) * 0.6);
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+    public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float damage) {
         if (!super.hurtServer(level, source, damage)) return false;
         if (captured()) releasePassenger();
         return true;

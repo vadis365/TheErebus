@@ -9,57 +9,18 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class PondSkaterModel extends EntityModel<PondSkaterRenderState> {
-    private final ModelPart proboscis1, proboscis2, proboscis3;
-    private final ModelPart leftAnt1, leftAnt2, rightAnt1, rightAnt2;
-    private final ModelPart leftEye, rightEye, head;
-    private final ModelPart leftLegFront1, leftLegFront2, rightLegFront1, rightLegFront2;
-    private final ModelPart bodyLower, bodyTop;
-    private final ModelPart leftLegMid1, leftLegMid2, leftLegMid3, leftLegMid4;
-    private final ModelPart rightLegMid1, rightLegMid2, rightLegMid3, rightLegMid4;
-    private final ModelPart leftLegBack1, leftLegBack2, leftLegBack3, leftLegBack4;
-    private final ModelPart rightLegBack1, rightLegBack2, rightLegBack3, rightLegBack4;
-    private final ModelPart bum1, bum2;
-    public ModelPart root;
+    private final ModelPart leftLegMid3, leftLegMid4;
+    private final ModelPart rightLegMid3, rightLegMid4;
 
     public PondSkaterModel(ModelPart root) {
         super(root);
-        this.root = root;
-        this.proboscis1 = root.getChild("proboscis1");
-        this.proboscis2 = root.getChild("proboscis2");
-        this.proboscis3 = root.getChild("proboscis3");
-        this.leftAnt1 = root.getChild("leftAnt1");
-        this.leftAnt2 = root.getChild("leftAnt2");
-        this.rightAnt1 = root.getChild("rightAnt1");
-        this.rightAnt2 = root.getChild("rightAnt2");
-        this.leftEye = root.getChild("leftEye");
-        this.rightEye = root.getChild("rightEye");
-        this.head = root.getChild("head");
-        this.leftLegFront1 = root.getChild("leftLegFront1");
-        this.leftLegFront2 = root.getChild("leftLegFront2");
-        this.rightLegFront1 = root.getChild("rightLegFront1");
-        this.rightLegFront2 = root.getChild("rightLegFront2");
-        this.bodyLower = root.getChild("bodyLower");
-        this.bodyTop = root.getChild("bodyTop");
-        this.leftLegMid1 = root.getChild("leftLegMid1");
-        this.leftLegMid2 = root.getChild("leftLegMid2");
         this.leftLegMid3 = root.getChild("leftLegMid3");
         this.leftLegMid4 = root.getChild("leftLegMid4");
-        this.rightLegMid1 = root.getChild("rightLegMid1");
-        this.rightLegMid2 = root.getChild("rightLegMid2");
         this.rightLegMid3 = root.getChild("rightLegMid3");
         this.rightLegMid4 = root.getChild("rightLegMid4");
-        this.leftLegBack1 = root.getChild("leftLegBack1");
-        this.leftLegBack2 = root.getChild("leftLegBack2");
-        this.leftLegBack3 = root.getChild("leftLegBack3");
-        this.leftLegBack4 = root.getChild("leftLegBack4");
-        this.rightLegBack1 = root.getChild("rightLegBack1");
-        this.rightLegBack2 = root.getChild("rightLegBack2");
-        this.rightLegBack3 = root.getChild("rightLegBack3");
-        this.rightLegBack4 = root.getChild("rightLegBack4");
-        this.bum1 = root.getChild("bum1");
-        this.bum2 = root.getChild("bum2");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -105,7 +66,7 @@ public class PondSkaterModel extends EntityModel<PondSkaterRenderState> {
     }
 
     @Override
-    public void setupAnim(PondSkaterRenderState state) {
+    public void setupAnim(@NonNull PondSkaterRenderState state) {
         super.setupAnim(state);
         float swing = Mth.cos(state.walkAnimationPos) * 0.5F * state.walkAnimationSpeed;
         rightLegMid3.yRot = -swing + 0.7853982F;

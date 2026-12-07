@@ -9,6 +9,7 @@ import erebus.entity.JumpingSpider;
 import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class JumpingSpiderRenderer extends ClimbingMobRenderer<JumpingSpider, JumpingSpiderRenderState, JumpingSpiderModel> {
     private static final Identifier[] TEXTURES = {Erebus.prefix("textures/entity/jumping_spider.png"), Erebus.prefix("textures/entity/jumping_spider_green.png"), Erebus.prefix("textures/entity/jumping_spider_red.png")};
@@ -18,23 +19,23 @@ public class JumpingSpiderRenderer extends ClimbingMobRenderer<JumpingSpider, Ju
     }
 
     @Override
-    public void extractRenderState(JumpingSpider entity, JumpingSpiderRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull JumpingSpider entity, @NonNull JumpingSpiderRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.skin = entity.getSkin();
     }
 
     @Override
-    public JumpingSpiderRenderState createRenderState() {
+    public @NonNull JumpingSpiderRenderState createRenderState() {
         return new JumpingSpiderRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(JumpingSpiderRenderState state) {
+    public @NonNull Identifier getTextureLocation(JumpingSpiderRenderState state) {
         return TEXTURES[state.skin];
     }
 
     @Override
-    protected void scale(JumpingSpiderRenderState state, PoseStack pose) {
+    protected void scale(@NonNull JumpingSpiderRenderState state, PoseStack pose) {
         pose.scale(0.7F, 0.7F, 0.7F);
     }
 }

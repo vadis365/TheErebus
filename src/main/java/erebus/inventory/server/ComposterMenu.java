@@ -14,6 +14,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nonnull;
+import org.jspecify.annotations.NonNull;
 
 public class ComposterMenu extends AbstractContainerMenu {
     public static final int DATA_MOULD_PROGRESS = 0;
@@ -37,19 +38,19 @@ public class ComposterMenu extends AbstractContainerMenu {
 
         addSlot(new Slot(container, 0, 56, 17) {
             @Override
-            public boolean mayPlace(ItemStack stack) {
+            public boolean mayPlace(@NonNull ItemStack stack) {
                 return stack.is(ModItemTags.COMPOSTABLE);
             }
         });
         addSlot(new Slot(container, 1, 56, 53) {
             @Override
-            public boolean mayPlace(ItemStack stack) {
+            public boolean mayPlace(@NonNull ItemStack stack) {
                 return ComposterBlockEntity.getMouldUseTime(stack) > 0;
             }
         });
         addSlot(new Slot(container, 2, 116, 35) {
             @Override
-            public boolean mayPlace(ItemStack stack) {
+            public boolean mayPlace(@NonNull ItemStack stack) {
                 return false;
             }
         });
@@ -63,7 +64,7 @@ public class ComposterMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(@NonNull Player player) {
         super.removed(player);
         container.stopOpen(player);
     }

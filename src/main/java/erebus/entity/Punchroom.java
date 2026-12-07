@@ -27,6 +27,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.EnumSet;
+import org.jspecify.annotations.NonNull;
 
 public class Punchroom extends Monster {
     public float squishAmount;
@@ -62,7 +63,7 @@ public class Punchroom extends Monster {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return true;
     }
 
@@ -77,13 +78,13 @@ public class Punchroom extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput output) {
+    public void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putBoolean("wasOnGround", wasOnGround);
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput input) {
+    public void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         wasOnGround = input.getBooleanOr("wasOnGround", false);
     }
@@ -120,7 +121,7 @@ public class Punchroom extends Monster {
     }
 
     @Override
-    public void playerTouch(Player player) {
+    public void playerTouch(@NonNull Player player) {
         super.playerTouch(player);
         if (!(level() instanceof ServerLevel server) || !isAlive() || !player.isAlive() || player.isCreative() || player.isSpectator()
                 || player.getBoundingBox().maxY < getBoundingBox().minY || player.getBoundingBox().minY > getBoundingBox().maxY) return;
@@ -141,12 +142,12 @@ public class Punchroom extends Monster {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
+    protected @NonNull SoundEvent getHurtSound(@NonNull DamageSource damageSourceIn) {
         return SoundEvents.SLIME_HURT;
     }
 
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @NonNull SoundEvent getDeathSound() {
         return SoundEvents.SLIME_DEATH;
     }
 
@@ -162,11 +163,11 @@ public class Punchroom extends Monster {
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(double y, boolean onGround, @NonNull BlockState state, @NonNull BlockPos pos) {
     }
 
     @Override
-    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, @NonNull DamageSource source) {
         return false;
     }
 

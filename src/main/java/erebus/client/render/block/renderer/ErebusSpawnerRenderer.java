@@ -27,12 +27,12 @@ public class ErebusSpawnerRenderer implements BlockEntityRenderer<ErebusSpawnerB
     }
 
     @Override
-    public ErebusSpawnerBlockEntityRenderState createRenderState() {
+    public @NonNull ErebusSpawnerBlockEntityRenderState createRenderState() {
         return new ErebusSpawnerBlockEntityRenderState();
     }
 
     @Override
-    public void extractRenderState(ErebusSpawnerBlockEntity entity, ErebusSpawnerBlockEntityRenderState state, float partialTicks, @NonNull Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull ErebusSpawnerBlockEntity entity, @NonNull ErebusSpawnerBlockEntityRenderState state, float partialTicks, @NonNull Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(entity, state, partialTicks, camera, breakProgress);
         if (entity.getLevel() != null) {
             BaseSpawner spawner = entity.getSpawner();

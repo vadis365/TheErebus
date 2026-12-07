@@ -26,6 +26,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -60,8 +61,8 @@ public class PreservedBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void onExplosionHit(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion,
-                                  BiConsumer<ItemStack, BlockPos> drops) {
+    protected void onExplosionHit(@NonNull BlockState state, ServerLevel level, @NonNull BlockPos pos, @NonNull Explosion explosion,
+                                  @NonNull BiConsumer<ItemStack, BlockPos> drops) {
         ItemStack specimen = level.getBlockEntity(pos) instanceof PreservedBlockEntity preserved && preserved.hasSpecimen()
                 ? preserved.preservedItem() : ItemStack.EMPTY;
         super.onExplosionHit(state, level, pos, explosion, drops);

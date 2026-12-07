@@ -9,46 +9,16 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class TarantulaModel<S extends TarantulaRenderState> extends EntityModel<S> {
-    private final ModelPart Body, RearEnd, Head;
-    private final ModelPart Left_Fang, Right_Fang, Left_Pincerthing, Right_Pincerthing;
-    private final ModelPart Left_Spinneret, Right_Spinneret;
+    private final ModelPart Head;
     private final ModelPart Leg1, LegE1, Leg2, LegE2, Leg3, LegE3, Leg4, LegE4;
     private final ModelPart Leg1F, LegEF1, Leg2F, LegEF2, Leg3F, LegEF3, Leg4F, LegEF4;
-    // Normal Legs
-    private final float Pair1Z = 1.4F;
-    private final float Pair2Z = 1F;
-    private final float Pair3Z = 1.2F;
-    private final float Pair4Z = 1F;
-    private final float Pair1Y = 0.8F;
-    private final float Pair2Y = 0.5F;
-    private final float Pair3Y = 0.3F;
-    private final float Pair4Y = 0.6F;
-    // Extension Legs
-    private final float PairE1Z = 0.3F;
-    private final float PairE2Z = 1.3F;
-    private final float PairE3Z = 1.8F;
-    private final float PairE4Z = 1.2F;
-    private final float PairE1Y = 1.4F;
-    private final float PairE2Y = 0.5F;
-    private final float PairE3Y = 0.3F;
-    private final float PairE4Y = 0.6F;
-    private final float legSpeed = 1.1F;
-    public ModelPart root;
 
     public TarantulaModel(ModelPart root) {
         super(root);
-        this.root = root;
-        this.Body = root.getChild("Body");
-        this.RearEnd = root.getChild("RearEnd");
         this.Head = root.getChild("Head");
-        this.Left_Fang = Head.getChild("Left_Fang");
-        this.Right_Fang = Head.getChild("Right_Fang");
-        this.Left_Pincerthing = Head.getChild("Left_Pincerthing");
-        this.Right_Pincerthing = Head.getChild("Right_Pincerthing");
-        this.Left_Spinneret = root.getChild("Left_Spinneret");
-        this.Right_Spinneret = root.getChild("Right_Spinneret");
 
         this.Leg1 = root.getChild("Leg1");
         this.LegE1 = Leg1.getChild("LegE1");
@@ -113,11 +83,33 @@ public class TarantulaModel<S extends TarantulaRenderState> extends EntityModel<
     }
 
     @Override
-    public void setupAnim(S state) {
+    public void setupAnim(@NonNull S state) {
         super.setupAnim(state);
 
         Head.yRot = state.yRot / (180F / (float) Math.PI);
         Head.xRot = state.xRot / (180F / (float) Math.PI);
+
+        // Normal legs
+        final float pair1Z = 1.4F;
+        final float pair2Z = 1F;
+        final float pair3Z = 1.2F;
+        final float pair4Z = 1F;
+        final float pair1Y = 0.8F;
+        final float pair2Y = 0.5F;
+        final float pair3Y = 0.3F;
+        final float pair4Y = 0.6F;
+
+        // Leg extensions
+        final float pairE1Z = 0.3F;
+        final float pairE2Z = 1.3F;
+        final float pairE3Z = 1.8F;
+        final float pairE4Z = 1.2F;
+        final float pairE1Y = 1.4F;
+        final float pairE2Y = 0.5F;
+        final float pairE3Y = 0.3F;
+        final float pairE4Y = 0.6F;
+
+        final float legSpeed = 1.1F;
 
         float varY = Mth.sin(state.walkAnimationPos * legSpeed) * 1.4F * state.walkAnimationSpeed;
         float varZ = Mth.abs(Mth.cos(state.walkAnimationPos * legSpeed)) * 0.8F * state.walkAnimationSpeed;
@@ -125,44 +117,44 @@ public class TarantulaModel<S extends TarantulaRenderState> extends EntityModel<
         float varEY = 0;
         float varEZ = 0;
 
-        Leg1.zRot = -Pair1Z + varZ;
-        Leg2.zRot = -Pair2Z + varZ;
-        Leg3.zRot = -Pair3Z + varZ;
-        Leg4.zRot = -Pair4Z + varZ;
+        Leg1.zRot = -pair1Z + varZ;
+        Leg2.zRot = -pair2Z + varZ;
+        Leg3.zRot = -pair3Z + varZ;
+        Leg4.zRot = -pair4Z + varZ;
 
-        Leg1F.zRot = Pair1Z - varZ;
-        Leg2F.zRot = Pair2Z - varZ;
-        Leg3F.zRot = Pair3Z - varZ;
-        Leg4F.zRot = Pair4Z - varZ;
+        Leg1F.zRot = pair1Z - varZ;
+        Leg2F.zRot = pair2Z - varZ;
+        Leg3F.zRot = pair3Z - varZ;
+        Leg4F.zRot = pair4Z - varZ;
 
-        Leg1.yRot = Pair1Y + varY;
-        Leg2.yRot = Pair2Y - varY;
-        Leg3.yRot = -Pair3Y + varY;
-        Leg4.yRot = -Pair4Y - varY;
+        Leg1.yRot = pair1Y + varY;
+        Leg2.yRot = pair2Y - varY;
+        Leg3.yRot = -pair3Y + varY;
+        Leg4.yRot = -pair4Y - varY;
 
-        Leg1F.yRot = -Pair1Y + varY;
-        Leg2F.yRot = -Pair2Y - varY;
-        Leg3F.yRot = Pair3Y + varY;
-        Leg4F.yRot = Pair4Y - varY;
+        Leg1F.yRot = -pair1Y + varY;
+        Leg2F.yRot = -pair2Y - varY;
+        Leg3F.yRot = pair3Y + varY;
+        Leg4F.yRot = pair4Y - varY;
 
-        LegE1.zRot = PairE1Z + varEZ;
-        LegE2.zRot = PairE2Z + varEZ;
-        LegE3.zRot = PairE3Z + varEZ;
-        LegE4.zRot = PairE4Z + varEZ;
+        LegE1.zRot = pairE1Z + varEZ;
+        LegE2.zRot = pairE2Z + varEZ;
+        LegE3.zRot = pairE3Z + varEZ;
+        LegE4.zRot = pairE4Z + varEZ;
 
-        LegEF1.zRot = -PairE1Z + varEZ;
-        LegEF2.zRot = -PairE2Z + varEZ;
-        LegEF3.zRot = -PairE3Z + varEZ;
-        LegEF4.zRot = -PairE4Z + varEZ;
+        LegEF1.zRot = -pairE1Z + varEZ;
+        LegEF2.zRot = -pairE2Z + varEZ;
+        LegEF3.zRot = -pairE3Z + varEZ;
+        LegEF4.zRot = -pairE4Z + varEZ;
 
-        LegE1.yRot = PairE1Y + varEY;
-        LegE2.yRot = PairE2Y + varEY;
-        LegE3.yRot = -PairE3Y + varEY;
-        LegE4.yRot = -PairE4Y + varEY;
+        LegE1.yRot = pairE1Y + varEY;
+        LegE2.yRot = pairE2Y + varEY;
+        LegE3.yRot = -pairE3Y + varEY;
+        LegE4.yRot = -pairE4Y + varEY;
 
-        LegEF1.yRot = -PairE1Y + varEY;
-        LegEF2.yRot = -PairE2Y + varEY;
-        LegEF3.yRot = PairE3Y + varEY;
-        LegEF4.yRot = PairE4Y + varEY;
+        LegEF1.yRot = -pairE1Y + varEY;
+        LegEF2.yRot = -pairE2Y + varEY;
+        LegEF3.yRot = pairE3Y + varEY;
+        LegEF4.yRot = pairE4Y + varEY;
     }
 }

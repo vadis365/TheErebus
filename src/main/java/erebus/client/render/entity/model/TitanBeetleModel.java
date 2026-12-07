@@ -9,13 +9,10 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class TitanBeetleModel extends EntityModel<TitanBeetleRenderState> {
-    private final ModelPart Thx, ThxS;
-    private final ModelPart Ab, AbSide, AbBack;
-    private final ModelPart HeadMain, Eyes, HeadTop, HeadFront, Neck;
-    private final ModelPart LMandible1, LMandible2, RMandible1, RMandible2;
-    private final ModelPart AntLE, AntRE, AntLB, AntRB;
+    private final ModelPart HeadMain;
     private final ModelPart LBL1;
     private final ModelPart LML1;
     private final ModelPart LFL1;
@@ -26,25 +23,8 @@ public class TitanBeetleModel extends EntityModel<TitanBeetleRenderState> {
 
     public TitanBeetleModel(ModelPart root) {
         super(root);
-        this.Thx = root.getChild("Thx");
-        this.ThxS = root.getChild("ThxS");
-        this.Ab = root.getChild("Ab");
-        this.AbSide = root.getChild("AbSide");
-        this.AbBack = root.getChild("AbBack");
-        this.Neck = root.getChild("Neck");
 
         this.HeadMain = root.getChild("HeadMain");
-        this.Eyes = HeadMain.getChild("Eyes");
-        this.HeadTop = HeadMain.getChild("HeadTop");
-        this.HeadFront = HeadMain.getChild("HeadFront");
-        this.LMandible1 = HeadMain.getChild("LMandible1");
-        this.LMandible2 = HeadMain.getChild("LMandible2");
-        this.RMandible1 = HeadMain.getChild("RMandible1");
-        this.RMandible2 = HeadMain.getChild("RMandible2");
-        this.AntLE = HeadMain.getChild("AntLE");
-        this.AntRE = HeadMain.getChild("AntRE");
-        this.AntLB = HeadMain.getChild("AntLB");
-        this.AntRB = HeadMain.getChild("AntRB");
 
         this.LBL1 = root.getChild("LBL1");
 
@@ -135,7 +115,7 @@ public class TitanBeetleModel extends EntityModel<TitanBeetleRenderState> {
     }
 
     @Override
-    public void setupAnim(TitanBeetleRenderState state) {
+    public void setupAnim(@NonNull TitanBeetleRenderState state) {
         super.setupAnim(state);
         Lid.visible = Body.visible = Lock.visible = state.hasChest || state.hasEnderChest;
         scaleCargo(Lid);

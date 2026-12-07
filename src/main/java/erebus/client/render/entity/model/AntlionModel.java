@@ -21,11 +21,9 @@ public class AntlionModel<S extends AntlionRenderState> extends EntityModel<S> {
     private final ModelPart MandL1;
     private final ModelPart MandL2;
     private final ModelPart MandL3;
-    public ModelPart root;
 
     public AntlionModel(ModelPart root) {
         super(root);
-        this.root = root;
         this.Head = root.getChild("Head");
         this.MandR1 = Head.getChild("MandR1");
         this.MandR2 = Head.getChild("MandR2");
@@ -34,8 +32,6 @@ public class AntlionModel<S extends AntlionRenderState> extends EntityModel<S> {
         this.MandL2 = Head.getChild("MandL2");
         this.MandL3 = Head.getChild("MandL3");
         this.Neck1 = root.getChild("Neck1");
-        root.getChild("Neck2");
-        root.getChild("Thorax");
         this.LeftFrontLeg = root.getChild("LeftFrontLeg");
         this.LeftMidLeg = root.getChild("LeftMidLeg");
         this.LeftBackLeg = root.getChild("LeftBackLeg");

@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.jspecify.annotations.NonNull;
 
 public record OfferingAltarNBTPacket(int xPos, int yPos, int zPos, CompoundTag nbt) implements CustomPacketPayload {
     public static final Type<OfferingAltarNBTPacket> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Erebus.MODID, "offering_altar_nbt"));
@@ -39,7 +40,7 @@ public record OfferingAltarNBTPacket(int xPos, int yPos, int zPos, CompoundTag n
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public @NonNull Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 }

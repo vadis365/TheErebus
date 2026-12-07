@@ -20,17 +20,17 @@ public class BombardierBeetleRenderer extends MobRenderer<BombardierBeetle, Bomb
     }
 
     @Override
-    protected void scale(BombardierBeetleRenderState state, PoseStack matrix) {
+    protected void scale(@NonNull BombardierBeetleRenderState state, PoseStack matrix) {
         matrix.scale(1.5F, 1.5F, 1.5F);
     }
 
     @Override
-    public BombardierBeetleRenderState createRenderState() {
+    public @NonNull BombardierBeetleRenderState createRenderState() {
         return new BombardierBeetleRenderState();
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(BombardierBeetleRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull BombardierBeetleRenderState state) {
         return TEXTURE;
     }
 }

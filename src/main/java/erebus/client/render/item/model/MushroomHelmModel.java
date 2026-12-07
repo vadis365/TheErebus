@@ -8,6 +8,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import org.jspecify.annotations.NonNull;
 
 public class MushroomHelmModel extends EntityModel<HumanoidRenderState> {
 
@@ -79,6 +80,6 @@ public class MushroomHelmModel extends EntityModel<HumanoidRenderState> {
     }
 
     @Override
-    public void setupAnim(HumanoidRenderState state) {
+    public void setupAnim(@NonNull HumanoidRenderState state) {
     }
 }

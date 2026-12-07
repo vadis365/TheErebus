@@ -19,22 +19,22 @@ public class ZombieAntSoldierRenderer extends MobRenderer<ZombieAntSoldier, Sold
     }
 
     @Override
-    public SoldierAntRenderState createRenderState() {
+    public @NonNull SoldierAntRenderState createRenderState() {
         return new SoldierAntRenderState();
     }
 
     @Override
-    public void extractRenderState(ZombieAntSoldier entity, SoldierAntRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull ZombieAntSoldier entity, @NonNull SoldierAntRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
     }
 
     @Override
-    protected void scale(SoldierAntRenderState state, PoseStack matrix) {
+    protected void scale(@NonNull SoldierAntRenderState state, PoseStack matrix) {
         matrix.scale(1.125F, 1.125F, 1.125F);
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(SoldierAntRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull SoldierAntRenderState state) {
         return TEXTURE;
     }
 }

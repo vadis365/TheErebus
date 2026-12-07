@@ -19,13 +19,13 @@ public class TarantulaRenderer extends ClimbingMobRenderer<Tarantula, TarantulaR
     }
 
     @Override
-    public void extractRenderState(Tarantula entity, TarantulaRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Tarantula entity, @NonNull TarantulaRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.skin = entity.getSkin();
     }
 
     @Override
-    public TarantulaRenderState createRenderState() {
+    public @NonNull TarantulaRenderState createRenderState() {
         return new TarantulaRenderState();
     }
 

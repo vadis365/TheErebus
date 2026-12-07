@@ -20,12 +20,12 @@ public class PunchroomRenderer extends MobRenderer<Punchroom, PunchroomRenderSta
     }
 
     @Override
-    public PunchroomRenderState createRenderState() {
+    public @NonNull PunchroomRenderState createRenderState() {
         return new PunchroomRenderState();
     }
 
     @Override
-    public void extractRenderState(Punchroom entity, PunchroomRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Punchroom entity, @NonNull PunchroomRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.hasCustomName = entity.hasCustomName();
         state.name = entity.getCustomName();

@@ -7,6 +7,7 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Legacy midge geometry, repeated in five independently moving swarm members.
@@ -62,7 +63,7 @@ public class MidgeSwarmModel extends EntityModel<MidgeSwarmRenderState> {
     }
 
     @Override
-    public void setupAnim(MidgeSwarmRenderState state) {
+    public void setupAnim(@NonNull MidgeSwarmRenderState state) {
         super.setupAnim(state);
         float drift = (float) Math.sin(state.ageInTicks * 0.25F) * 4;
         float flap = (float) Math.sin(state.ageInTicks * 1.2F) * 0.5F;

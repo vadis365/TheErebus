@@ -9,6 +9,7 @@ import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class WoodlouseRenderer extends MobRenderer<Woodlouse, WoodlouseRenderState, WoodlouseModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/woodlouse.png");
@@ -18,22 +19,22 @@ public class WoodlouseRenderer extends MobRenderer<Woodlouse, WoodlouseRenderSta
     }
 
     @Override
-    protected void scale(WoodlouseRenderState state, PoseStack pose) {
+    protected void scale(@NonNull WoodlouseRenderState state, PoseStack pose) {
         pose.scale(0.3F, 0.3F, 0.3F);
     }
 
     @Override
-    public void extractRenderState(Woodlouse entity, WoodlouseRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Woodlouse entity, @NonNull WoodlouseRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
     }
 
     @Override
-    public WoodlouseRenderState createRenderState() {
+    public @NonNull WoodlouseRenderState createRenderState() {
         return new WoodlouseRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(WoodlouseRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull WoodlouseRenderState state) {
         return TEXTURE;
     }
 }

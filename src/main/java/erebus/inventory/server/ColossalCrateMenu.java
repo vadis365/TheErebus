@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public class ColossalCrateMenu extends AbstractContainerMenu {
@@ -29,7 +30,7 @@ public class ColossalCrateMenu extends AbstractContainerMenu {
         for (int slot = 0; slot < 72; slot++) {
             addSlot(new Slot(visible, slot, 8 + slot % 12 * 18, 18 + slot / 12 * 18) {
                 @Override
-                public boolean mayPlace(ItemStack stack) {
+                public boolean mayPlace(@NonNull ItemStack stack) {
                     return stack.canFitInsideContainerItems();
                 }
             });
@@ -61,7 +62,7 @@ public class ColossalCrateMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int index) {
+    public @NonNull ItemStack quickMoveStack(@NonNull Player player, int index) {
         if (!stillValid(player) || index < 0 || index >= slots.size()) return ItemStack.EMPTY;
         var slot = slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;
@@ -90,22 +91,22 @@ public class ColossalCrateMenu extends AbstractContainerMenu {
         }
 
         @Override
-        public ItemStack getItem(int slot) {
+        public @NonNull ItemStack getItem(int slot) {
             return inventory.getItem(globalSlot(slot));
         }
 
         @Override
-        public ItemStack removeItem(int slot, int count) {
+        public @NonNull ItemStack removeItem(int slot, int count) {
             return inventory.removeItem(globalSlot(slot), count);
         }
 
         @Override
-        public ItemStack removeItemNoUpdate(int slot) {
+        public @NonNull ItemStack removeItemNoUpdate(int slot) {
             return inventory.removeItemNoUpdate(globalSlot(slot));
         }
 
         @Override
-        public void setItem(int slot, ItemStack stack) {
+        public void setItem(int slot, @NonNull ItemStack stack) {
             inventory.setItem(globalSlot(slot), stack);
         }
 
@@ -115,7 +116,7 @@ public class ColossalCrateMenu extends AbstractContainerMenu {
         }
 
         @Override
-        public boolean stillValid(Player player) {
+        public boolean stillValid(@NonNull Player player) {
             return ColossalCrateMenu.this.stillValid(player);
         }
 

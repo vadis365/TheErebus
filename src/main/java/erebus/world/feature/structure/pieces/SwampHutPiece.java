@@ -28,6 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import org.jspecify.annotations.NonNull;
 
 public class SwampHutPiece extends ScatteredFeaturePiece implements TerrainCheckedPiece, PieceBeardifierModifier {
 
@@ -90,22 +91,23 @@ public class SwampHutPiece extends ScatteredFeaturePiece implements TerrainCheck
     }
 
     @Override
-    public BoundingBox getBeardifierBox() {
+    public @NonNull BoundingBox getBeardifierBox() {
         return boundingBox;
     }
 
     @Override
-    public TerrainAdjustment getTerrainAdjustment() {
+    public @NonNull TerrainAdjustment getTerrainAdjustment() {
         return adaptTerrain ? TerrainAdjustment.BEARD_THIN : TerrainAdjustment.NONE;
     }
 
+    @SuppressWarnings("removal")
     @Override
     public int getGroundLevelDelta() {
         return 0;
     }
 
     @Override
-    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+    protected void addAdditionalSaveData(@NonNull StructurePieceSerializationContext context, @NonNull CompoundTag tag) {
         super.addAdditionalSaveData(context, tag);
         tag.putLong("LayoutSeed", layoutSeed);
         tag.putBoolean("AdaptTerrain", adaptTerrain);
@@ -123,8 +125,8 @@ public class SwampHutPiece extends ScatteredFeaturePiece implements TerrainCheck
     }
 
     @Override
-    public synchronized void postProcess(WorldGenLevel level, StructureManager manager, ChunkGenerator generator,
-                                         RandomSource random, BoundingBox clip, ChunkPos chunk, BlockPos ignored) {
+    public synchronized void postProcess(@NonNull WorldGenLevel level, @NonNull StructureManager manager, @NonNull ChunkGenerator generator,
+                                         @NonNull RandomSource random, @NonNull BoundingBox clip, @NonNull ChunkPos chunk, @NonNull BlockPos ignored) {
         if (rejected) return;
         if (!validated) {
             boolean valid = adaptTerrain

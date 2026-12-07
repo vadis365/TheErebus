@@ -9,6 +9,7 @@ import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class StagBeetleRenderer extends MobRenderer<StagBeetle, StagBeetleRenderState, StagBeetleModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/stag_beetle.png");
@@ -18,7 +19,7 @@ public class StagBeetleRenderer extends MobRenderer<StagBeetle, StagBeetleRender
     }
 
     @Override
-    public void extractRenderState(StagBeetle entity, StagBeetleRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull StagBeetle entity, @NonNull StagBeetleRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.saddled = entity.hasSaddle();
         state.digging = entity.getJawTicks() > 0;
@@ -27,17 +28,17 @@ public class StagBeetleRenderer extends MobRenderer<StagBeetle, StagBeetleRender
     }
 
     @Override
-    public StagBeetleRenderState createRenderState() {
+    public @NonNull StagBeetleRenderState createRenderState() {
         return new StagBeetleRenderState();
     }
 
     @Override
-    protected void scale(StagBeetleRenderState state, PoseStack pose) {
+    protected void scale(@NonNull StagBeetleRenderState state, PoseStack pose) {
         pose.scale(1.2F, 1.2F, 1.2F);
     }
 
     @Override
-    public Identifier getTextureLocation(StagBeetleRenderState state) {
+    public @NonNull Identifier getTextureLocation(StagBeetleRenderState state) {
         return state.saddled ? Erebus.prefix("textures/entity/stag_beetle_kit.png") : TEXTURE;
     }
 }

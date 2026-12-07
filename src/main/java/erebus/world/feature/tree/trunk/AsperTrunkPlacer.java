@@ -49,7 +49,7 @@ public class AsperTrunkPlacer extends TrunkPlacer {
     }
 
     @Override
-    public @NonNull List<FoliagePlacer.FoliageAttachment> placeTrunk(@NonNull WorldGenLevel level, @NonNull BiConsumer<BlockPos, BlockState> trunkSetter, RandomSource random, int treeHeight, @NonNull BlockPos origin, @NonNull TreeConfiguration config) {
+    public @NonNull List<FoliagePlacer.FoliageAttachment> placeTrunk(@NonNull WorldGenLevel level, @NonNull BiConsumer<BlockPos, BlockState> trunkSetter, @NonNull RandomSource random, int treeHeight, @NonNull BlockPos origin, @NonNull TreeConfiguration config) {
         if (treeHeight < 1 || level.isOutsideBuildHeight(origin.below())) return List.of();
         var soil = level.getBlockState(origin.below());
         if (soil != Blocks.DIRT.defaultBlockState()
@@ -99,7 +99,7 @@ public class AsperTrunkPlacer extends TrunkPlacer {
     }
 
     @Override
-    public boolean isFree(WorldGenLevel level, BlockPos pos) {
+    public boolean isFree(@NonNull WorldGenLevel level, @NonNull BlockPos pos) {
         return validTreePos(level, pos);
     }
 }

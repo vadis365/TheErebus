@@ -17,6 +17,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
 
 public class BambooPole extends Block implements EntityBlock {
     public static final MapCodec<BambooPole> CODEC = simpleCodec(BambooPole::new);
@@ -46,13 +47,13 @@ public class BambooPole extends Block implements EntityBlock {
 
     @Nonnull
     @Override
-    public VoxelShape getShape(BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos, @Nonnull CollisionContext context) {
+    public VoxelShape getShape(@NonNull BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos, @Nonnull CollisionContext context) {
         return NERD_POLE;
     }
 
     @Nonnull
     @Override
-    public VoxelShape getInteractionShape(BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos) {
+    public VoxelShape getInteractionShape(@NonNull BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos) {
         return NERD_POLE;
     }
 

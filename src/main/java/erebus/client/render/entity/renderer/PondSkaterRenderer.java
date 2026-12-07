@@ -9,6 +9,7 @@ import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class PondSkaterRenderer extends MobRenderer<PondSkater, PondSkaterRenderState, PondSkaterModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/pond_skater.png");
@@ -18,22 +19,22 @@ public class PondSkaterRenderer extends MobRenderer<PondSkater, PondSkaterRender
     }
 
     @Override
-    public void extractRenderState(PondSkater entity, PondSkaterRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull PondSkater entity, @NonNull PondSkaterRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
     }
 
     @Override
-    public PondSkaterRenderState createRenderState() {
+    public @NonNull PondSkaterRenderState createRenderState() {
         return new PondSkaterRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(PondSkaterRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull PondSkaterRenderState state) {
         return TEXTURE;
     }
 
     @Override
-    protected void scale(PondSkaterRenderState state, PoseStack pose) {
+    protected void scale(@NonNull PondSkaterRenderState state, PoseStack pose) {
         pose.scale(0.5F, 0.5F, 0.5F);
         pose.translate(0, -0.5F, 0);
     }

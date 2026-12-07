@@ -96,7 +96,7 @@ public class BaobabTrunkPlacer extends TrunkPlacer {
     }
 
     @Override
-    public boolean isFree(WorldGenLevel level, BlockPos pos) {
+    public boolean isFree(@NonNull WorldGenLevel level, @NonNull BlockPos pos) {
         return validTreePos(level, pos);
     }
 

@@ -47,7 +47,7 @@ public class ErebusPortalBlock extends Block implements Portal, EntityBlock {
     }
 
     @Override
-    public ErebusPortalBlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    public ErebusPortalBlockEntity newBlockEntity(@NonNull BlockPos pos, @NonNull BlockState state) {
         return new ErebusPortalBlockEntity(pos, state);
     }
 

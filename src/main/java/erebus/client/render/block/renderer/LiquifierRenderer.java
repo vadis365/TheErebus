@@ -41,7 +41,7 @@ public class LiquifierRenderer implements BlockEntityRenderer<LiquifierBlockEnti
 
 
     @Override
-    public void submit(LiquifierBlockEntityRenderState renderState, PoseStack pose, @NonNull SubmitNodeCollector submitNodeCollector, @NonNull CameraRenderState cameraRenderState) {
+    public void submit(LiquifierBlockEntityRenderState renderState, @NonNull PoseStack pose, @NonNull SubmitNodeCollector submitNodeCollector, @NonNull CameraRenderState cameraRenderState) {
         SpriteId sprite = Sheets.BLOCKS_MAPPER.apply(TEXTURE);
 
         if (!renderState.tankResource.isEmpty() && renderState.tankAmount > 0) {
@@ -83,12 +83,12 @@ public class LiquifierRenderer implements BlockEntityRenderer<LiquifierBlockEnti
     }
 
     @Override
-    public LiquifierBlockEntityRenderState createRenderState() {
+    public @NonNull LiquifierBlockEntityRenderState createRenderState() {
         return new LiquifierBlockEntityRenderState();
     }
 
     @Override
-    public void extractRenderState(LiquifierBlockEntity blockEntity, LiquifierBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull LiquifierBlockEntity blockEntity, @NonNull LiquifierBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.facingRotation = blockEntity.getBlockState().getValue(LiquifierBlock.FACING).toYRot();
         state.animationRotation = Mth.lerp(partialTicks, blockEntity.prevAnimationTicks, blockEntity.animationTicks);

@@ -50,7 +50,7 @@ public class UmberGolemStatueSpecialRenderer implements NoDataSpecialModelRender
         }
 
         @Override
-        public MapCodec<Unbaked> type() {
+        public @NonNull MapCodec<Unbaked> type() {
             return MAP_CODEC;
         }
     }

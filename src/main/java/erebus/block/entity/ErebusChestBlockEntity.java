@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public class ErebusChestBlockEntity extends ChestBlockEntity {
 
@@ -28,7 +29,7 @@ public class ErebusChestBlockEntity extends ChestBlockEntity {
     }
 
     @Override
-    protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+    protected @NonNull AbstractContainerMenu createMenu(int id, @NonNull Inventory inventory) {
         if (getBlockState().is(ModBlocks.CHEST_PETRIFIED.get())) {
             return new ChestMenu(MenuType.GENERIC_9x4, id, inventory, this, 4);
         }

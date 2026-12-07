@@ -35,12 +35,12 @@ public class BlockOfBonesRenderer implements BlockEntityRenderer<BlockOfBonesBlo
     }
 
     @Override
-    public BlockOfBonesBlockEntityRenderState createRenderState() {
+    public @NonNull BlockOfBonesBlockEntityRenderState createRenderState() {
         return new BlockOfBonesBlockEntityRenderState();
     }
 
     @Override
-    public void extractRenderState(BlockOfBonesBlockEntity blockEntity, BlockOfBonesBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull BlockOfBonesBlockEntity blockEntity, @NonNull BlockOfBonesBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.facing = blockEntity.getBlockState().getValue(BlockOfBonesBlock.FACING);
         state.nametag = blockEntity.displayName;

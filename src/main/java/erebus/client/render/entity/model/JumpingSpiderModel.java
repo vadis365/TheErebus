@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class JumpingSpiderModel extends EntityModel<JumpingSpiderRenderState> {
     private static final float HIP_ROLL = 35.0F * Mth.DEG_TO_RAD;
@@ -98,7 +99,7 @@ public class JumpingSpiderModel extends EntityModel<JumpingSpiderRenderState> {
     }
 
     @Override
-    public void setupAnim(JumpingSpiderRenderState state) {
+    public void setupAnim(@NonNull JumpingSpiderRenderState state) {
         super.setupAnim(state);
         float cycle = Mth.cos(state.walkAnimationPos * 1.75F) * state.walkAnimationSpeed;
         float swing = cycle * 0.4F;

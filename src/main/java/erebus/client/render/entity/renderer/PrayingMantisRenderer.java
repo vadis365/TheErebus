@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class PrayingMantisRenderer extends MobRenderer<PrayingMantis, PrayingMantisRenderState, PrayingMantisModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/praying_mantis.png");
@@ -19,7 +20,7 @@ public class PrayingMantisRenderer extends MobRenderer<PrayingMantis, PrayingMan
     }
 
     @Override
-    public void extractRenderState(PrayingMantis entity, PrayingMantisRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull PrayingMantis entity, @NonNull PrayingMantisRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.camouflageAlpha = entity.getCamouflageAlpha();
         state.walkingPose = entity.usesWalkingPose();
@@ -31,19 +32,19 @@ public class PrayingMantisRenderer extends MobRenderer<PrayingMantis, PrayingMan
     }
 
     @Override
-    protected RenderType getRenderType(PrayingMantisRenderState state,
+    protected RenderType getRenderType(@NonNull PrayingMantisRenderState state,
                                        boolean bodyVisible, boolean forceTransparent, boolean glowing) {
         if (bodyVisible) return RenderTypes.entityTranslucent(getTextureLocation(state));
         return super.getRenderType(state, bodyVisible, forceTransparent, glowing);
     }
 
     @Override
-    public PrayingMantisRenderState createRenderState() {
+    public @NonNull PrayingMantisRenderState createRenderState() {
         return new PrayingMantisRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(PrayingMantisRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull PrayingMantisRenderState state) {
         return TEXTURE;
     }
 }

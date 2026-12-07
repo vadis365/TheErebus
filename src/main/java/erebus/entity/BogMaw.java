@@ -69,7 +69,7 @@ public class BogMaw extends Monster {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel level, Entity target) {
+    public boolean doHurtTarget(@NonNull ServerLevel level, @NonNull Entity target) {
         if (!(target instanceof LivingEntity living) || !getSensing().hasLineOfSight(living)
                 || !living.hurtServer(level, damageSources().mobAttack(this), 4)) return false;
         living.addEffect(new MobEffectInstance(MobEffects.POISON, 50, 0), this);
@@ -100,7 +100,7 @@ public class BogMaw extends Monster {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return true;
     }
 
@@ -115,14 +115,14 @@ public class BogMaw extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput output) {
+    public void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putFloat("JawAngle", getJawAngle());
         output.putFloat("LeapRotation", getRotation());
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput input) {
+    public void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         setJawAngle(input.getFloatOr("JawAngle", 0));
         setRotation(input.getFloatOr("LeapRotation", 0));

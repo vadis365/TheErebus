@@ -9,6 +9,7 @@ import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class BloodSnailRenderer extends MobRenderer<BloodSnail, BloodSnailRenderState, BloodSnailModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/blood_snail.png");
@@ -18,17 +19,17 @@ public class BloodSnailRenderer extends MobRenderer<BloodSnail, BloodSnailRender
     }
 
     @Override
-    public BloodSnailRenderState createRenderState() {
+    public @NonNull BloodSnailRenderState createRenderState() {
         return new BloodSnailRenderState();
     }
 
     @Override
-    protected void scale(BloodSnailRenderState state, PoseStack pose) {
+    protected void scale(@NonNull BloodSnailRenderState state, PoseStack pose) {
         pose.scale(0.5F, 0.5F, 0.5F);
     }
 
     @Override
-    public Identifier getTextureLocation(BloodSnailRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull BloodSnailRenderState state) {
         return TEXTURE;
     }
 }

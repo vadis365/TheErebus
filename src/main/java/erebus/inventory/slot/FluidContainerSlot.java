@@ -5,6 +5,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.function.Predicate;
+import org.jspecify.annotations.NonNull;
 
 public class FluidContainerSlot extends Slot {
     private final Predicate<ItemStack> accepted;
@@ -15,7 +16,7 @@ public class FluidContainerSlot extends Slot {
     }
 
     @Override
-    public boolean mayPlace(ItemStack stack) {
+    public boolean mayPlace(@NonNull ItemStack stack) {
         return accepted.test(stack);
     }
 }

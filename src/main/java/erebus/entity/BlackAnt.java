@@ -421,7 +421,7 @@ public class BlackAnt extends Animal implements HasCustomInventoryScreen, MenuPr
     }
 
     @Override
-    protected void dropEquipment(ServerLevel level) {
+    protected void dropEquipment(@NonNull ServerLevel level) {
         super.dropEquipment(level);
         for (var player : level.players()) if (player.containerMenu instanceof BlackAntMenu menu && menu.isFor(this)) player.closeContainer();
         for (int slot : new int[]{TOOL_SLOT, INVENTORY_SLOT}) {

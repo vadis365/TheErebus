@@ -9,6 +9,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.NonNull;
 
 public class BabyTarantula extends Tarantula {
     public BabyTarantula(EntityType<? extends Monster> type, Level level) {
@@ -24,7 +25,7 @@ public class BabyTarantula extends Tarantula {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurtServer(@NonNull ServerLevel level, DamageSource source, float amount) {
         return !source.is(DamageTypes.IN_WALL) && super.hurtServer(level, source, amount);
     }
 

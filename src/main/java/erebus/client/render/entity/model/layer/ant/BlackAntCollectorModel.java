@@ -5,17 +5,12 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import org.jspecify.annotations.NonNull;
 
 public class BlackAntCollectorModel extends EntityModel<BlackAntRenderState> {
-    private final ModelPart LeftPack;
-    private final ModelPart StrapPack;
-    private final ModelPart RightPack;
 
     public BlackAntCollectorModel(ModelPart root) {
         super(root);
-        LeftPack = root.getChild("LeftPack");
-        StrapPack = root.getChild("StrapPack");
-        RightPack = root.getChild("RightPack");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -30,7 +25,7 @@ public class BlackAntCollectorModel extends EntityModel<BlackAntRenderState> {
     }
 
     @Override
-    public void setupAnim(BlackAntRenderState state) {
+    public void setupAnim(@NonNull BlackAntRenderState state) {
         super.setupAnim(state);
     }
 }

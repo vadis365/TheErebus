@@ -33,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
 import java.util.Optional;
+import org.jspecify.annotations.NonNull;
 
 public class Mosquito extends Monster {
     private static final EntityDataAccessor<Byte> BLOOD = SynchedEntityData.defineId(Mosquito.class, EntityDataSerializers.BYTE);
@@ -76,7 +77,7 @@ public class Mosquito extends Monster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder data) {
         super.defineSynchedData(data);
         data.define(BLOOD, (byte) 0);
         data.define(PLAYER_HOST, Optional.empty());
@@ -191,7 +192,7 @@ public class Mosquito extends Monster {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+    public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float damage) {
         if (!super.hurtServer(level, source, damage)) return false;
         if (source.getEntity() instanceof LivingEntity attacker && attacker != this) {
             if (getFeedingHost() == attacker) {
@@ -228,7 +229,7 @@ public class Mosquito extends Monster {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putByte("BloodLevel", (byte) getBloodConsumed());
         EntityReference.store(entityData.get(PLAYER_HOST).orElse(null), output, "PlayerHost");
@@ -237,7 +238,7 @@ public class Mosquito extends Monster {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         setBloodConsumed(input.getByteOr("BloodLevel", (byte) 0));
         entityData.set(PLAYER_HOST, Optional.ofNullable(EntityReference.readWithOldOwnerConversion(input, "PlayerHost", level())));
@@ -247,7 +248,7 @@ public class Mosquito extends Monster {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return hasWaterSurface(level, getBoundingBox());
     }
 
@@ -257,7 +258,7 @@ public class Mosquito extends Monster {
     }
 
     @Override
-    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, @NonNull DamageSource source) {
         return false;
     }
 
@@ -267,12 +268,12 @@ public class Mosquito extends Monster {
     }
 
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @NonNull SoundEvent getDeathSound() {
         return ModSounds.MOSQUITO_DEATH.get();
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected @NonNull SoundEvent getHurtSound(@NonNull DamageSource source) {
         return ModSounds.MOSQUITO_HIT.get();
     }
 

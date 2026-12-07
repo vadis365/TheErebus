@@ -11,6 +11,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public class BlackAntMenu extends AbstractContainerMenu {
@@ -34,7 +35,7 @@ public class BlackAntMenu extends AbstractContainerMenu {
         addSlot(new BlackAntSlot(inventory, 0, 26, 18));
         addSlot(new BlackAntSlot(inventory, 1, 80, 18, true) {
             @Override
-            public boolean mayPickup(Player player) {
+            public boolean mayPickup(@NonNull Player player) {
                 return false;
             }
         });
@@ -50,13 +51,13 @@ public class BlackAntMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(@NonNull Player player) {
         return entity == null || entity.isAlive() && entity.canManage(player) && entity.getInventory() == container
                 && player.level() == entity.level() && entity.distanceToSqr(player) <= 64;
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int index) {
+    public @NonNull ItemStack quickMoveStack(@NonNull Player player, int index) {
         if (index < 0 || index >= slots.size() || !stillValid(player)) return ItemStack.EMPTY;
         if (index == BlackAnt.CROP_ID_SLOT) {
             container.setItem(index, ItemStack.EMPTY);
@@ -78,13 +79,13 @@ public class BlackAntMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(@NonNull Player player) {
         super.removed(player);
         container.stopOpen(player);
     }
 
     @Override
-    public void clicked(int index, int button, ContainerInput input, Player player) {
+    public void clicked(int index, int button, @NonNull ContainerInput input, @NonNull Player player) {
         if (!stillValid(player)) return;
         if (index == BlackAnt.CROP_ID_SLOT) {
             if (input == ContainerInput.QUICK_MOVE) {

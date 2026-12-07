@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 
 public abstract class ClimbingMobRenderer<T extends Mob, S extends ClimbingRenderState, M extends EntityModel<? super S>>
         extends MobRenderer<T, S, M> {
@@ -17,7 +18,7 @@ public abstract class ClimbingMobRenderer<T extends Mob, S extends ClimbingRende
     }
 
     @Override
-    public void extractRenderState(T entity, S state, float partialTicks) {
+    public void extractRenderState(@NonNull T entity, @NonNull S state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         Direction surface = SurfaceClimbing.surface(entity);
         boolean attached = surface != Direction.DOWN && entity.isAlive() && !entity.onGround() && !state.isUpsideDown;
@@ -25,7 +26,7 @@ public abstract class ClimbingMobRenderer<T extends Mob, S extends ClimbingRende
     }
 
     @Override
-    protected void setupRotations(S state, PoseStack pose, float bodyYaw, float entityScale) {
+    protected void setupRotations(@NonNull S state, @NonNull PoseStack pose, float bodyYaw, float entityScale) {
         orientClimbingModel(state, pose, bodyYaw, entityScale);
         super.setupRotations(state, pose, bodyYaw, entityScale);
     }

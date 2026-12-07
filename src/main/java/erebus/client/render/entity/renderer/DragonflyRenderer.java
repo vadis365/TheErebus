@@ -27,18 +27,18 @@ public class DragonflyRenderer extends MobRenderer<Dragonfly, DragonflyRenderSta
     }
 
     @Override
-    protected void scale(DragonflyRenderState state, PoseStack matrix) {
+    protected void scale(@NonNull DragonflyRenderState state, PoseStack matrix) {
         matrix.scale(1.0F, 1.0F, 1.0F);
         // Other sizes to be added
     }
 
     @Override
-    public DragonflyRenderState createRenderState() {
+    public @NonNull DragonflyRenderState createRenderState() {
         return new DragonflyRenderState();
     }
 
     @Override
-    public void extractRenderState(Dragonfly entity, DragonflyRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Dragonfly entity, @NonNull DragonflyRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.skin = entity.getSkin();
         float smoothedTicks = entity.prevAnimationTicks + (entity.animationTicks - entity.prevAnimationTicks) * partialTicks;

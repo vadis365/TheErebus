@@ -8,34 +8,18 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import org.jspecify.annotations.NonNull;
 
 public class PrayingMantisModel extends EntityModel<PrayingMantisRenderState> {
-    private final ModelPart Head1, Head2, Head3, REye, LEye, RAnt, LAnt1;
-    private final ModelPart Neck, Thorax1, Ab1, Ab2, Ab3, Ab4;
     private final ModelPart LArm1, LArm2, LArm3, LArm4;
     private final ModelPart RArm1, RArm2, RArm3, RArm4;
     private final ModelPart RFLeg1, RFLeg2, RFLeg3, RFLeg4, RFLeg5, RFLeg6;
     private final ModelPart LFLeg1, LFLeg2, LFLeg3, LFLeg4, LFLeg5, LFLeg6;
     private final ModelPart RBLeg1, RBLeg2, RBLeg3, RBLeg4, RBLeg5, RBLeg6;
     private final ModelPart LBLeg1, LBLeg2, LBLeg3, LBLeg4, LBLeg5, LBLeg6;
-    public ModelPart root;
 
     public PrayingMantisModel(ModelPart root) {
         super(root);
-        this.root = root;
-        this.Head1 = root.getChild("Head1");
-        this.Head2 = root.getChild("Head2");
-        this.Head3 = root.getChild("Head3");
-        this.REye = root.getChild("REye");
-        this.LEye = root.getChild("LEye");
-        this.RAnt = root.getChild("RAnt");
-        this.LAnt1 = root.getChild("LAnt1");
-        this.Neck = root.getChild("Neck");
-        this.Thorax1 = root.getChild("Thorax1");
-        this.Ab1 = root.getChild("Ab1");
-        this.Ab2 = root.getChild("Ab2");
-        this.Ab3 = root.getChild("Ab3");
-        this.Ab4 = root.getChild("Ab4");
         this.LArm1 = root.getChild("LArm1");
         this.LArm2 = root.getChild("LArm2");
         this.LArm3 = root.getChild("LArm3");
@@ -131,7 +115,7 @@ public class PrayingMantisModel extends EntityModel<PrayingMantisRenderState> {
     }
 
     @Override
-    public void setupAnim(PrayingMantisRenderState state) {
+    public void setupAnim(@NonNull PrayingMantisRenderState state) {
         super.setupAnim(state);
         float first = (float) Math.cos(state.walkAnimationPos + Math.PI) * 0.3F * state.walkAnimationSpeed;
         float second = (float) Math.cos(state.walkAnimationPos) * 0.3F * state.walkAnimationSpeed;

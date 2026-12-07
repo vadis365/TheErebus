@@ -18,7 +18,7 @@ public class CrushroomRenderer extends MobRenderer<Crushroom, CrushroomRenderSta
     }
 
     @Override
-    public void extractRenderState(Crushroom entity, CrushroomRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Crushroom entity, @NonNull CrushroomRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.standing = entity.isStanding();
         state.smashCount = entity.getSmashCount(partialTicks);
@@ -26,12 +26,12 @@ public class CrushroomRenderer extends MobRenderer<Crushroom, CrushroomRenderSta
     }
 
     @Override
-    public CrushroomRenderState createRenderState() {
+    public @NonNull CrushroomRenderState createRenderState() {
         return new CrushroomRenderState();
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(CrushroomRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull CrushroomRenderState state) {
         return TEXTURE;
     }
 }

@@ -77,7 +77,7 @@ public class ErebusSpawnerBlockEntity extends BlockEntity implements Spawner {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider registries) {
         CompoundTag tag = super.saveCustomOnly(registries);
         tag.remove("SpawnPotentials");
         return tag;

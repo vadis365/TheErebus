@@ -23,12 +23,12 @@ public class LocustRenderer extends MobRenderer<Locust, LocustRenderState, Locus
     }
 
     @Override
-    public LocustRenderState createRenderState() {
+    public @NonNull LocustRenderState createRenderState() {
         return new LocustRenderState();
     }
 
     @Override
-    public void extractRenderState(Locust entity, LocustRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Locust entity, @NonNull LocustRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.jumpPose = entity.getJumpPose(partialTicks);
         state.flyingPose = entity.getFlyingPose(partialTicks);
@@ -57,7 +57,7 @@ public class LocustRenderer extends MobRenderer<Locust, LocustRenderState, Locus
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(LocustRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull LocustRenderState state) {
         return TEXTURE;
     }
 

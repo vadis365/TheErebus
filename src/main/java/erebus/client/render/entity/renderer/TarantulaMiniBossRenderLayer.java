@@ -37,7 +37,7 @@ public class TarantulaMiniBossRenderLayer extends EnergySwirlLayer<TarantulaMini
     }
 
     @Override
-    protected TarantulaMiniBossModel model() {
+    protected @NonNull TarantulaMiniBossModel model() {
         return model;
     }
 }

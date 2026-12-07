@@ -94,7 +94,7 @@ public class GlowGemActiveBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Block block, @Nullable Orientation orientation, boolean movedByPiston) {
+    public void neighborChanged(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Block block, @Nullable Orientation orientation, boolean movedByPiston) {
         if (!level.isClientSide() && !state.canSurvive(level, pos)) {
             level.destroyBlock(pos, true);
         }
@@ -163,12 +163,12 @@ public class GlowGemActiveBlock extends Block {
     }
 
     @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    protected @NonNull BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(TYPE, state.getValue(TYPE).transform(rotation::rotate));
     }
 
     @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
+    protected @NonNull BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(TYPE, state.getValue(TYPE).transform(mirror::mirror));
     }
 

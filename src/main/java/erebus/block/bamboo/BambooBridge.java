@@ -121,7 +121,7 @@ public class BambooBridge extends HorizontalDirectionalBlock implements EntityBl
 
     @Nonnull
     @Override
-    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    public VoxelShape getShape(BlockState state, @NonNull BlockGetter level, @NonNull BlockPos pos, @NonNull CollisionContext context) {
         Direction right = state.getValue(FACING).getClockWise();
         Direction left = state.getValue(FACING).getCounterClockWise();
         VoxelShape result = BASE;

@@ -26,6 +26,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 
 public class Solifuge extends ClimbingMonster {
     private static final EntityDataAccessor<Boolean> CLIMBING = SynchedEntityData.defineId(Solifuge.class, EntityDataSerializers.BOOLEAN);
@@ -44,7 +45,7 @@ public class Solifuge extends ClimbingMonster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CLIMBING, false);
     }
@@ -54,7 +55,7 @@ public class Solifuge extends ClimbingMonster {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 0.3, false) {
             @Override
-            protected boolean canPerformAttack(LivingEntity target) {
+            protected boolean canPerformAttack(@NonNull LivingEntity target) {
                 return isTimeToAttack() && mob.distanceToSqr(target) <= 4 + target.getBbWidth() && mob.getSensing().hasLineOfSight(target);
             }
         });
@@ -67,7 +68,7 @@ public class Solifuge extends ClimbingMonster {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected @NonNull PathNavigation createNavigation(@NonNull Level level) {
         return new WallClimberNavigation(this, level);
     }
 
@@ -83,12 +84,12 @@ public class Solifuge extends ClimbingMonster {
     }
 
     @Override
-    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, @NonNull DamageSource source) {
         return false;
     }
 
     @Override
-    public void makeStuckInBlock(BlockState state, Vec3 multiplier) {
+    public void makeStuckInBlock(BlockState state, @NonNull Vec3 multiplier) {
         if (!state.is(Blocks.COBWEB)) super.makeStuckInBlock(state, multiplier);
     }
 
@@ -98,7 +99,7 @@ public class Solifuge extends ClimbingMonster {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return true;
     }
 
@@ -113,17 +114,17 @@ public class Solifuge extends ClimbingMonster {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected @NonNull SoundEvent getHurtSound(@NonNull DamageSource source) {
         return SoundEvents.SPIDER_HURT;
     }
 
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @NonNull SoundEvent getDeathSound() {
         return SoundEvents.SPIDER_DEATH;
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, BlockState state) {
+    protected void playStepSound(@NonNull BlockPos pos, @NonNull BlockState state) {
         playSound(SoundEvents.SPIDER_STEP, 0.15F, 1);
     }
 

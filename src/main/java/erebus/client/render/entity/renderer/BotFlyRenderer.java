@@ -20,7 +20,7 @@ public class BotFlyRenderer extends MobRenderer<BotFly, BotFlyRenderState, BotFl
     }
 
     @Override
-    public void extractRenderState(BotFly entity, BotFlyRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull BotFly entity, @NonNull BotFlyRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         float smoothedTicks = entity.prevAnimationTicks + (entity.animationTicks - entity.prevAnimationTicks) * partialTicks;
         state.flap = (float) (Math.sin((smoothedTicks) * 1.2F) * 0.5F);
@@ -28,12 +28,12 @@ public class BotFlyRenderer extends MobRenderer<BotFly, BotFlyRenderState, BotFl
     }
 
     @Override
-    public BotFlyRenderState createRenderState() {
+    public @NonNull BotFlyRenderState createRenderState() {
         return new BotFlyRenderState();
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(BotFlyRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull BotFlyRenderState state) {
         return TEXTURE;
     }
 }

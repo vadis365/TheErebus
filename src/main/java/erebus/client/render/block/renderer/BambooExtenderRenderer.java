@@ -40,12 +40,12 @@ public class BambooExtenderRenderer implements BlockEntityRenderer<BambooExtende
     }
 
     @Override
-    public BambooExtenderBlockEntityRenderState createRenderState() {
+    public @NonNull BambooExtenderBlockEntityRenderState createRenderState() {
         return new BambooExtenderBlockEntityRenderState();
     }
 
     @Override
-    public void extractRenderState(BambooExtenderBlockEntity blockEntity, BambooExtenderBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull BambooExtenderBlockEntity blockEntity, @NonNull BambooExtenderBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.facing = blockEntity.getBlockState().getValue(BambooExtender.FACING);
         blockModelResolver.update(state.planks, ModBlocks.PLANKS_BAMBOO.get().defaultBlockState(), BLOCK_DISPLAY_CONTEXT);

@@ -64,7 +64,7 @@ public class UmberGolem extends AnimatedBlock {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected @NonNull PathNavigation createNavigation(@NonNull Level level) {
         return new WallClimberNavigation(this, level);
     }
 
@@ -105,7 +105,7 @@ public class UmberGolem extends AnimatedBlock {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel level, Entity target) {
+    public boolean doHurtTarget(@NonNull ServerLevel level, @NonNull Entity target) {
         if (!(target instanceof LivingEntity living)) return false;
         if (onGround()) {
             var horizontal = new Vec3(target.getX() - getX(), 0, target.getZ() - getZ()).normalize().scale(0.4);

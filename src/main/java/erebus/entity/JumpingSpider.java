@@ -24,6 +24,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 public class JumpingSpider extends Spider {
     private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(JumpingSpider.class, EntityDataSerializers.INT);
@@ -45,13 +46,13 @@ public class JumpingSpider extends Spider {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(SKIN, 0);
     }
 
     @Override
-    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+    public boolean isWithinMeleeAttackRange(@NonNull LivingEntity target) {
         return distanceToSqr(target) <= 4 + target.getBbWidth();
     }
 
@@ -68,7 +69,7 @@ public class JumpingSpider extends Spider {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel level, Entity target) {
+    public boolean doHurtTarget(@NonNull ServerLevel level, @NonNull Entity target) {
         if (!hasLineOfSight(target) || !super.doHurtTarget(level, target)) return false;
         int duration = switch (level.getDifficulty()) {
             case NORMAL -> 60;
@@ -81,7 +82,7 @@ public class JumpingSpider extends Spider {
     }
 
     @Override
-    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, @NonNull DamageSource source) {
         return false;
     }
 
@@ -91,7 +92,7 @@ public class JumpingSpider extends Spider {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return true;
     }
 
@@ -101,8 +102,8 @@ public class JumpingSpider extends Spider {
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level,
-                                        DifficultyInstance difficulty, EntitySpawnReason reason,
+    public SpawnGroupData finalizeSpawn(@NonNull ServerLevelAccessor level,
+                                        @NonNull DifficultyInstance difficulty, @NonNull EntitySpawnReason reason,
                                         @Nullable SpawnGroupData data) {
         // Legacy jumping spiders skip vanilla jockey and random potion-effect generation.
         return data;
@@ -117,13 +118,13 @@ public class JumpingSpider extends Spider {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("skin", getSkin());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         setSkin(input.getIntOr("skin", getSkin()));
     }

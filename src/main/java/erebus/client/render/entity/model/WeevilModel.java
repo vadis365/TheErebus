@@ -15,17 +15,9 @@ public class WeevilModel extends EntityModel<WeevilRenderState> {
     private final ModelPart RightFrontLeg;
     private final ModelPart RightMidLeg;
     private final ModelPart RightBackLeg;
-    public ModelPart root;
 
     public WeevilModel(ModelPart root) {
         super(root);
-        this.root = root;
-        root.getChild("HeadMain");
-        root.getChild("Ab");
-        root.getChild("AbSideR");
-        root.getChild("AbSideL");
-        root.getChild("AbTop");
-        root.getChild("AbBack");
         this.LeftFrontLeg = root.getChild("LeftFrontLeg");
         this.LeftMidLeg = root.getChild("LeftMidLeg");
         this.LeftBackLeg = root.getChild("LeftBackLeg");

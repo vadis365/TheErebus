@@ -106,7 +106,7 @@ public class BambooBlock extends Block {
 
     @Nonnull
     @Override
-    public InteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
+    public InteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state, @NonNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         if (state.getValue(AGE) != 15 || !stack.canPerformAction(ItemAbilities.SHEARS_HARVEST))
             return InteractionResult.PASS;
         if (!level.isClientSide()) {

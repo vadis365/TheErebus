@@ -48,14 +48,14 @@ public class LightningAltarRenderer implements BlockEntityRenderer<LightningAlta
     }
 
     @Override
-    public void extractRenderState(LightningAltarBlockEntity blockEntity, LightningAltarBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull LightningAltarBlockEntity blockEntity, @NonNull LightningAltarBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.animationTicks = blockEntity.animationTicks;
         state.facingRotation = blockEntity.getBlockState().getValue(erebus.block.altars.AltarAbstract.FACING).toYRot();
     }
 
     @Override
-    public LightningAltarBlockEntityRenderState createRenderState() {
+    public @NonNull LightningAltarBlockEntityRenderState createRenderState() {
         return new LightningAltarBlockEntityRenderState();
     }
 

@@ -34,17 +34,17 @@ public class BlackAntRenderer extends MobRenderer<BlackAnt, BlackAntRenderState,
     }
 
     @Override
-    protected void scale(BlackAntRenderState state, PoseStack pose) {
+    protected void scale(@NonNull BlackAntRenderState state, PoseStack pose) {
         pose.scale(0.5F, 0.5F, 0.5F);
     }
 
     @Override
-    public BlackAntRenderState createRenderState() {
+    public @NonNull BlackAntRenderState createRenderState() {
         return new BlackAntRenderState();
     }
 
     @Override
-    public void extractRenderState(BlackAnt entity, BlackAntRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull BlackAnt entity, @NonNull BlackAntRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.isCollector = entity.getAntRole() == entity.COLLECTOR;
         state.isFertilizer = entity.getAntRole() == entity.FERTILIZER;
@@ -53,7 +53,7 @@ public class BlackAntRenderer extends MobRenderer<BlackAnt, BlackAntRenderState,
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(BlackAntRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull BlackAntRenderState state) {
         return TEXTURE;
     }
 }

@@ -13,6 +13,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 
 import java.util.function.Predicate;
+import org.jspecify.annotations.NonNull;
 
 
 public abstract class TerrainCheckedStructure extends Structure {
@@ -32,8 +33,8 @@ public abstract class TerrainCheckedStructure extends Structure {
     }
 
     @Override
-    public void afterPlace(WorldGenLevel level, StructureManager manager, ChunkGenerator generator,
-                           RandomSource random, BoundingBox clip, ChunkPos chunkPos, PiecesContainer pieces) {
+    public void afterPlace(@NonNull WorldGenLevel level, @NonNull StructureManager manager, @NonNull ChunkGenerator generator,
+                           @NonNull RandomSource random, @NonNull BoundingBox clip, @NonNull ChunkPos chunkPos, PiecesContainer pieces) {
         if (pieces.pieces().isEmpty() || !pieces.pieces().stream().allMatch(
                 piece -> piece instanceof TerrainCheckedPiece checked && checked.isRejected())) return;
 

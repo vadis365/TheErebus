@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.NonNull;
 
 public class TitanBeetleContainer extends SimpleContainer {
 
@@ -36,7 +37,7 @@ public class TitanBeetleContainer extends SimpleContainer {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(@NonNull Player player) {
         return entity.canUseCargo(player, false);
     }
 }

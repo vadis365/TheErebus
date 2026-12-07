@@ -23,7 +23,7 @@ public class TitanBeetleRenderer extends MobRenderer<TitanBeetle, TitanBeetleRen
     }
 
     @Override
-    public void extractRenderState(TitanBeetle entity, TitanBeetleRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull TitanBeetle entity, @NonNull TitanBeetleRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.hasSaddle = entity.hasSaddle();
         state.hasChest = entity.hasChest();
@@ -35,12 +35,12 @@ public class TitanBeetleRenderer extends MobRenderer<TitanBeetle, TitanBeetleRen
     }
 
     @Override
-    public TitanBeetleRenderState createRenderState() {
+    public @NonNull TitanBeetleRenderState createRenderState() {
         return new TitanBeetleRenderState();
     }
 
     @Override
-    protected void scale(TitanBeetleRenderState state, PoseStack pose) {
+    protected void scale(@NonNull TitanBeetleRenderState state, PoseStack pose) {
         pose.scale(1.5F, 1.5F, 1.5F);
     }
 

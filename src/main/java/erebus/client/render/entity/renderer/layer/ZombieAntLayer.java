@@ -20,7 +20,7 @@ public class ZombieAntLayer extends RenderLayer<ZombieAntRenderState, ZombieAntM
     }
 
     @Override
-    public void submit(@NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, int lightCoords, ZombieAntRenderState state, float xRot, float yRot) {
+    public void submit(@NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, int lightCoords, @NonNull ZombieAntRenderState state, float xRot, float yRot) {
 
     }
 

@@ -50,7 +50,7 @@ public final class ErebusChestSpecialRenderer implements NoDataSpecialModelRende
     }
 
     @Override
-    public void submit(PoseStack pose, SubmitNodeCollector submit, int light, int overlay, boolean hasFoil, int outlineColor) {
+    public void submit(@NonNull PoseStack pose, SubmitNodeCollector submit, int light, int overlay, boolean hasFoil, int outlineColor) {
         submit.submitModel(model, openness, pose, material.renderType(RenderTypes::entitySolid), light, overlay, -1, materials.get(material), outlineColor, null);
     }
 

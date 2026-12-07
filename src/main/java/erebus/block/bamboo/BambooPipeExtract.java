@@ -36,6 +36,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
 
 public class BambooPipeExtract extends DirectionalBlock implements EntityBlock {
     public static final MapCodec<BambooPipeExtract> CODEC = simpleCodec(BambooPipeExtract::new);
@@ -53,7 +54,7 @@ public class BambooPipeExtract extends DirectionalBlock implements EntityBlock {
     }
 
     @Override
-    protected MapCodec<BambooPipeExtract> codec() {
+    protected @NonNull MapCodec<BambooPipeExtract> codec() {
         return CODEC;
     }
 
@@ -70,29 +71,29 @@ public class BambooPipeExtract extends DirectionalBlock implements EntityBlock {
     }
 
     @Override
-    protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
+    protected boolean skipRendering(@NonNull BlockState state, BlockState adjacentState, @NonNull Direction direction) {
         return adjacentState.is(this) || super.skipRendering(state, adjacentState, direction);
     }
 
     @Nonnull
     @Override
-    public VoxelShape getShape(BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos, @Nonnull CollisionContext context) {
+    public VoxelShape getShape(@NonNull BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos, @Nonnull CollisionContext context) {
         return BambooPipeConnections.shape(state);
     }
 
     @Nonnull
     @Override
-    public VoxelShape getInteractionShape(BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos) {
+    public VoxelShape getInteractionShape(@NonNull BlockState state, @Nonnull BlockGetter worldIn, @Nonnull BlockPos pos) {
         return BambooPipeConnections.shape(state);
     }
 
     @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    protected @NonNull BlockState rotate(@NonNull BlockState state, Rotation rotation) {
         return BambooPipeConnections.transform(state, rotation::rotate);
     }
 
     @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
+    protected @NonNull BlockState mirror(@NonNull BlockState state, Mirror mirror) {
         return BambooPipeConnections.transform(state, mirror::mirror);
     }
 
@@ -102,7 +103,7 @@ public class BambooPipeExtract extends DirectionalBlock implements EntityBlock {
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos currentPos, Direction directionToNeighbour, BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+    protected @NonNull BlockState updateShape(@NonNull BlockState state, @NonNull LevelReader level, @NonNull ScheduledTickAccess ticks, @NonNull BlockPos currentPos, @NonNull Direction directionToNeighbour, @NonNull BlockPos neighbourPos, @NonNull BlockState neighbourState, @NonNull RandomSource random) {
         return withConnections(state, level, currentPos);
     }
 
@@ -122,7 +123,7 @@ public class BambooPipeExtract extends DirectionalBlock implements EntityBlock {
     }
 
     @Override
-    public InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    public @NonNull InteractionResult useItemOn(ItemStack stack, @NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hit) {
         if (stack.is(ModItems.BAMBOO_PIPE_WRENCH)
                 || hand == InteractionHand.MAIN_HAND && player.getOffhandItem().is(ModItems.BAMBOO_PIPE_WRENCH))
             return InteractionResult.PASS;
@@ -130,7 +131,7 @@ public class BambooPipeExtract extends DirectionalBlock implements EntityBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    protected @NonNull InteractionResult useWithoutItem(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Player player, @NonNull BlockHitResult hit) {
         return toggle(state, level, pos);
     }
 

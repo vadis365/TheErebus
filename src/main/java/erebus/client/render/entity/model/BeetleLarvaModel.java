@@ -6,6 +6,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class BeetleLarvaModel extends EntityModel<BeetleLarvaRenderState> {
     private final ModelPart torso1;
@@ -35,19 +36,15 @@ public class BeetleLarvaModel extends EntityModel<BeetleLarvaRenderState> {
     private final ModelPart titanR2;
     private final ModelPart jawStagLeft;
     private final ModelPart jawStagRight;
-    public ModelPart root;
 
     public BeetleLarvaModel(ModelPart root) {
         super(root);
-        this.root = root;
         this.torso1 = root.getChild("torso1");
         this.torso2 = root.getChild("torso2");
         this.torso3 = root.getChild("torso3");
         this.torso4 = root.getChild("torso4");
         this.torso5 = root.getChild("torso5");
         this.torso6 = root.getChild("torso6");
-        root.getChild("torso7");
-        root.getChild("torso8");
         this.legleft1 = root.getChild("legleft1");
         this.legright1 = root.getChild("legright1");
         this.legleft2 = root.getChild("legleft2");
@@ -137,7 +134,7 @@ public class BeetleLarvaModel extends EntityModel<BeetleLarvaRenderState> {
     }
 
     @Override
-    public void setupAnim(BeetleLarvaRenderState state) {
+    public void setupAnim(@NonNull BeetleLarvaRenderState state) {
         super.setupAnim(state);
         horn1.visible = horn2.visible = horn3.visible = state.type == 2;
         titanL1.visible = titanL2.visible = titanR1.visible = titanR2.visible = state.type == 3;

@@ -11,6 +11,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 import java.util.List;
+import org.jspecify.annotations.NonNull;
 
 public class MagmaCrawlerModel extends EntityModel<MagmaCrawlerRenderState> {
     private final List<ModelPart> firstTripod;
@@ -72,7 +73,7 @@ public class MagmaCrawlerModel extends EntityModel<MagmaCrawlerRenderState> {
     }
 
     @Override
-    public void setupAnim(MagmaCrawlerRenderState state) {
+    public void setupAnim(@NonNull MagmaCrawlerRenderState state) {
         super.setupAnim(state);
         float stride = state.walkAnimationPos * 1.5F;
         float first = Mth.cos(stride + (float) Math.PI) * 0.7F * state.walkAnimationSpeed;

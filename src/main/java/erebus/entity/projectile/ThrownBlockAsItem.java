@@ -60,21 +60,21 @@ public class ThrownBlockAsItem extends ThrowableProjectile implements ItemSuppli
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.store("BlockState", BlockState.CODEC, getBlockType());
         if (placedSound != null) output.store("PlacedSound", SoundEvent.DIRECT_CODEC, placedSound);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         setBlockType(input.read("BlockState", BlockState.CODEC).orElse(Blocks.STONE.defaultBlockState()));
         placedSound = input.read("PlacedSound", SoundEvent.DIRECT_CODEC).orElse(null);
     }
 
     @Override
-    protected void onHit(HitResult result) {
+    protected void onHit(@NonNull HitResult result) {
         if (!(level() instanceof ServerLevel level) || isRemoved() || result.getType() == HitResult.Type.MISS) return;
         super.onHit(result);
         BlockPos pos = result instanceof EntityHitResult hit ? hit.getEntity().blockPosition() : BlockPos.containing(result.getLocation());

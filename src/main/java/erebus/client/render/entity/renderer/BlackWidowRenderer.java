@@ -24,18 +24,18 @@ public class BlackWidowRenderer extends ClimbingMobRenderer<BlackWidow, BlackWid
     }
 
     @Override
-    public BlackWidowRenderState createRenderState() {
+    public @NonNull BlackWidowRenderState createRenderState() {
         return new BlackWidowRenderState();
     }
 
     @Override
-    public void extractRenderState(BlackWidow entity, BlackWidowRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull BlackWidow entity, @NonNull BlackWidowRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.size = entity.getWidowSize();
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(BlackWidowRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull BlackWidowRenderState state) {
         return TEXTURE;
     }
 }

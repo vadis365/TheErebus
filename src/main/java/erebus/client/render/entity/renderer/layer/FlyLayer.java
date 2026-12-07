@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import org.jspecify.annotations.NonNull;
 
 public class FlyLayer extends RenderLayer<FlyRenderState, FlyModel> {
 
@@ -23,7 +24,7 @@ public class FlyLayer extends RenderLayer<FlyRenderState, FlyModel> {
     }
 
     @Override
-    public void submit(PoseStack pose, SubmitNodeCollector submit, int lightCoords, FlyRenderState state, float xRot, float yRot) {
+    public void submit(@NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, int lightCoords, FlyRenderState state, float xRot, float yRot) {
         if (state.isInvisible) return;
         submit.submitModel(model, state, pose, RenderTypes.entityTranslucent(renderer.getTextureLocation(state)),
                 lightCoords, OverlayTexture.NO_OVERLAY, 0x7FFFFFFF, null, state.outlineColor, null);

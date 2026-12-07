@@ -48,7 +48,7 @@ public class ErebusChestRenderer implements BlockEntityRenderer<ErebusChestBlock
     }
 
     @Override
-    public void extractRenderState(ErebusChestBlockEntity entity, ErebusChestRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull ErebusChestBlockEntity entity, @NonNull ErebusChestRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combineResult;
 
         searchForNeighbor:
@@ -78,7 +78,7 @@ public class ErebusChestRenderer implements BlockEntityRenderer<ErebusChestBlock
     }
 
     @Override
-    public ErebusChestRenderState createRenderState() {
+    public @NonNull ErebusChestRenderState createRenderState() {
         return new ErebusChestRenderState();
     }
 

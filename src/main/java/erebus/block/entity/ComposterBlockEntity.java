@@ -145,7 +145,7 @@ public class ComposterBlockEntity extends BlockEntityInventoryHelper implements 
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider provider) {
         return saveWithoutMetadata(provider);
     }
 

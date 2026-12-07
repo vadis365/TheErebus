@@ -65,7 +65,7 @@ public class Woodlouse extends Animal {
     }
 
     @Override
-    public @NonNull InteractionResult interact(Player player, @NonNull InteractionHand hand, @NonNull Vec3 location) {
+    public @NonNull InteractionResult interact(@NonNull Player player, @NonNull InteractionHand hand, @NonNull Vec3 location) {
         if (isAlive() && !isRemoved() && player.getItemInHand(hand).isEmpty()) {
             if (!level().isClientSide()) {
                 drop(new ItemStack(ModItems.WOODLOUSE_BALL.get()), false, false);
@@ -89,12 +89,12 @@ public class Woodlouse extends Animal {
     }
 
     @Override
-    public boolean isFood(ItemStack stack) {
+    public boolean isFood(@NonNull ItemStack stack) {
         return false;
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob ageableMob) {
         return null;
     }
 }

@@ -49,7 +49,7 @@ public class BambooCrateBlockEntity extends BlockEntityInventoryHelper implement
     }
 
     @Override
-    public void setBlockState(BlockState state) {
+    public void setBlockState(@NonNull BlockState state) {
         var oldType = getBlockState().getValue(BambooCrateBlock.CRATE_TYPE);
         super.setBlockState(state);
         var newType = state.getValue(BambooCrateBlock.CRATE_TYPE);

@@ -36,7 +36,7 @@ public class VelvetWormRenderer extends MobRenderer<VelvetWorm, VelvetWormRender
     }
 
     @Override
-    public void submit(VelvetWormRenderState state, @NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, @NonNull CameraRenderState camera) {
+    public void submit(@NonNull VelvetWormRenderState state, @NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, @NonNull CameraRenderState camera) {
         boolean visible = isBodyVisible(state);
         boolean translucent = !visible && !state.isInvisibleToPlayer;
         RenderType type = getRenderType(state, visible, translucent, state.appearsGlowing());
@@ -61,17 +61,17 @@ public class VelvetWormRenderer extends MobRenderer<VelvetWorm, VelvetWormRender
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(VelvetWorm entity) {
+    protected @NonNull AABB getBoundingBoxForCulling(VelvetWorm entity) {
         return entity.getHitbox();
     }
 
     @Override
-    public VelvetWormRenderState createRenderState() {
+    public @NonNull VelvetWormRenderState createRenderState() {
         return new VelvetWormRenderState();
     }
 
     @Override
-    public void extractRenderState(VelvetWorm entity, VelvetWormRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull VelvetWorm entity, @NonNull VelvetWormRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.skin = entity.getSkin();
 
@@ -119,7 +119,7 @@ public class VelvetWormRenderer extends MobRenderer<VelvetWorm, VelvetWormRender
     }
 
     @Nullable
-    protected RenderType getRenderType(VelvetWormRenderState state, boolean isVisible, boolean isTranslucentToPlayer, boolean isGlowing) {
+    protected RenderType getRenderType(@NonNull VelvetWormRenderState state, boolean isVisible, boolean isTranslucentToPlayer, boolean isGlowing) {
         if (isTranslucentToPlayer)
             return RenderTypes.entityTranslucent(getTextureLocation(state));
         else if (isVisible)

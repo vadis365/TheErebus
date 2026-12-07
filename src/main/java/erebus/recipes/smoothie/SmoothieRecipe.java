@@ -153,7 +153,7 @@ public class SmoothieRecipe implements Recipe<SmoothieRecipeInput> {
     }
 
     @Override
-    public @NonNull ItemStack assemble(SmoothieRecipeInput input) {
+    public @NonNull ItemStack assemble(@NonNull SmoothieRecipeInput input) {
         return validatedResult().copy();
     }
 

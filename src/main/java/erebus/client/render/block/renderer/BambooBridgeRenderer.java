@@ -34,12 +34,12 @@ public class BambooBridgeRenderer implements BlockEntityRenderer<BambooBridgeBlo
     }
 
     @Override
-    public BambooBridgeBlockEntityRenderState createRenderState() {
+    public @NonNull BambooBridgeBlockEntityRenderState createRenderState() {
         return new BambooBridgeBlockEntityRenderState();
     }
 
     @Override
-    public void extractRenderState(BambooBridgeBlockEntity blockEntity, BambooBridgeBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull BambooBridgeBlockEntity blockEntity, @NonNull BambooBridgeBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.facing = blockEntity.getBlockState().getValue(BambooBridge.FACING);
         state.renderSide1 = BambooBridge.shouldRenderRail(blockEntity.getBlockState(), blockEntity.getLevel(), blockEntity.getBlockPos(), true);

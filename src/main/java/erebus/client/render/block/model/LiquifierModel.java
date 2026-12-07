@@ -6,6 +6,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import org.jspecify.annotations.NonNull;
 
 public class LiquifierModel extends Model<LiquifierBlockEntityRenderState> {
     private final ModelPart lidMid, lidBottom, feedPipe;
@@ -46,7 +47,7 @@ public class LiquifierModel extends Model<LiquifierBlockEntityRenderState> {
     }
 
     @Override
-    public void setupAnim(LiquifierBlockEntityRenderState state) {
+    public void setupAnim(@NonNull LiquifierBlockEntityRenderState state) {
         super.setupAnim(state);
         feedPipe.yRot = state.animationRotation * (float) Math.PI / 180F;
         float phase = Math.clamp(state.animationRotation / 360F, 0, 1);

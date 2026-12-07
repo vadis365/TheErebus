@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Con
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 
 public class FluidJarRenderer implements BlockEntityRenderer<FluidJarBlockEntity, FluidJarBlockEntityRenderState> {
 
@@ -16,12 +17,12 @@ public class FluidJarRenderer implements BlockEntityRenderer<FluidJarBlockEntity
     }
 
     @Override
-    public FluidJarBlockEntityRenderState createRenderState() {
+    public @NonNull FluidJarBlockEntityRenderState createRenderState() {
         return new FluidJarBlockEntityRenderState();
     }
 
     @Override
-    public void submit(FluidJarBlockEntityRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(FluidJarBlockEntityRenderState state, @NonNull PoseStack pose, @NonNull SubmitNodeCollector collector, @NonNull CameraRenderState camera) {
         if (state.tankResource.isEmpty() || state.tankAmount <= 0)
             return;
 
@@ -38,7 +39,7 @@ public class FluidJarRenderer implements BlockEntityRenderer<FluidJarBlockEntity
     }
 
     @Override
-    public void extractRenderState(FluidJarBlockEntity tile, FluidJarBlockEntityRenderState state, float partialTicks, Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull FluidJarBlockEntity tile, @NonNull FluidJarBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(tile, state, partialTicks, cameraPos, breakProgress);
         state.tankResource = tile.tank.getResource(0);
         state.tankAmount = tile.tank.getAmountAsInt(0);

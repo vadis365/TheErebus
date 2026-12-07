@@ -9,6 +9,7 @@ import erebus.registries.entity.ModEntityRendering;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class CicadaRenderer extends ClimbingMobRenderer<Cicada, CicadaRenderState, CicadaModel> {
     private static final Identifier TEXTURE = Erebus.prefix("textures/entity/cicada.png");
@@ -18,24 +19,24 @@ public class CicadaRenderer extends ClimbingMobRenderer<Cicada, CicadaRenderStat
     }
 
     @Override
-    public void extractRenderState(Cicada entity, CicadaRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Cicada entity, @NonNull CicadaRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.flying = entity.isFlying();
         state.wingFloat = Mth.lerp(partialTicks, entity.wingFloatO, entity.wingFloat);
     }
 
     @Override
-    protected void scale(CicadaRenderState state, PoseStack pose) {
+    protected void scale(@NonNull CicadaRenderState state, PoseStack pose) {
         pose.scale(0.7F, 0.7F, 0.7F);
     }
 
     @Override
-    public CicadaRenderState createRenderState() {
+    public @NonNull CicadaRenderState createRenderState() {
         return new CicadaRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(CicadaRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull CicadaRenderState state) {
         return TEXTURE;
     }
 }

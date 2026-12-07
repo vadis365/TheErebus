@@ -40,6 +40,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.EnumSet;
@@ -77,7 +78,7 @@ public class PondSkater extends Monster {
     protected void registerGoals() {
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 0.5, true) {
             @Override
-            protected boolean canPerformAttack(LivingEntity target) {
+            protected boolean canPerformAttack(@NonNull LivingEntity target) {
                 return isTimeToAttack() && mob.distanceToSqr(target) <= 4 + target.getBbWidth()
                         && mob.getSensing().hasLineOfSight(target);
             }
@@ -96,7 +97,7 @@ public class PondSkater extends Monster {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected @NonNull PathNavigation createNavigation(@NonNull Level level) {
         return new AboveWaterNavigation(this, level);
     }
 
@@ -106,7 +107,7 @@ public class PondSkater extends Monster {
     }
 
     @Override
-    public VoxelShape getLiquidCollisionShape() {
+    public @NonNull VoxelShape getLiquidCollisionShape() {
         return WATER_SURFACE;
     }
 
@@ -126,7 +127,7 @@ public class PondSkater extends Monster {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel level, Entity target) {
+    public boolean doHurtTarget(@NonNull ServerLevel level, Entity target) {
         if (!target.isInWater() || !hasLineOfSight(target) || !super.doHurtTarget(level, target)) return false;
         int duration = switch (level.getDifficulty()) {
             case NORMAL -> 140;
@@ -141,7 +142,7 @@ public class PondSkater extends Monster {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return validHabitat(level, blockPosition());
     }
 
@@ -156,12 +157,12 @@ public class PondSkater extends Monster {
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, BlockState state) {
+    protected void playStepSound(@NonNull BlockPos pos, @NonNull BlockState state) {
         playSound(SoundEvents.GENERIC_SWIM, 0.125F, 0.125F);
     }
 
     @Override
-    protected SoundEvent getDeathSound() {
+    protected @NonNull SoundEvent getDeathSound() {
         return ModSounds.SQUISH.get();
     }
 

@@ -24,6 +24,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import javax.annotation.Nonnull;
 
@@ -66,7 +67,7 @@ public class BlenderBlock extends BaseEntityBlock {
     }
 
     @Override
-    public @NotNull InteractionResult useItemOn(@Nonnull ItemStack stack, @Nonnull BlockState state, Level level, @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand, @Nonnull BlockHitResult hit) {
+    public @NotNull InteractionResult useItemOn(@Nonnull ItemStack stack, @Nonnull BlockState state, @NonNull Level level, @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand, @Nonnull BlockHitResult hit) {
         if (hand == InteractionHand.MAIN_HAND && !isBlenderTool(stack) && isBlenderTool(player.getOffhandItem()))
             return InteractionResult.PASS;
         if (level.isClientSide()) return InteractionResult.SUCCESS;

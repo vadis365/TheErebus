@@ -5,33 +5,12 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import org.jspecify.annotations.NonNull;
 
 public class BlackAntFertilizerModel extends EntityModel<BlackAntRenderState> {
-    private final ModelPart LeftPack;
-    private final ModelPart StrapPack;
-    private final ModelPart RightPack;
-
-    private final ModelPart MachineThorax;
-    private final ModelPart ConduitR;
-    private final ModelPart ConduitL;
-    private final ModelPart SprayL;
-    private final ModelPart SpayR;
-    private final ModelPart SprayLConduit;
-    private final ModelPart SprayRConduit;
 
     public BlackAntFertilizerModel(ModelPart root) {
         super(root);
-        LeftPack = root.getChild("LeftPack");
-        StrapPack = root.getChild("StrapPack");
-        RightPack = root.getChild("RightPack");
-
-        MachineThorax = root.getChild("MachineThorax");
-        ConduitR = root.getChild("ConduitR");
-        ConduitL = root.getChild("ConduitL");
-        SprayL = root.getChild("SprayL");
-        SpayR = root.getChild("SpayR");
-        SprayLConduit = root.getChild("SprayLConduit");
-        SprayRConduit = root.getChild("SprayRConduit");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -54,7 +33,7 @@ public class BlackAntFertilizerModel extends EntityModel<BlackAntRenderState> {
     }
 
     @Override
-    public void setupAnim(BlackAntRenderState state) {
+    public void setupAnim(@NonNull BlackAntRenderState state) {
         super.setupAnim(state);
     }
 }

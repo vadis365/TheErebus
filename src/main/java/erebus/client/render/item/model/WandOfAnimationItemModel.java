@@ -6,6 +6,7 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.neoforged.neoforge.client.renderstate.BaseRenderState;
+import org.jspecify.annotations.NonNull;
 
 public class WandOfAnimationItemModel extends Model<WandOfAnimationItemModel.State> {
 
@@ -47,7 +48,7 @@ public class WandOfAnimationItemModel extends Model<WandOfAnimationItemModel.Sta
     }
 
     @Override
-    public void setupAnim(State state) {
+    public void setupAnim(@NonNull State state) {
         super.setupAnim(state);
         float phase = state.animationTick % 720F;
         float angle = (float) Math.toRadians(phase);

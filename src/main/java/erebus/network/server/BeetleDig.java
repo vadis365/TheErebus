@@ -13,6 +13,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import org.jspecify.annotations.NonNull;
 
 public record BeetleDig(BlockPos pos) implements CustomPacketPayload {
     public static final Type<BeetleDig> TYPE = new Type<>(Erebus.prefix("beetle_dig"));
@@ -25,7 +26,7 @@ public record BeetleDig(BlockPos pos) implements CustomPacketPayload {
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public @NonNull Type<? extends CustomPacketPayload> type() {
         return TYPE;
     }
 

@@ -9,76 +9,28 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class GlowWormModel extends EntityModel<GlowWormRenderState> {
-    private final ModelPart Head1, Head2, LMandible, RMandible, AntL, AntR, Eyes;
-    private final ModelPart ThxL1, ThxR1, ThxL2, ThxR2, ThxL3, ThxR3, ThxL4, ThxR4, ThxL5, ThxR5;
-    private final ModelPart ThxL6, ThxR6, ThxL7, ThxR7, ThxL8, ThxR8, ThxL9, ThxR9, ThxL10, ThxR10, Thx11;
-    private final ModelPart LBL1, LBL2, LBL3, LBL4;
-    private final ModelPart LML1, LML2, LML3, LML4;
-    private final ModelPart LFL1, LFL2, LFL3, LFL4;
-    private final ModelPart RFL1, RFL2, RFL3, RFL4;
-    private final ModelPart RML1, RML2, RML3, RML4;
-    private final ModelPart RBL1, RBL2, RBL3, RBL4;
-    public ModelPart root;
+    private final ModelPart Head1;
+    private final ModelPart LBL1;
+    private final ModelPart LML1;
+    private final ModelPart LFL1;
+    private final ModelPart RFL1;
+    private final ModelPart RML1;
+    private final ModelPart RBL1;
 
     public GlowWormModel(ModelPart root) {
         super(root);
-        this.root = root;
         this.Head1 = root.getChild("Head1");
-        this.Head2 = Head1.getChild("Head2");
-        this.LMandible = Head1.getChild("LMandible");
-        this.RMandible = Head1.getChild("RMandible");
-        this.AntL = Head1.getChild("AntL");
-        this.AntR = Head1.getChild("AntR");
-        this.Eyes = Head1.getChild("Eyes");
 
-        this.ThxL1 = root.getChild("ThxL1");
-        this.ThxR1 = root.getChild("ThxR1");
-        this.ThxL2 = root.getChild("ThxL2");
-        this.ThxR2 = root.getChild("ThxR2");
-        this.ThxL3 = root.getChild("ThxL3");
-        this.ThxR3 = root.getChild("ThxR3");
-        this.ThxL4 = root.getChild("ThxL4");
-        this.ThxR4 = root.getChild("ThxR4");
-        this.ThxL5 = root.getChild("ThxL5");
-        this.ThxR5 = root.getChild("ThxR5");
-        this.ThxL6 = root.getChild("ThxL6");
-        this.ThxR6 = root.getChild("ThxR6");
-        this.ThxL7 = root.getChild("ThxL7");
-        this.ThxR7 = root.getChild("ThxR7");
-        this.ThxL8 = root.getChild("ThxL8");
-        this.ThxR8 = root.getChild("ThxR8");
-        this.ThxL9 = root.getChild("ThxL9");
-        this.ThxR9 = root.getChild("ThxR9");
-        this.ThxL10 = root.getChild("ThxL10");
-        this.ThxR10 = root.getChild("ThxR10");
-        this.Thx11 = root.getChild("Thx11");
 
         this.LBL1 = root.getChild("LBL1");
-        this.LBL2 = LBL1.getChild("LBL2");
-        this.LBL3 = LBL1.getChild("LBL3");
-        this.LBL4 = LBL1.getChild("LBL4");
         this.LML1 = root.getChild("LML1");
-        this.LML2 = LML1.getChild("LML2");
-        this.LML3 = LML1.getChild("LML3");
-        this.LML4 = LML1.getChild("LML4");
         this.LFL1 = root.getChild("LFL1");
-        this.LFL2 = LFL1.getChild("LFL2");
-        this.LFL3 = LFL1.getChild("LFL3");
-        this.LFL4 = LFL1.getChild("LFL4");
         this.RFL1 = root.getChild("RFL1");
-        this.RFL2 = RFL1.getChild("RFL2");
-        this.RFL3 = RFL1.getChild("RFL3");
-        this.RFL4 = RFL1.getChild("RFL4");
         this.RML1 = root.getChild("RML1");
-        this.RML2 = RML1.getChild("RML2");
-        this.RML3 = RML1.getChild("RML3");
-        this.RML4 = RML1.getChild("RML4");
         this.RBL1 = root.getChild("RBL1");
-        this.RBL2 = RBL1.getChild("RBL2");
-        this.RBL3 = RBL1.getChild("RBL3");
-        this.RBL4 = RBL1.getChild("RBL4");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -149,7 +101,7 @@ public class GlowWormModel extends EntityModel<GlowWormRenderState> {
     }
 
     @Override
-    public void setupAnim(GlowWormRenderState state) {
+    public void setupAnim(@NonNull GlowWormRenderState state) {
         super.setupAnim(state);
         Head1.yRot = state.yRot * Mth.DEG_TO_RAD;
         float left = Mth.cos(state.walkAnimationPos * 2) * 0.7F * state.walkAnimationSpeed;

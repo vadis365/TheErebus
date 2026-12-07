@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
@@ -68,7 +69,7 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder data) {
         super.defineSynchedData(data);
         data.define(OPEN, false);
         data.define(HAS_CHEST, false);
@@ -77,7 +78,7 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+    public boolean isWithinMeleeAttackRange(@NonNull LivingEntity target) {
         return distanceToSqr(target) <= 4 + target.getBbWidth();
     }
 
@@ -115,22 +116,22 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel level, Entity target) {
+    public boolean doHurtTarget(@NonNull ServerLevel level, @NonNull Entity target) {
         return !(isTame() && target instanceof Player) && getSensing().hasLineOfSight(target) && super.doHurtTarget(level, target);
     }
 
     @Override
-    public boolean isFood(ItemStack stack) {
+    public boolean isFood(@NonNull ItemStack stack) {
         return isTame() && stack.is(ModItems.TURNIP);
     }
 
     @Override
-    public boolean canMate(Animal partner) {
+    public boolean canMate(@NonNull Animal partner) {
         return isTame() && partner instanceof TitanBeetle beetle && beetle.isTame() && super.canMate(partner);
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) {
+    public @Nullable AgeableMob getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob partner) {
         var larva = ModEntities.BEETLE_LARVA.get().create(level, EntitySpawnReason.BREEDING);
         if (larva != null) {
             larva.setLarvaType((byte) 3);
@@ -140,7 +141,7 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+    public @NonNull InteractionResult mobInteract(Player player, @NonNull InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if (player.isSecondaryUseActive() && (hasChest() || hasEnderChest())) {
             boolean ender = hasEnderChest();
@@ -296,13 +297,13 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    public void remove(RemovalReason reason) {
+    public void remove(@NonNull RemovalReason reason) {
         closeMenus();
         super.remove(reason);
     }
 
     @Override
-    protected void dropEquipment(ServerLevel level) {
+    protected void dropEquipment(@NonNull ServerLevel level) {
         super.dropEquipment(level);
         closeMenus();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
@@ -324,19 +325,19 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    protected Vec3 getRiddenInput(Player player, Vec3 input) {
+    protected @NonNull Vec3 getRiddenInput(Player player, @NonNull Vec3 input) {
         float forward = player.zza * 0.4F;
         if (forward <= 0) forward *= 0.25F;
         return new Vec3(player.xxa * 0.4F, 0, forward);
     }
 
     @Override
-    protected float getRiddenSpeed(Player player) {
+    protected float getRiddenSpeed(@NonNull Player player) {
         return (float) getAttributeValue(Attributes.MOVEMENT_SPEED);
     }
 
     @Override
-    protected void tickRidden(Player player, Vec3 input) {
+    protected void tickRidden(Player player, @NonNull Vec3 input) {
         setYRot(player.getYRot());
         yRotO = getYRot();
         setXRot(player.getXRot() * 0.5F);
@@ -345,7 +346,7 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+    protected @NonNull Vec3 getPassengerAttachmentPoint(@NonNull Entity passenger, @NonNull EntityDimensions dimensions, float scale) {
         double yaw = Math.toRadians(yBodyRot);
         return new Vec3(Math.sin(yaw) * 0.1, 1.1, -Math.cos(yaw) * 0.1);
     }
@@ -361,7 +362,7 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return true;
     }
 
@@ -376,7 +377,7 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
+    protected SoundEvent getHurtSound(@NonNull DamageSource source) {
         return ModSounds.BOMBARDIER_BEETLE_HURT.get();
     }
 
@@ -386,7 +387,7 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, BlockState state) {
+    protected void playStepSound(@NonNull BlockPos pos, @NonNull BlockState state) {
         playSound(SoundEvents.SPIDER_STEP, 0.15F, 1);
     }
 
@@ -396,7 +397,7 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putBoolean("HasChest", hasChest());
         output.putBoolean("HasEnderChest", hasEnderChest());
@@ -406,7 +407,7 @@ public class TitanBeetle extends TamableAnimal implements PlayerRideable {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         setHasSaddle(input.getBooleanOr("HasSaddle", false));
         boolean normal = input.getBooleanOr("HasChest", false);

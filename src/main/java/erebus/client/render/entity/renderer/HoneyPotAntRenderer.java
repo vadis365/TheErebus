@@ -20,23 +20,23 @@ public class HoneyPotAntRenderer extends MobRenderer<HoneyPotAnt, HoneyPotAntRen
     }
 
     @Override
-    public HoneyPotAntRenderState createRenderState() {
+    public @NonNull HoneyPotAntRenderState createRenderState() {
         return new HoneyPotAntRenderState();
     }
 
     @Override
-    public void extractRenderState(HoneyPotAnt entity, HoneyPotAntRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull HoneyPotAnt entity, @NonNull HoneyPotAntRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.belly = entity.getHoneyBelly();
     }
 
     @Override
-    protected void scale(HoneyPotAntRenderState state, PoseStack pose) {
+    protected void scale(@NonNull HoneyPotAntRenderState state, PoseStack pose) {
         pose.scale(0.5F, 0.5F, 0.5F);
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(HoneyPotAntRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull HoneyPotAntRenderState state) {
         return TEXTURE;
     }
 }

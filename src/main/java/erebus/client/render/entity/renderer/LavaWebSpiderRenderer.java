@@ -20,22 +20,22 @@ public class LavaWebSpiderRenderer extends ClimbingMobRenderer<LavaWebSpider, La
     }
 
     @Override
-    public LavaWebSpiderRenderState createRenderState() {
+    public @NonNull LavaWebSpiderRenderState createRenderState() {
         return new LavaWebSpiderRenderState();
     }
 
     @Override
-    public void extractRenderState(LavaWebSpider entity, LavaWebSpiderRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull LavaWebSpider entity, @NonNull LavaWebSpiderRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
     }
 
     @Override
-    protected void scale(LavaWebSpiderRenderState state, PoseStack pose) {
+    protected void scale(@NonNull LavaWebSpiderRenderState state, PoseStack pose) {
         pose.scale(1.8F, 1.8F, 1.8F);
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(LavaWebSpiderRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull LavaWebSpiderRenderState state) {
         return TEXTURE;
     }
 }

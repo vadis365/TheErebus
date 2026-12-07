@@ -117,13 +117,13 @@ public class AntlionBoss extends DungeonGuardian {
     }
 
     @Override
-    public void startSeenByPlayer(ServerPlayer player) {
+    public void startSeenByPlayer(@NonNull ServerPlayer player) {
         super.startSeenByPlayer(player);
         bossEvent.addPlayer(player);
     }
 
     @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
+    public void stopSeenByPlayer(@NonNull ServerPlayer player) {
         super.stopSeenByPlayer(player);
         bossEvent.removePlayer(player);
     }
@@ -156,7 +156,7 @@ public class AntlionBoss extends DungeonGuardian {
     }
 
     @Override
-    public boolean hurtServer(@NonNull ServerLevel level, DamageSource source, float damage) {
+    public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float damage) {
         if (isDeadOrDying()) return false;
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
             return super.hurtServer(level, source, damage);
@@ -233,13 +233,13 @@ public class AntlionBoss extends DungeonGuardian {
     }
 
     @Override
-    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, @NonNull DamageSource source) {
         return false;
     }
 
     // The original extended death sequence pays XP in ten bursts and a final award.
     @Override
-    protected void dropExperience(ServerLevel level, @Nullable Entity killer) {
+    protected void dropExperience(@NonNull ServerLevel level, @Nullable Entity killer) {
     }
 
     @Override

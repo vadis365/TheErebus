@@ -13,6 +13,7 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
 import java.util.stream.Stream;
+import org.jspecify.annotations.NonNull;
 
 /** Finds the first legacy cave-adjacent candidate for one ore vein attempt. */
 public final class OreExposurePlacement extends PlacementModifier {
@@ -34,7 +35,7 @@ public final class OreExposurePlacement extends PlacementModifier {
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos origin) {
+    public @NonNull Stream<BlockPos> getPositions(PlacementContext context, @NonNull RandomSource random, @NonNull BlockPos origin) {
         var chunk = ChunkPos.containing(origin);
         int height = maxHeight - minHeight + 1;
         int bottom = context.getMinY() + minHeight;
@@ -62,7 +63,7 @@ public final class OreExposurePlacement extends PlacementModifier {
     }
 
     @Override
-    public PlacementModifierType<?> type() {
+    public @NonNull PlacementModifierType<?> type() {
         return ModPlacements.ORE_EXPOSURE.get();
     }
 }

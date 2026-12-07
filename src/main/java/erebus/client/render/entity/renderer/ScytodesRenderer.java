@@ -22,12 +22,12 @@ public class ScytodesRenderer extends ClimbingMobRenderer<Scytodes, ScytodesRend
     }
 
     @Override
-    public ScytodesRenderState createRenderState() {
+    public @NonNull ScytodesRenderState createRenderState() {
         return new ScytodesRenderState();
     }
 
     @Override
-    public void extractRenderState(Scytodes entity, ScytodesRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Scytodes entity, @NonNull ScytodesRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.skin = entity.getSkin();
     }

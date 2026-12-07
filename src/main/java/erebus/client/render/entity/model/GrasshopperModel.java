@@ -17,18 +17,15 @@ public class GrasshopperModel extends EntityModel<GrasshopperRenderState> {
     private final ModelPart RightFrontLeg;
     private final ModelPart RightMidLeg;
     private final ModelPart RightBackLeg;
-    private final ModelPart Body;
     private final ModelPart RBL4;
     private final ModelPart RBL5;
     private final ModelPart RBL6;
     private final ModelPart LBL4;
     private final ModelPart LBL5;
     private final ModelPart LBL6;
-    public ModelPart root;
 
     public GrasshopperModel(ModelPart root) {
         super(root);
-        this.root = root;
         this.HeadMain = root.getChild("HeadMain");
         this.RAnt = HeadMain.getChild("RAnt");
         this.LAnt = HeadMain.getChild("LAnt");
@@ -38,7 +35,6 @@ public class GrasshopperModel extends EntityModel<GrasshopperRenderState> {
         this.RightFrontLeg = root.getChild("RightFrontLeg");
         this.RightMidLeg = root.getChild("RightMidLeg");
         this.RightBackLeg = root.getChild("RightBackLeg");
-        this.Body = root.getChild("Body");
         RBL4 = RightBackLeg.getChild("RBL3").getChild("RBL4");
         RBL5 = RBL4.getChild("RBL5");
         RBL6 = RBL5.getChild("RBL6");
@@ -105,7 +101,7 @@ public class GrasshopperModel extends EntityModel<GrasshopperRenderState> {
 
         PartDefinition LBL5 = LBL4.addOrReplaceChild("LBL5", CubeListBuilder.create().texOffs(52, 5).addBox(-0.5F, -1.0326F, 0.3521F, 1.0F, 2.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 10.5263F, -0.2321F, -0.6981F, 0.0F, 0.0F));
 
-        PartDefinition LBL6 = LBL5.addOrReplaceChild("LBL6", CubeListBuilder.create().texOffs(41, 18).addBox(-0.5F, -0.7821F, 0.131F, 1.0F, 1.0F, 4.0F, new CubeDeformation(-0.001F)), PartPose.offsetAndRotation(0.0F, -0.0326F, 3.3521F, 0.1745F, 0.0F, 0.0F));
+        LBL5.addOrReplaceChild("LBL6", CubeListBuilder.create().texOffs(41, 18).addBox(-0.5F, -0.7821F, 0.131F, 1.0F, 1.0F, 4.0F, new CubeDeformation(-0.001F)), PartPose.offsetAndRotation(0.0F, -0.0326F, 3.3521F, 0.1745F, 0.0F, 0.0F));
 
         PartDefinition RightFrontLeg = root.addOrReplaceChild("RightFrontLeg", CubeListBuilder.create(), PartPose.offset(-2.0F, 17.0F, -7.0F));
 
@@ -139,7 +135,7 @@ public class GrasshopperModel extends EntityModel<GrasshopperRenderState> {
 
         PartDefinition RBL5 = RBL4.addOrReplaceChild("RBL5", CubeListBuilder.create().texOffs(52, 5).addBox(-0.5F, -1.0326F, 0.3521F, 1.0F, 2.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 10.5263F, -0.2321F, -0.6981F, 0.0F, 0.0F));
 
-        PartDefinition RBL6 = RBL5.addOrReplaceChild("RBL6", CubeListBuilder.create().texOffs(41, 18).addBox(-0.5F, -0.7821F, 0.131F, 1.0F, 1.0F, 4.0F, new CubeDeformation(-0.001F)), PartPose.offsetAndRotation(0.0F, -0.0326F, 3.3521F, 0.1745F, 0.0F, 0.0F));
+        RBL5.addOrReplaceChild("RBL6", CubeListBuilder.create().texOffs(41, 18).addBox(-0.5F, -0.7821F, 0.131F, 1.0F, 1.0F, 4.0F, new CubeDeformation(-0.001F)), PartPose.offsetAndRotation(0.0F, -0.0326F, 3.3521F, 0.1745F, 0.0F, 0.0F));
 
         PartDefinition Body = root.addOrReplaceChild("Body", CubeListBuilder.create(), PartPose.offset(0.0F, 16.0F, -9.0F));
 

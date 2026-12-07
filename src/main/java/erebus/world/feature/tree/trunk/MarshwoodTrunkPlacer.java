@@ -47,13 +47,13 @@ public class MarshwoodTrunkPlacer extends TrunkPlacer {
     }
 
     @Override
-    public boolean isFree(WorldGenLevel level, BlockPos pos) {
+    public boolean isFree(@NonNull WorldGenLevel level, @NonNull BlockPos pos) {
         // Existing trees/fallen logs are obstacles, not extra clearance.
         return validTreePos(level, pos);
     }
 
     @Override
-    public @NonNull List<FoliagePlacer.FoliageAttachment> placeTrunk(@NonNull WorldGenLevel level, @NonNull BiConsumer<BlockPos, BlockState> trunkSetter, RandomSource random, int treeHeight, BlockPos origin, @NonNull TreeConfiguration config) {
+    public @NonNull List<FoliagePlacer.FoliageAttachment> placeTrunk(@NonNull WorldGenLevel level, @NonNull BiConsumer<BlockPos, BlockState> trunkSetter, @NonNull RandomSource random, int treeHeight, @NonNull BlockPos origin, @NonNull TreeConfiguration config) {
         return new Placement(level, trunkSetter, random, config).generate(origin);
     }
 

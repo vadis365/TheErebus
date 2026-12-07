@@ -86,7 +86,7 @@ public class AntlionMiniBoss extends DungeonGuardian {
     }
 
     @Override
-    public boolean hurtServer(@NonNull ServerLevel level, DamageSource source, float damage) {
+    public boolean hurtServer(@NonNull ServerLevel level, @NonNull DamageSource source, float damage) {
         if (source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN)) {
             return false;
         }
@@ -120,7 +120,7 @@ public class AntlionMiniBoss extends DungeonGuardian {
     }
 
     @Override
-    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+    public boolean isWithinMeleeAttackRange(@NonNull LivingEntity target) {
         return distanceToSqr(target) <= 4.0F + target.getBbWidth();
     }
 }

@@ -31,12 +31,12 @@ public class BambooCrateItem extends BlockItem {
     }
 
     @Override
-    public boolean canFitInsideContainerItems(ItemStack stack) {
+    public boolean canFitInsideContainerItems(@NonNull ItemStack stack) {
         return false;
     }
 
     @Override
-    public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType, FuelValues fuels) {
+    public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType, @NonNull FuelValues fuels) {
         return stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems().iterator().hasNext()
                 ? 0 : super.getBurnTime(stack, recipeType, fuels);
     }

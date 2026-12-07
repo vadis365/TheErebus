@@ -52,6 +52,7 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -71,7 +72,7 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
     private static final int DEFAULT_BLEND_COLOR = 0x91BDD8;
     public final FluidStacksResourceHandler tanks = new FluidStacksResourceHandler(TANK_COUNT, TANK_CAPACITY) {
         @Override
-        protected void onContentsChanged(int index, FluidStack previous) {
+        protected void onContentsChanged(int index, @NonNull FluidStack previous) {
             setChanged();
             needsClientUpdate = true;
         }
@@ -264,13 +265,13 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
     }
 
     @Override
-    public void setItem(int index, ItemStack stack, boolean insideTransaction) {
+    public void setItem(int index, @NonNull ItemStack stack, boolean insideTransaction) {
         if (insideTransaction) getItems().set(index, stack);
         else setItem(index, stack);
     }
 
     @Override
-    public void onTransfer(int index, int amount, TransactionContext transaction) {
+    public void onTransfer(int index, int amount, @NonNull TransactionContext transaction) {
         var stack = getItem(index);
         if (index == VESSEL_SLOT && amount < 0 && !stack.isEmpty()) return;
         outputJournal.updateSnapshots(transaction);
@@ -291,12 +292,12 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(@NonNull Player player) {
         return Container.stillValidBlockEntity(this, player);
     }
 
     @Override
-    public int getMaxStackSize(ItemStack stack) {
+    public int getMaxStackSize(@NonNull ItemStack stack) {
         return acceptsContainer(stack) ? 1 : super.getMaxStackSize(stack);
     }
 
@@ -313,7 +314,7 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
     }
 
     @Override
-    public boolean canPlaceItem(int slot, ItemStack stack) {
+    public boolean canPlaceItem(int slot, @NonNull ItemStack stack) {
         boolean vessel = acceptsContainer(stack);
         if (slot == VESSEL_SLOT) return vessel && getItem(VESSEL_SLOT).isEmpty();
         return !vessel || acceptsIngredient(stack);
@@ -406,7 +407,7 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider registries) {
         var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
         tanks.serialize(output);
         output.putInt("blend_progress", progress);
@@ -419,7 +420,7 @@ public class BlenderBlockEntity extends BlockEntityInventoryHelper implements Me
     }
 
     @Override
-    public void handleUpdateTag(ValueInput input) {
+    public void handleUpdateTag(@NonNull ValueInput input) {
         tanks.deserialize(input);
         clientBlendTicks = input.getIntOr("blend_progress", 0);
         pitcherColor = input.getIntOr("pitcher_color", EMPTY_PITCHER);

@@ -13,6 +13,7 @@ import net.neoforged.neoforge.transfer.CombinedResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -74,22 +75,22 @@ public final class ColossalCrateInventory implements WorldlyContainer {
     }
 
     @Override
-    public ItemStack getItem(int slot) {
+    public @NonNull ItemStack getItem(int slot) {
         return crate(slot).getItem(localSlot(slot));
     }
 
     @Override
-    public ItemStack removeItem(int slot, int count) {
+    public @NonNull ItemStack removeItem(int slot, int count) {
         return crate(slot).removeItem(localSlot(slot), count);
     }
 
     @Override
-    public ItemStack removeItemNoUpdate(int slot) {
+    public @NonNull ItemStack removeItemNoUpdate(int slot) {
         return crate(slot).removeItemNoUpdate(localSlot(slot));
     }
 
     @Override
-    public void setItem(int slot, ItemStack stack) {
+    public void setItem(int slot, @NonNull ItemStack stack) {
         crate(slot).setItem(localSlot(slot), stack);
     }
 
@@ -121,17 +122,17 @@ public final class ColossalCrateInventory implements WorldlyContainer {
     }
 
     @Override
-    public int[] getSlotsForFace(Direction direction) {
+    public int @NonNull [] getSlotsForFace(@NonNull Direction direction) {
         return SLOTS;
     }
 
     @Override
-    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction direction) {
+    public boolean canPlaceItemThroughFace(int slot, @NonNull ItemStack stack, @Nullable Direction direction) {
         return crate(slot).canPlaceItemThroughFace(localSlot(slot), stack, direction);
     }
 
     @Override
-    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction direction) {
+    public boolean canTakeItemThroughFace(int slot, @NonNull ItemStack stack, @NonNull Direction direction) {
         return crate(slot).canTakeItemThroughFace(localSlot(slot), stack, direction);
     }
 }

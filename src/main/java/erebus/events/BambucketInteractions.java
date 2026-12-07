@@ -30,6 +30,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.RegisterCauldronInteractionEvent;
+import org.jspecify.annotations.NonNull;
 
 @EventBusSubscriber(modid = Erebus.MODID)
 public final class BambucketInteractions {
@@ -78,7 +79,7 @@ public final class BambucketInteractions {
     public static void registerDispenserBehavior(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> DispenserBlock.registerBehavior(ModItems.FILLED_BAMBUCKET.get(), new DefaultDispenseItemBehavior() {
             @Override
-            protected ItemStack execute(BlockSource source, ItemStack stack) {
+            protected @NonNull ItemStack execute(@NonNull BlockSource source, @NonNull ItemStack stack) {
                 var bucket = (DispensibleContainerItem) stack.getItem();
                 var target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
                 if (!bucket.emptyContents(null, source.level(), target, null, stack)) return super.execute(source, stack);

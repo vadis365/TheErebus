@@ -56,7 +56,7 @@ public class QuakeHammerSpecialRenderer implements SpecialModelRenderer<QuakeHam
     }
 
     @Override
-    public @Nullable RenderData extractArgument(ItemStack stack) {
+    public @Nullable RenderData extractArgument(@NonNull ItemStack stack) {
         return new RenderData(QuakeHammerItem.charge(stack));
     }
 

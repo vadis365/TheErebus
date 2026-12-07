@@ -29,12 +29,12 @@ public class GaeanKeystoneRenderer implements BlockEntityRenderer<GaeanKeystoneB
     }
 
     @Override
-    public GaeanKeystoneBlockEntityRenderState createRenderState() {
+    public @NonNull GaeanKeystoneBlockEntityRenderState createRenderState() {
         return new GaeanKeystoneBlockEntityRenderState();
     }
 
     @Override
-    public void extractRenderState(GaeanKeystoneBlockEntity blockEntity, GaeanKeystoneBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+    public void extractRenderState(@NonNull GaeanKeystoneBlockEntity blockEntity, @NonNull GaeanKeystoneBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.now = (blockEntity.getLevel().getGameTime() & Short.MAX_VALUE) + partialTicks;
         state.rotation = (blockEntity.getLevel().getGameTime() % ROTATION_PERIOD_TICKS + partialTicks)

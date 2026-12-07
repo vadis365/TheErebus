@@ -28,6 +28,7 @@ import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemStackResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 public class UmberFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     public static final int TANK_CAPACITY = FluidType.BUCKET_VOLUME * 16;
@@ -38,12 +39,12 @@ public class UmberFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     // Empty remainders must be able to replace the input without going through the external insertion filter.
     private final ItemStackResourceHandler reservoirInput = new ItemStackResourceHandler() {
         @Override
-        protected ItemStack getStack() {
+        protected @NonNull ItemStack getStack() {
             return getItem(BUCKET_SLOT);
         }
 
         @Override
-        protected void setStack(ItemStack stack) {
+        protected void setStack(@NonNull ItemStack stack) {
             setItem(BUCKET_SLOT, stack, true);
         }
     };
@@ -54,7 +55,7 @@ public class UmberFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
         }
 
         @Override
-        protected void onContentsChanged(int index, FluidStack previous) {
+        protected void onContentsChanged(int index, @NonNull FluidStack previous) {
             setChanged();
         }
     };
@@ -110,34 +111,34 @@ public class UmberFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
+    protected void saveAdditional(@NonNull ValueOutput output) {
         super.saveAdditional(output);
         tank.serialize(output);
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
+    protected void loadAdditional(@NonNull ValueInput input) {
         super.loadAdditional(input);
         tank.deserialize(input);
     }
 
     @Override
-    protected Component getDefaultName() {
+    protected @NonNull Component getDefaultName() {
         return Component.translatable("erebus.container.umberfurnace");
     }
 
     @Override
-    protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+    protected @NonNull AbstractContainerMenu createMenu(int id, @NonNull Inventory inventory) {
         return new UmberFurnaceMenu(id, inventory, this, menuData);
     }
 
     @Override
-    public int[] getSlotsForFace(Direction side) {
+    public int @NonNull [] getSlotsForFace(@NonNull Direction side) {
         return side == Direction.DOWN ? SLOTS_FOR_DOWN : side == Direction.UP ? SLOTS_FOR_UP : SLOTS_FOR_SIDES;
     }
 
     @Override
-    public boolean canPlaceItem(int slot, ItemStack stack) {
+    public boolean canPlaceItem(int slot, @NonNull ItemStack stack) {
         return slot == BUCKET_SLOT ? canLoadLava(stack) : super.canPlaceItem(slot, stack);
     }
 
@@ -159,12 +160,12 @@ public class UmberFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     @Override
-    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+    public boolean canPlaceItemThroughFace(int slot, @NonNull ItemStack stack, @Nullable Direction side) {
         return canPlaceItem(slot, stack);
     }
 
     @Override
-    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+    public boolean canTakeItemThroughFace(int slot, @NonNull ItemStack stack, @NonNull Direction side) {
         if (slot == BUCKET_SLOT) return !canLoadLava(stack);
         return super.canTakeItemThroughFace(slot, stack, side);
     }

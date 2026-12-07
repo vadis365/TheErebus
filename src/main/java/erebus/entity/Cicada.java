@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public class Cicada extends ClimbingMonster {
@@ -68,7 +69,7 @@ public class Cicada extends ClimbingMonster {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder data) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder data) {
         super.defineSynchedData(data);
         data.define(FLIGHT_ACTIVE, false);
     }
@@ -140,7 +141,7 @@ public class Cicada extends ClimbingMonster {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putBoolean("Flying", isFlightActive());
         output.putInt("Sonics", sonics);
@@ -148,7 +149,7 @@ public class Cicada extends ClimbingMonster {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         setFlightActive(input.getBooleanOr("Flying", false));
         sonics = Mth.clamp(input.getIntOr("Sonics", 0), 0, 20);
@@ -156,7 +157,7 @@ public class Cicada extends ClimbingMonster {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return level.getDifficulty() != Difficulty.PEACEFUL && hasCypressNearby(level, blockPosition());
     }
 
@@ -176,7 +177,7 @@ public class Cicada extends ClimbingMonster {
     }
 
     @Override
-    protected MovementEmission getMovementEmission() {
+    protected @NonNull MovementEmission getMovementEmission() {
         return MovementEmission.NONE;
     }
 
@@ -186,12 +187,12 @@ public class Cicada extends ClimbingMonster {
     }
 
     @Override
-    public boolean causeFallDamage(double distance, float multiplier, DamageSource source) {
+    public boolean causeFallDamage(double distance, float multiplier, @NonNull DamageSource source) {
         return false;
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(double y, boolean onGround, @NonNull BlockState state, @NonNull BlockPos pos) {
     }
 
     @Override

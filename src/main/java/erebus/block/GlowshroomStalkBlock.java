@@ -45,12 +45,12 @@ public class GlowshroomStalkBlock extends Block {
     }
 
     @Override
-    protected BlockState rotate(BlockState state, Rotation rotation) {
+    protected @NonNull BlockState rotate(@NonNull BlockState state, Rotation rotation) {
         return transformPart(state, rotation::rotate);
     }
 
     @Override
-    protected BlockState mirror(BlockState state, Mirror mirror) {
+    protected @NonNull BlockState mirror(@NonNull BlockState state, Mirror mirror) {
         return transformPart(state, mirror::mirror);
     }
 

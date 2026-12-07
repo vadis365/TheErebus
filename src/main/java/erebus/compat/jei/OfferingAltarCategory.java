@@ -8,6 +8,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import org.jspecify.annotations.NonNull;
 
 final class OfferingAltarCategory extends AbstractRecipeCategory<RecipeHolder<OfferingAltarRecipe>> {
     OfferingAltarCategory(IGuiHelper gui) {
@@ -16,7 +17,7 @@ final class OfferingAltarCategory extends AbstractRecipeCategory<RecipeHolder<Of
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<OfferingAltarRecipe> holder, IFocusGroup focuses) {
+    public void setRecipe(@NonNull IRecipeLayoutBuilder builder, RecipeHolder<OfferingAltarRecipe> holder, @NonNull IFocusGroup focuses) {
         var recipe = holder.value();
         var ingredients = recipe.getIngredients();
         for (int index = 0; index < ingredients.size(); index++) {
@@ -26,7 +27,7 @@ final class OfferingAltarCategory extends AbstractRecipeCategory<RecipeHolder<Of
     }
 
     @Override
-    public void createRecipeExtras(IRecipeExtrasBuilder builder, RecipeHolder<OfferingAltarRecipe> holder, IFocusGroup focuses) {
+    public void createRecipeExtras(IRecipeExtrasBuilder builder, @NonNull RecipeHolder<OfferingAltarRecipe> holder, @NonNull IFocusGroup focuses) {
         builder.addRecipeArrowWidget().setPosition(61, 6);
     }
 }

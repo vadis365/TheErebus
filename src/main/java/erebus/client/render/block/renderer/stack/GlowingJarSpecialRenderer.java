@@ -32,7 +32,7 @@ public final class GlowingJarSpecialRenderer implements NoDataSpecialModelRender
     }
 
     @Override
-    public void submit(PoseStack pose, SubmitNodeCollector submit, int light, int overlay, boolean hasFoil, int outlineColor) {
+    public void submit(@NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, int light, int overlay, boolean hasFoil, int outlineColor) {
         erebus.client.render.block.renderer.GlowingJarRenderer.submitWisp(pose, submit, 1.4F, 180F);
         pose.pushPose();
         applyPose(pose);

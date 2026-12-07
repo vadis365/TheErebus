@@ -18,6 +18,7 @@ import net.neoforged.neoforge.transfer.fluid.BucketResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 @EventBusSubscriber(modid = Erebus.MODID)
@@ -25,12 +26,12 @@ public class RegisterCapabilitiesEventHandler {
     private static final DoubleBlockCombiner.Combiner<ChestBlockEntity, ResourceHandler<ItemResource>> CHEST_ITEM_HANDLER =
             new DoubleBlockCombiner.Combiner<>() {
                 @Override
-                public ResourceHandler<ItemResource> acceptDouble(ChestBlockEntity first, ChestBlockEntity second) {
+                public @NonNull ResourceHandler<ItemResource> acceptDouble(@NonNull ChestBlockEntity first, @NonNull ChestBlockEntity second) {
                     return new CombinedResourceHandler<>(VanillaContainerWrapper.of(first), VanillaContainerWrapper.of(second));
                 }
 
                 @Override
-                public ResourceHandler<ItemResource> acceptSingle(ChestBlockEntity chest) {
+                public @NonNull ResourceHandler<ItemResource> acceptSingle(@NonNull ChestBlockEntity chest) {
                     return VanillaContainerWrapper.of(chest);
                 }
 

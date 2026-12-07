@@ -102,7 +102,7 @@ public class SiloTankBlock extends Block implements EntityBlock {
     }
 
     @Override
-    public @NonNull InteractionResult useItemOn(@NonNull ItemStack stack, @NonNull BlockState state, Level level, @NonNull BlockPos pos, @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hit) {
+    public @NonNull InteractionResult useItemOn(@NonNull ItemStack stack, @NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, @NonNull Player player, @NonNull InteractionHand hand, @NonNull BlockHitResult hit) {
         if (stack.is(ModBlocks.SILO_ROOF.asItem()) || stack.is(ModItems.ANT_TAMING_AMULET)) return InteractionResult.PASS;
         if (!isSiloComplete(level, pos)) return InteractionResult.PASS;
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof SiloTankBlockEntity tank) player.openMenu(tank);

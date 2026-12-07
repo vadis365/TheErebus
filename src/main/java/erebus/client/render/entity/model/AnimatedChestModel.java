@@ -8,6 +8,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class AnimatedChestModel extends EntityModel<AnimatedChestRenderState> {
     private final ModelPart lid, lock;
@@ -55,7 +56,7 @@ public class AnimatedChestModel extends EntityModel<AnimatedChestRenderState> {
     }
 
     @Override
-    public void setupAnim(AnimatedChestRenderState state) {
+    public void setupAnim(@NonNull AnimatedChestRenderState state) {
         super.setupAnim(state);
         float closed = 1 - state.openness;
         lid.xRot = lock.xRot = -(1 - closed * closed * closed) * Mth.HALF_PI;

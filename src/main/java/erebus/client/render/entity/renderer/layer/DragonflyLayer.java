@@ -24,7 +24,7 @@ public class DragonflyLayer extends RenderLayer<DragonflyRenderState, DragonflyM
     }
 
     @Override
-    public void submit(PoseStack pose, @NonNull SubmitNodeCollector submit, int lightCoords, DragonflyRenderState state, float xRot, float yRot) {
+    public void submit(@NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, int lightCoords, DragonflyRenderState state, float xRot, float yRot) {
         if (state.isInvisible) return;
         submit.submitModel(model, state, pose, RenderTypes.entityTranslucent(renderer.getTextureLocation(state)),
                 lightCoords, OverlayTexture.NO_OVERLAY, 0xBFFFFFFF, null, state.outlineColor, null);

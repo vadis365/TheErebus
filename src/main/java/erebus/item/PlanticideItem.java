@@ -28,7 +28,7 @@ public class PlanticideItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(@NonNull ItemStack stack, @NonNull TooltipContext context, @NonNull TooltipDisplay display, Consumer<Component> lines, @NonNull TooltipFlag flag) {
         lines.accept(Component.translatable("tooltip.erebus.planticide").withStyle(ChatFormatting.RED));
     }
 

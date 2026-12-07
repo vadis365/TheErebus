@@ -77,7 +77,7 @@ public final class PlantedGiantFlowerBlock extends VegetationBlock implements Bo
     }
 
     @Override
-    public void performBonemeal(@NonNull ServerLevel level, @NonNull RandomSource random, BlockPos pos, @NonNull BlockState state) {
+    public void performBonemeal(@NonNull ServerLevel level, @NonNull RandomSource random, @NonNull BlockPos pos, @NonNull BlockState state) {
         if (!isValidBonemealTarget(level, pos, state)) return;
         int primary = color == 14 ? random.nextInt(14) : color;
         int secondary = color == 14 ? random.nextInt(14) : color;

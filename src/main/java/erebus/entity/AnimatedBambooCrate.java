@@ -18,6 +18,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.NonNull;
 
 public class AnimatedBambooCrate extends AnimatedContainer {
     public AnimatedBambooCrate(EntityType<? extends AnimatedBambooCrate> type, Level level) {
@@ -46,7 +47,7 @@ public class AnimatedBambooCrate extends AnimatedContainer {
     }
 
     @Override
-    public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+    public AbstractContainerMenu createMenu(int id, @NonNull Inventory inventory, @NonNull Player player) {
         return new BambooCrateMenu(ModMenuTypes.ANIMATED_BAMBOO_CRATE.get(), id, inventory, this);
     }
 

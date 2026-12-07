@@ -9,50 +9,14 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class WoodlouseModel extends EntityModel<WoodlouseRenderState> {
-    private final ModelPart AntBaseR, AntBaseL, AntR1, AntR2, AntL1, AntL2;
-    private final ModelPart HL1, HR2, HR1, HL2, HM1, HM2;
-    private final ModelPart ThxR2, ThxL2, ThxR3, ThxL3, ThxR4, ThxL4, ThxR5, ThxL5, ThxR6, ThxL6, ThxR7, ThxL7, ThxR8, ThxL8, ThxR9, ThxL9, ThxR10, ThxL10, Thx11, Thx12;
     private final ModelPart[] oddLegSegments;
     private final ModelPart[] evenLegSegments;
-    public ModelPart root;
 
     public WoodlouseModel(ModelPart root) {
         super(root);
-        this.root = root;
-        this.AntBaseR = root.getChild("AntBaseR");
-        this.AntBaseL = root.getChild("AntBaseL");
-        this.AntR1 = root.getChild("AntR1");
-        this.AntR2 = root.getChild("AntR2");
-        this.AntL1 = root.getChild("AntL1");
-        this.AntL2 = root.getChild("AntL2");
-        this.HL1 = root.getChild("HL1");
-        this.HR2 = root.getChild("HR2");
-        this.HR1 = root.getChild("HR1");
-        this.HL2 = root.getChild("HL2");
-        this.HM1 = root.getChild("HM1");
-        this.HM2 = root.getChild("HM2");
-        this.ThxR2 = root.getChild("ThxR2");
-        this.ThxL2 = root.getChild("ThxL2");
-        this.ThxR3 = root.getChild("ThxR3");
-        this.ThxL3 = root.getChild("ThxL3");
-        this.ThxR4 = root.getChild("ThxR4");
-        this.ThxL4 = root.getChild("ThxL4");
-        this.ThxR5 = root.getChild("ThxR5");
-        this.ThxL5 = root.getChild("ThxL5");
-        this.ThxR6 = root.getChild("ThxR6");
-        this.ThxL6 = root.getChild("ThxL6");
-        this.ThxR7 = root.getChild("ThxR7");
-        this.ThxL7 = root.getChild("ThxL7");
-        this.ThxR8 = root.getChild("ThxR8");
-        this.ThxL8 = root.getChild("ThxL8");
-        this.ThxR9 = root.getChild("ThxR9");
-        this.ThxL9 = root.getChild("ThxL9");
-        this.ThxR10 = root.getChild("ThxR10");
-        this.ThxL10 = root.getChild("ThxL10");
-        this.Thx11 = root.getChild("Thx11");
-        this.Thx12 = root.getChild("Thx12");
 
         oddLegSegments = legSegments(root, "RLA", "RLC", "RLE", "RLG", "LLA", "LLC", "LLE", "LLG");
         evenLegSegments = legSegments(root, "RLB", "RLD", "RLF", "LLB", "LLD", "LLF");
@@ -69,7 +33,7 @@ public class WoodlouseModel extends EntityModel<WoodlouseRenderState> {
     }
 
     @Override
-    public void setupAnim(WoodlouseRenderState state) {
+    public void setupAnim(@NonNull WoodlouseRenderState state) {
         super.setupAnim(state);
         float swing = Mth.cos(state.walkAnimationPos * 2.5F) * 0.9F * state.walkAnimationSpeed;
         for (var segment : oddLegSegments) segment.xRot = -swing;

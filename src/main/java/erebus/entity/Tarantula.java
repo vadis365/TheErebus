@@ -56,7 +56,7 @@ public class Tarantula extends ClimbingMonster {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected @NonNull PathNavigation createNavigation(@NonNull Level level) {
         return new WallClimberNavigation(this, level);
     }
 
@@ -66,12 +66,12 @@ public class Tarantula extends ClimbingMonster {
     }
 
     @Override
-    public boolean checkSpawnRules(LevelAccessor level, EntitySpawnReason reason) {
+    public boolean checkSpawnRules(@NonNull LevelAccessor level, @NonNull EntitySpawnReason reason) {
         return true;
     }
 
     @Override
-    public boolean isWithinMeleeAttackRange(LivingEntity target) {
+    public boolean isWithinMeleeAttackRange(@NonNull LivingEntity target) {
         return distanceToSqr(target) <= 4 + target.getBbWidth();
     }
 
@@ -126,7 +126,7 @@ public class Tarantula extends ClimbingMonster {
     }
 
     @Override
-    public void makeStuckInBlock(BlockState state, Vec3 speedMultiplier) {
+    public void makeStuckInBlock(BlockState state, @NonNull Vec3 speedMultiplier) {
         if (!state.is(Blocks.COBWEB)) super.makeStuckInBlock(state, speedMultiplier);
     }
 

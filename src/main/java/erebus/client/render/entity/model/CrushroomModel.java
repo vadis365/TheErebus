@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
 
 public class CrushroomModel extends EntityModel<CrushroomRenderState> {
 
@@ -69,7 +70,7 @@ public class CrushroomModel extends EntityModel<CrushroomRenderState> {
     }
 
     @Override
-    public void setupAnim(CrushroomRenderState state) {
+    public void setupAnim(@NonNull CrushroomRenderState state) {
         super.setupAnim(state);
         float walkCos = Mth.cos(state.walkAnimationPos * 0.7F) * 0.3F * state.walkAnimationSpeed;
         float walkSin = Mth.sin(state.walkAnimationPos * 0.7F) * 0.3F * state.walkAnimationSpeed;

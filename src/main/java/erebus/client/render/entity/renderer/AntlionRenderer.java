@@ -18,22 +18,22 @@ public class AntlionRenderer extends MobRenderer<Antlion, AntlionRenderState, An
     }
 
     @Override
-    protected void scale(AntlionRenderState state, PoseStack pose) {
+    protected void scale(@NonNull AntlionRenderState state, PoseStack pose) {
         pose.scale(0.75F, 0.75F, 0.75F);
     }
 
     @Override
-    public AntlionRenderState createRenderState() {
+    public @NonNull AntlionRenderState createRenderState() {
         return new AntlionRenderState();
     }
 
     @Override
-    public void extractRenderState(Antlion entity, AntlionRenderState state, float partialTicks) {
+    public void extractRenderState(@NonNull Antlion entity, @NonNull AntlionRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
     }
 
     @Override
-    public @NonNull Identifier getTextureLocation(AntlionRenderState state) {
+    public @NonNull Identifier getTextureLocation(@NonNull AntlionRenderState state) {
         return Erebus.prefix("textures/entity/antlion.png");
     }
 }

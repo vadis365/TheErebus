@@ -21,12 +21,12 @@ public class BeetleJuiceBucketItem extends BucketItem {
     }
 
     @Override
-    public @NonNull InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public @NonNull InteractionResult use(@NonNull Level level, @NonNull Player player, @NonNull InteractionHand hand) {
         return Consumables.MILK_BUCKET.startConsuming(player, player.getItemInHand(hand), hand);
     }
 
     @Override
-    public @NonNull ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
+    public @NonNull ItemStack finishUsingItem(@NonNull ItemStack stack, @NonNull Level level, @NonNull LivingEntity user) {
         clearInfestation(level, user);
         return super.finishUsingItem(stack, level, user);
     }
