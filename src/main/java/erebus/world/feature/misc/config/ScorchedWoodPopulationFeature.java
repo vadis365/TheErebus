@@ -1,6 +1,5 @@
 package erebus.world.feature.misc.config;
 
-import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModBiomes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
@@ -31,7 +30,7 @@ public class ScorchedWoodPopulationFeature extends Feature<NoneFeatureConfigurat
             var pos = new BlockPos(x, y, z);
             if (level.isOutsideBuildHeight(pos) || level.isOutsideBuildHeight(pos.below(2))) continue;
             var host = level.getBlockState(pos);
-            boolean valid = petrified ? host == ModBlocks.VOLCANIC_ROCK.get().defaultBlockState()
+            boolean valid = petrified ? PetrifiedSurfaceFeatureConfiguration.isPetrifiedGround(host)
                     : host == Blocks.SAND.defaultBlockState() || host == Blocks.RED_SAND.defaultBlockState();
             if (valid && !level.isEmptyBlock(pos.below(2))) {
                 placed |= placeTree(context, pos);

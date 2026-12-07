@@ -2,15 +2,16 @@ package erebus.world.feature.misc.config;
 
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModBiomes;
+import erebus.world.feature.plant.GroundCoverPlacement;
 import erebus.world.feature.structure.DragonflyDungeon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.world.level.ChunkPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 
 public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> {
+    private static final int WATER_SURFACE_LAYER = 3;
 
     public PondFeatureConfiguration() {
         super(NoneFeatureConfiguration.CODEC);
@@ -66,6 +68,7 @@ public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> 
             }
         }
 
+        if (!BasinShape.hasConnectedFluid(waterBlockPositions, WATER_SURFACE_LAYER)) return false;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = 0; y < 8; y++) {
@@ -84,19 +87,19 @@ public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> 
                     if (level.isOutsideBuildHeight(target)) return false;
                     BlockState state = level.getBlockState(target);
                     if (state.hasBlockEntity() || state.is(BlockTags.FEATURES_CANNOT_REPLACE)) return false;
-                    if (isEdgeBlock && (y >= 4 && !state.getFluidState().isEmpty()
-                            || y < 4 && !state.isSolid() && !state.is(Blocks.WATER))) return false;
+                    if (isEdgeBlock && (y > WATER_SURFACE_LAYER && !state.getFluidState().isEmpty()
+                            || y <= WATER_SURFACE_LAYER && !state.isSolid() && !state.is(Blocks.WATER))) return false;
                 }
             }
         }
 
-        if (overlapsDragonflyDungeon(level, basePos)) return false;
+        if (DragonflyDungeon.overlaps(level, BoundingBox.fromCorners(basePos.below(4), basePos.offset(15, 13, 15)))) return false;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = 0; y < 8; y++) {
                     if (waterBlockPositions[(x * 16 + z) * 8 + y]) {
                         BlockPos waterPos = basePos.offset(x, y, z);
-                        level.setBlock(waterPos, y >= 4 ? Blocks.AIR.defaultBlockState() : Blocks.WATER.defaultBlockState(), 3);
+                        level.setBlock(waterPos, y > WATER_SURFACE_LAYER ? Blocks.AIR.defaultBlockState() : Blocks.WATER.defaultBlockState(), 3);
                     }
                 }
             }
@@ -108,7 +111,7 @@ public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> 
                     if (waterBlockPositions[(x * 16 + z) * 8 + y]) {
                         BlockPos belowWaterPos = basePos.offset(x, y, z).below();
                         BlockState state = level.getBlockState(belowWaterPos);
-                        if (state.is(Blocks.DIRT)) {
+                        if (state.is(Blocks.DIRT) && level.isEmptyBlock(belowWaterPos.above())) {
                             if (level.getBiome(belowWaterPos).is(ModBiomes.FUNGAL_FOREST.getResourceKey())) {
                                 level.setBlock(belowWaterPos, Blocks.MYCELIUM.defaultBlockState(), 2);
                             } else {
@@ -120,8 +123,7 @@ public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> 
             }
         }
 
-        boolean isJungle = level.getBiome(basePos).is(ModBiomes.UNDERGROUND_JUNGLE.getResourceKey());
-        boolean isSwamp = level.getBiome(basePos).is(ModBiomes.SUBMERGED_SWAMP.getResourceKey());
+        var biome = level.getBiome(basePos);
 
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
@@ -136,12 +138,15 @@ public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> 
                     );
                     if (!isEdgeBlock) continue;
 
-                    if ((y < 4 || random.nextBoolean()) && level.getBlockState(basePos.offset(x, y, z)).isSolid()) {
-                        var bank = basePos.offset(x, y, z);
-                        var material = isJungle || isSwamp ? ModBlocks.MUD.get()
-                                : FallingBlock.isFree(level.getBlockState(bank.below())) ? Blocks.SANDSTONE : Blocks.SAND;
-                        level.setBlock(bank, material.defaultBlockState(), 2);
-                    }
+                    boolean underwater = y <= WATER_SURFACE_LAYER;
+                    if (!underwater && !random.nextBoolean()) continue;
+
+                    var bank = basePos.offset(x, y, z);
+                    var surface = level.getBlockState(bank);
+                    if (!surface.isSolid()) continue;
+                    if (!underwater && (surface.is(Blocks.GRASS_BLOCK) || surface.is(Blocks.MYCELIUM)
+                            || surface.is(Blocks.COARSE_DIRT))) continue;
+                    level.setBlock(bank, bankMaterial(level, bank, surface).defaultBlockState(), 2);
                 }
             }
         }
@@ -193,7 +198,7 @@ public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> 
             var state = level.getBlockState(groundPos);
 
             var cane = Blocks.SUGAR_CANE.defaultBlockState();
-            if ((state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.SAND) || state.is(ModBlocks.MUD.get()))
+            if ((state.is(Blocks.GRASS_BLOCK) || state.is(BlockTags.SAND) || state.is(ModBlocks.MUD.get()))
                     && cane.canSurvive(level, groundPos.above())) {
                 for (int height = 0; height < 1 + random.nextInt(7); height++) {
                     var canePos = new BlockPos(x, y + height, z);
@@ -213,7 +218,7 @@ public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> 
             var groundPos = new BlockPos(x, y, z).below();
             var state = level.getBlockState(groundPos);
 
-            if (state.is(Blocks.SAND) || state.is(ModBlocks.MUD.get())) {
+            if (state.is(BlockTags.SAND) || state.is(ModBlocks.MUD.get())) {
                 var rushPos = new BlockPos(x, y, z);
                 var rush = ModBlocks.BULLRUSH.get().defaultBlockState();
                 if (!level.isOutsideBuildHeight(rushPos.above()) && level.isEmptyBlock(rushPos)
@@ -225,22 +230,56 @@ public class PondFeatureConfiguration extends Feature<NoneFeatureConfiguration> 
             }
         }
 
+        if (biome.is(ModBiomes.ELYSIAN_FIELDS_KEY) || biome.is(ModBiomes.ELYSIAN_FOREST_KEY)) {
+            placeBankGrass(level, basePos, waterBlockPositions);
+        }
         return true;
     }
 
-    private static boolean overlapsDragonflyDungeon(WorldGenLevel level, BlockPos base) {
-        var pondBounds = BoundingBox.fromCorners(base.below(4), base.offset(15, 13, 15));
-        var first = ChunkPos.containing(base);
-        var last = ChunkPos.containing(base.offset(15, 0, 15));
-        var manager = level.getLevel().structureManager();
-        if (level instanceof WorldGenRegion region) manager = manager.forWorldGenRegion(region);
-        for (int x = first.x(); x <= last.x(); x++) {
-            for (int z = first.z(); z <= last.z(); z++) {
-                for (var start : manager.startsForStructure(new ChunkPos(x, z), structure -> structure instanceof DragonflyDungeon)) {
-                    if (start.getBoundingBox().intersects(pondBounds)) return true;
+    private static Block bankMaterial(WorldGenLevel level, BlockPos bank, BlockState surface) {
+        boolean unsupported = FallingBlock.isFree(level.getBlockState(bank.below()));
+        var biome = level.getBiome(bank);
+        if (surface.is(Blocks.RED_SAND) || surface.is(Blocks.RED_SANDSTONE)
+                || biome.is(ModBiomes.ULTERIOR_OUTBACK_KEY)) {
+            return unsupported ? Blocks.RED_SANDSTONE : Blocks.RED_SAND;
+        }
+        if (surface.is(ModBlocks.MUD) || biome.is(ModBiomes.UNDERGROUND_JUNGLE_KEY)
+                || biome.is(ModBiomes.SUBMERGED_SWAMP_KEY) || biome.is(ModBiomes.ROOTWATER_MARSH_KEY)) {
+            return ModBlocks.MUD.get();
+        }
+        return unsupported ? Blocks.SANDSTONE : Blocks.SAND;
+    }
+
+    private static void placeBankGrass(WorldGenLevel level, BlockPos base, boolean[] cavity) {
+        // Give bank vegetation its own seed to preserve the pond layout.
+        var random = RandomSource.create(level.getSeed()).forkPositional().at(base);
+        var shortGrass = Blocks.SHORT_GRASS.defaultBlockState();
+        var tallGrass = Blocks.TALL_GRASS.defaultBlockState();
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                if (cavity[(x * 16 + z) * 8 + WATER_SURFACE_LAYER]
+                        || !isNearWater(cavity, x, z) || random.nextBoolean()) continue;
+
+                for (int y = 7; y >= WATER_SURFACE_LAYER; y--) {
+                    var soil = base.offset(x, y, z);
+                    var plant = soil.above();
+                    if (level.isOutsideBuildHeight(plant) || !level.getBlockState(soil).is(Blocks.GRASS_BLOCK)
+                            || !level.isEmptyBlock(plant) || !level.ensureCanWrite(plant)) continue;
+
+                    if (random.nextInt(6) == 0 && GroundCoverPlacement.place(level, plant, tallGrass)
+                            || GroundCoverPlacement.place(level, plant, shortGrass)) break;
                 }
+            }
+        }
+    }
+
+    private static boolean isNearWater(boolean[] cavity, int x, int z) {
+        for (int checkX = Math.max(0, x - 2); checkX <= Math.min(15, x + 2); checkX++) {
+            for (int checkZ = Math.max(0, z - 2); checkZ <= Math.min(15, z + 2); checkZ++) {
+                if (cavity[(checkX * 16 + checkZ) * 8 + WATER_SURFACE_LAYER]) return true;
             }
         }
         return false;
     }
+
 }

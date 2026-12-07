@@ -10,6 +10,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -22,40 +25,10 @@ public class ModTabs {
                     .title(Component.translatable(String.format("%s.blocks", Erebus.MODID)))
                     .icon(() -> new ItemStack(ModBlocks.UMBERSTONE.get()))
                     .displayItems((_, output) -> {
-                        output.accept(ModBlocks.UMBERSTONE.get());
-                        output.accept(ModBlocks.UMBERCOBBLE.get());
-                        output.accept(ModBlocks.UMBERCOBBLE_MOSSY.get());
-                        output.accept(ModBlocks.UMBERCOBBLE_WEBBED.get());
-                        output.accept(ModBlocks.UMBERSTONE_BRICKS.get());
-                        output.accept(ModBlocks.UMBERTILE_SMOOTH.get());
-                        output.accept(ModBlocks.UMBERTILE_SMOOTH_SMALL.get());
-                        output.accept(ModBlocks.PLANKS_BAOBAB.get());
-                        output.accept(ModBlocks.PLANKS_EUCALYPTUS.get());
-                        output.accept(ModBlocks.PLANKS_MAHOGANY.get());
-                        output.accept(ModBlocks.PLANKS_MOSSBARK.get());
-                        output.accept(ModBlocks.PLANKS_ASPER.get());
-                        output.accept(ModBlocks.PLANKS_CYPRESS.get());
-                        output.accept(ModBlocks.PLANKS_BALSAM.get());
-                        output.accept(ModBlocks.PLANKS_WHITE.get());
-                        output.accept(ModBlocks.PLANKS_BAMBOO.get());
-                        output.accept(ModBlocks.PLANKS_ROTTEN.get());
-                        output.accept(ModBlocks.PLANKS_MARSHWOOD.get());
-                        output.accept(ModBlocks.PLANKS_SCORCHED.get());
-                        output.accept(ModBlocks.PLANKS_VARNISHED.get());
+                        addBuildingFamilies(output);
+
                         output.accept(ModBlocks.GAEAN_KEYSTONE.get());
                         output.accept(ModBlocks.UMBERGRAVEL.get());
-                        output.accept(ModBlocks.UMBERPAVER.get());
-                        output.accept(ModBlocks.UMBERPAVER_MOSSY.get());
-                        output.accept(ModBlocks.UMBERPAVER_WEBBED.get());
-                        output.accept(ModBlocks.UMBERSTONE_PILLAR.get());
-                        output.accept(ModBlocks.PETRIFIED_WOOD_ROCK.get());
-                        output.accept(ModBlocks.PETRIFIED_WOOD_ROCK_2.get());
-                        output.accept(ModBlocks.PETRIFIED_WOOD_ROCK_3.get());
-                        output.accept(ModBlocks.PETRIFIED_WOOD_ROCK_4.get());
-                        output.accept(ModBlocks.PETRIFIED_WOOD_ROCK_5.get());
-                        output.accept(ModBlocks.PETRIFIED_WOOD_ROCK_6.get());
-                        output.accept(ModBlocks.PETRIFIED_BARK_RED.get());
-                        output.accept(ModBlocks.PETRIFIED_BARK_BROWN.get());
                         output.accept(ModBlocks.DUST_LAYER.get());
                         output.accept(ModBlocks.DUST.get());
                         output.accept(ModBlocks.DUNG.get());
@@ -78,11 +51,6 @@ public class ModTabs {
                         output.accept(ModBlocks.ORE_PETRIFIED_WOOD.get());
                         output.accept(ModBlocks.ORE_TEMPLE.get());
                         output.accept(ModBlocks.JADE_BLOCK.get());
-                        output.accept(ModBlocks.AMBER.get());
-                        output.accept(ModBlocks.AMBER_BRICKS.get());
-                        output.accept(ModBlocks.AMBER_GLASS.get());
-                        output.accept(ModBlocks.AMBER_DOOR.get());
-                        output.accept(ModBlocks.MUD.get());
                         output.accept(ModBlocks.QUICK_SAND.get());
                         output.accept(ModBlocks.RED_GEM_BLOCK.get());
                         output.accept(ModBlocks.RED_GEM_LAMP.get());
@@ -97,12 +65,7 @@ public class ModTabs {
                         output.accept(ModBlocks.KAIZERS_FINGERS_MUSHROOM_BLOCK.get());
                         output.accept(ModBlocks.WITHER_WEB.get());
                         output.accept(ModBlocks.SILK.get());
-                        output.accept(ModBlocks.MIR_BRICKS.get());
-                        output.accept(ModBlocks.PLANKS_PETRIFIED.get());
-                        output.accept(ModBlocks.DOOR_PETRIFIED.get());
-                        output.accept(ModBlocks.CHEST_PETRIFIED.get());
                         output.accept(ModBlocks.REIN_EXO.get());
-                        output.accept(ModBlocks.MUD_BRICKS.get());
                         output.accept(ModBlocks.TEMPLE_BRICK.get());
                         output.accept(ModBlocks.TEMPLE_PILLAR.get());
                         output.accept(ModBlocks.TEMPLE_TILE.get());
@@ -116,9 +79,9 @@ public class ModTabs {
                         output.accept(ModBlocks.GNEISS_TILES_CRACKED.get());
                         output.accept(ModBlocks.GNEISS_VENT.get());
                         output.accept(ModBlocks.LOG_HOLLOW.get());
-                        output.accept(ModBlocks.LOG_BALSAM_RESINLESS.get());
                         output.accept(ModBlocks.UMBER_FURNACE.get());
                         output.accept(ModBlocks.PETRIFIED_CRAFTING_TABLE.get());
+                        output.accept(ModBlocks.ADVENTURERS_ARMCHAIR.get());
                         output.accept(ModBlocks.BAMBOO_CRATE.get());
                         output.accept(ModBlocks.BAMBOO_BRIDGE.get());
                         output.accept(ModBlocks.BAMBOO_LADDER.get());
@@ -133,7 +96,6 @@ public class ModTabs {
                         output.accept(ModBlocks.FLUID_JAR.get());
                         output.accept(ModBlocks.COMPOSTER.get());
                         output.accept(ModBlocks.BLENDER.get());
-                        output.accept(ModBlocks.UMBERSTONE_BUTTON.get());
                         output.accept(ModBlocks.BAMBOO_PIPE.get());
                         output.accept(ModBlocks.BAMBOO_PIPE_EXTRACT.get());
                         output.accept(ModBlocks.LIQUIFIER.get());
@@ -147,8 +109,6 @@ public class ModTabs {
                         output.accept(ModBlocks.ALTAR_EXPERIENCE.get());
                         output.accept(ModBlocks.ALTAR_REPAIR.get());
                         output.accept(ModBlocks.OFFERING_ALTAR.get());
-                        output.accept(ModBlocks.WASP_NEST.get());
-                        output.accept(ModBlocks.STAIRS_WASP_NEST.get());
                         output.accept(ModBlocks.ANTLION_EGG.get());
                         output.accept(ModBlocks.TARANTULA_EGG.get());
                         output.accept(ModBlocks.CAPSTONE.get());
@@ -159,145 +119,127 @@ public class ModTabs {
                         output.accept(ModBlocks.ANT_HILL_BLOCK.get());
                         output.accept(ModBlocks.FORCE_FIELD.get());
                         output.accept(ModBlocks.BLOCK_OF_BONES.get());
-                        output.accept(ModBlocks.WALL_UMBERSTONE.get());
-                        output.accept(ModBlocks.WALL_UMBERCOBBLE.get());
-                        output.accept(ModBlocks.WALL_UMBERCOBBLE_MOSSY.get());
-                        output.accept(ModBlocks.WALL_UMBERCOBBLE_WEBBED.get());
-                        output.accept(ModBlocks.WALL_UMBERSTONE_BRICKS.get());
-                        output.accept(ModBlocks.WALL_UMBERTILE_SMOOTH.get());
-                        output.accept(ModBlocks.WALL_UMBERTILE_SMOOTH_SMALL.get());
-                        output.accept(ModBlocks.WALL_UMBERPAVER.get());
-                        output.accept(ModBlocks.WALL_UMBERPAVER_MOSSY.get());
-                        output.accept(ModBlocks.WALL_UMBERPAVER_WEBBED.get());
-                        output.accept(ModBlocks.WALL_AMBER.get());
-                        output.accept(ModBlocks.WALL_AMBER_BRICKS.get());
-                        output.accept(ModBlocks.SLAB_UMBERSTONE);
-                        output.accept(ModBlocks.SLAB_UMBERCOBBLE);
-                        output.accept(ModBlocks.SLAB_UMBERCOBBLE_MOSSY);
-                        output.accept(ModBlocks.SLAB_UMBERCOBBLE_WEBBED);
-                        output.accept(ModBlocks.SLAB_UMBERSTONE_BRICKS);
-                        output.accept(ModBlocks.SLAB_UMBERTILE_SMOOTH);
-                        output.accept(ModBlocks.SLAB_UMBERTILE_SMOOTH_SMALL);
-                        output.accept(ModBlocks.SLAB_UMBERPAVER);
-                        output.accept(ModBlocks.SLAB_UMBERPAVER_MOSSY);
-                        output.accept(ModBlocks.SLAB_UMBERPAVER_WEBBED);
-                        output.accept(ModBlocks.SLAB_AMBER);
-                        output.accept(ModBlocks.SLAB_AMBER_BRICKS);
-                        output.accept(ModBlocks.SLAB_PLANKS_PETRIFIED);
-                        output.accept(ModBlocks.SLAB_MUD_BRICKS);
-                        output.accept(ModBlocks.SLAB_MIR_BRICKS);
-                        output.accept(ModBlocks.STAIRS_UMBERSTONE);
-                        output.accept(ModBlocks.STAIRS_UMBERCOBBLE);
-                        output.accept(ModBlocks.STAIRS_UMBERCOBBLE_MOSSY);
-                        output.accept(ModBlocks.STAIRS_UMBERCOBBLE_WEBBED);
-                        output.accept(ModBlocks.STAIRS_UMBERSTONE_BRICKS);
-                        output.accept(ModBlocks.STAIRS_UMBERTILE_SMOOTH);
-                        output.accept(ModBlocks.STAIRS_UMBERTILE_SMOOTH_SMALL);
-                        output.accept(ModBlocks.STAIRS_UMBERPAVER);
-                        output.accept(ModBlocks.STAIRS_UMBERPAVER_MOSSY);
-                        output.accept(ModBlocks.STAIRS_UMBERPAVER_WEBBED);
-                        output.accept(ModBlocks.STAIRS_AMBER);
-                        output.accept(ModBlocks.STAIRS_AMBER_BRICKS);
-                        output.accept(ModBlocks.STAIRS_PETRIFIED);
-                        output.accept(ModBlocks.STAIRS_MUD_BRICKS);
-                        output.accept(ModBlocks.STAIRS_MIR_BRICKS);
-                        output.accept(ModBlocks.LOG_BAOBAB);
-                        output.accept(ModBlocks.LEAVES_BAOBAB);
-                        output.accept(ModBlocks.STAIRS_BAOBAB);
-                        output.accept(ModBlocks.SLAB_PLANKS_BAOBAB);
-                        output.accept(ModBlocks.DOOR_BAOBAB);
-                        output.accept(ModBlocks.FENCE_BAOBAB);
-                        output.accept(ModBlocks.FENCE_GATE_BAOBAB);
-                        output.accept(ModBlocks.CHEST_BAOBAB);
-                        output.accept(ModBlocks.LOG_EUCALYPTUS);
-                        output.accept(ModBlocks.LEAVES_EUCALYPTUS);
-                        output.accept(ModBlocks.STAIRS_EUCALYPTUS);
-                        output.accept(ModBlocks.SLAB_PLANKS_EUCALYPTUS);
-                        output.accept(ModBlocks.DOOR_EUCALYPTUS);
-                        output.accept(ModBlocks.FENCE_EUCALYPTUS);
-                        output.accept(ModBlocks.FENCE_GATE_EUCALYPTUS);
-                        output.accept(ModBlocks.CHEST_EUCALYPTUS);
-                        output.accept(ModBlocks.LOG_MAHOGANY);
-                        output.accept(ModBlocks.LEAVES_MAHOGANY);
-                        output.accept(ModBlocks.STAIRS_MAHOGANY);
-                        output.accept(ModBlocks.SLAB_PLANKS_MAHOGANY);
-                        output.accept(ModBlocks.DOOR_MAHOGANY);
-                        output.accept(ModBlocks.FENCE_MAHOGANY);
-                        output.accept(ModBlocks.FENCE_GATE_MAHOGANY);
-                        output.accept(ModBlocks.CHEST_MAHOGANY);
-                        output.accept(ModBlocks.LOG_MOSSBARK);
-                        output.accept(ModBlocks.LEAVES_MOSSBARK);
-                        output.accept(ModBlocks.STAIRS_MOSSBARK);
-                        output.accept(ModBlocks.SLAB_PLANKS_MOSSBARK);
-                        output.accept(ModBlocks.DOOR_MOSSBARK);
-                        output.accept(ModBlocks.FENCE_MOSSBARK);
-                        output.accept(ModBlocks.FENCE_GATE_MOSSBARK);
-                        output.accept(ModBlocks.CHEST_MOSSBARK);
-                        output.accept(ModBlocks.LOG_ASPER);
-                        output.accept(ModBlocks.LEAVES_ASPER);
-                        output.accept(ModBlocks.STAIRS_ASPER);
-                        output.accept(ModBlocks.SLAB_PLANKS_ASPER);
-                        output.accept(ModBlocks.DOOR_ASPER);
-                        output.accept(ModBlocks.FENCE_ASPER);
-                        output.accept(ModBlocks.FENCE_GATE_ASPER);
-                        output.accept(ModBlocks.CHEST_ASPER);
-                        output.accept(ModBlocks.LOG_CYPRESS);
-                        output.accept(ModBlocks.LEAVES_CYPRESS);
-                        output.accept(ModBlocks.STAIRS_CYPRESS);
-                        output.accept(ModBlocks.SLAB_PLANKS_CYPRESS);
-                        output.accept(ModBlocks.DOOR_CYPRESS);
-                        output.accept(ModBlocks.FENCE_CYPRESS);
-                        output.accept(ModBlocks.FENCE_GATE_CYPRESS);
-                        output.accept(ModBlocks.CHEST_CYPRESS);
-                        output.accept(ModBlocks.LOG_BALSAM);
-                        output.accept(ModBlocks.LEAVES_BALSAM);
-                        output.accept(ModBlocks.STAIRS_BALSAM);
-                        output.accept(ModBlocks.SLAB_PLANKS_BALSAM);
-                        output.accept(ModBlocks.DOOR_BALSAM);
-                        output.accept(ModBlocks.FENCE_BALSAM);
-                        output.accept(ModBlocks.FENCE_GATE_BALSAM);
-                        output.accept(ModBlocks.CHEST_BALSAM);
-                        output.accept(ModBlocks.STAIRS_WHITE);
-                        output.accept(ModBlocks.SLAB_PLANKS_WHITE);
-                        output.accept(ModBlocks.DOOR_WHITE);
-                        output.accept(ModBlocks.FENCE_WHITE);
-                        output.accept(ModBlocks.FENCE_GATE_WHITE);
-                        output.accept(ModBlocks.CHEST_WHITE);
-                        output.accept(ModBlocks.STAIRS_BAMBOO);
-                        output.accept(ModBlocks.SLAB_PLANKS_BAMBOO);
-                        output.accept(ModBlocks.FENCE_BAMBOO);
-                        output.accept(ModBlocks.FENCE_GATE_BAMBOO);
-                        output.accept(ModBlocks.CHEST_BAMBOO);
-                        output.accept(ModBlocks.LOG_ROTTEN);
-                        output.accept(ModBlocks.STAIRS_ROTTEN);
-                        output.accept(ModBlocks.SLAB_PLANKS_ROTTEN);
-                        output.accept(ModBlocks.DOOR_ROTTEN);
-                        output.accept(ModBlocks.FENCE_ROTTEN);
-                        output.accept(ModBlocks.FENCE_GATE_ROTTEN);
-                        output.accept(ModBlocks.CHEST_ROTTEN);
-                        output.accept(ModBlocks.LOG_MARSHWOOD);
-                        output.accept(ModBlocks.LEAVES_MARSHWOOD);
-                        output.accept(ModBlocks.STAIRS_MARSHWOOD);
-                        output.accept(ModBlocks.SLAB_PLANKS_MARSHWOOD);
-                        output.accept(ModBlocks.DOOR_MARSHWOOD);
-                        output.accept(ModBlocks.FENCE_MARSHWOOD);
-                        output.accept(ModBlocks.FENCE_GATE_MARSHWOOD);
-                        output.accept(ModBlocks.CHEST_MARSHWOOD);
-                        output.accept(ModBlocks.LOG_SCORCHED);
-                        output.accept(ModBlocks.STAIRS_SCORCHED);
-                        output.accept(ModBlocks.SLAB_PLANKS_SCORCHED);
-                        output.accept(ModBlocks.DOOR_SCORCHED);
-                        output.accept(ModBlocks.FENCE_SCORCHED);
-                        output.accept(ModBlocks.FENCE_GATE_SCORCHED);
-                        output.accept(ModBlocks.CHEST_SCORCHED);
-                        output.accept(ModBlocks.STAIRS_VARNISHED);
-                        output.accept(ModBlocks.SLAB_PLANKS_VARNISHED);
-                        output.accept(ModBlocks.FENCE_VARNISHED);
-                        output.accept(ModBlocks.FENCE_GATE_VARNISHED);
-                        output.accept(ModBlocks.CHEST_VARNISHED);
                     })
                     .build()
     );
+
+    private static void addBuildingFamilies(CreativeModeTab.Output output) {
+        addBlocks(output, ModBlocks.LOG_BAOBAB);
+        addWoodFamily(output, ModBlocks.PLANKS_BAOBAB, ModBlocks.STAIRS_BAOBAB, ModBlocks.SLAB_PLANKS_BAOBAB,
+                ModBlocks.FENCE_BAOBAB, ModBlocks.FENCE_GATE_BAOBAB, ModBlocks.DOOR_BAOBAB);
+        addBlocks(output, ModBlocks.LEAVES_BAOBAB, ModBlocks.CHEST_BAOBAB);
+
+        addBlocks(output, ModBlocks.LOG_EUCALYPTUS);
+        addWoodFamily(output, ModBlocks.PLANKS_EUCALYPTUS, ModBlocks.STAIRS_EUCALYPTUS, ModBlocks.SLAB_PLANKS_EUCALYPTUS,
+                ModBlocks.FENCE_EUCALYPTUS, ModBlocks.FENCE_GATE_EUCALYPTUS, ModBlocks.DOOR_EUCALYPTUS);
+        addBlocks(output, ModBlocks.LEAVES_EUCALYPTUS, ModBlocks.CHEST_EUCALYPTUS);
+
+        addBlocks(output, ModBlocks.LOG_MAHOGANY);
+        addWoodFamily(output, ModBlocks.PLANKS_MAHOGANY, ModBlocks.STAIRS_MAHOGANY, ModBlocks.SLAB_PLANKS_MAHOGANY,
+                ModBlocks.FENCE_MAHOGANY, ModBlocks.FENCE_GATE_MAHOGANY, ModBlocks.DOOR_MAHOGANY);
+        addBlocks(output, ModBlocks.LEAVES_MAHOGANY, ModBlocks.CHEST_MAHOGANY);
+
+        addBlocks(output, ModBlocks.LOG_MOSSBARK);
+        addWoodFamily(output, ModBlocks.PLANKS_MOSSBARK, ModBlocks.STAIRS_MOSSBARK, ModBlocks.SLAB_PLANKS_MOSSBARK,
+                ModBlocks.FENCE_MOSSBARK, ModBlocks.FENCE_GATE_MOSSBARK, ModBlocks.DOOR_MOSSBARK);
+        addBlocks(output, ModBlocks.LEAVES_MOSSBARK, ModBlocks.CHEST_MOSSBARK);
+
+        addBlocks(output, ModBlocks.LOG_ASPER);
+        addWoodFamily(output, ModBlocks.PLANKS_ASPER, ModBlocks.STAIRS_ASPER, ModBlocks.SLAB_PLANKS_ASPER,
+                ModBlocks.FENCE_ASPER, ModBlocks.FENCE_GATE_ASPER, ModBlocks.DOOR_ASPER);
+        addBlocks(output, ModBlocks.LEAVES_ASPER, ModBlocks.CHEST_ASPER);
+
+        addBlocks(output, ModBlocks.LOG_CYPRESS);
+        addWoodFamily(output, ModBlocks.PLANKS_CYPRESS, ModBlocks.STAIRS_CYPRESS, ModBlocks.SLAB_PLANKS_CYPRESS,
+                ModBlocks.FENCE_CYPRESS, ModBlocks.FENCE_GATE_CYPRESS, ModBlocks.DOOR_CYPRESS);
+        addBlocks(output, ModBlocks.LEAVES_CYPRESS, ModBlocks.CHEST_CYPRESS);
+
+        addBlocks(output, ModBlocks.LOG_BALSAM, ModBlocks.LOG_BALSAM_RESINLESS);
+        addWoodFamily(output, ModBlocks.PLANKS_BALSAM, ModBlocks.STAIRS_BALSAM, ModBlocks.SLAB_PLANKS_BALSAM,
+                ModBlocks.FENCE_BALSAM, ModBlocks.FENCE_GATE_BALSAM, ModBlocks.DOOR_BALSAM);
+        addBlocks(output, ModBlocks.LEAVES_BALSAM, ModBlocks.CHEST_BALSAM);
+
+        addWoodFamily(output, ModBlocks.PLANKS_WHITE, ModBlocks.STAIRS_WHITE, ModBlocks.SLAB_PLANKS_WHITE,
+                ModBlocks.FENCE_WHITE, ModBlocks.FENCE_GATE_WHITE, ModBlocks.DOOR_WHITE);
+        addBlocks(output, ModBlocks.CHEST_WHITE);
+
+        addWoodFamily(output, ModBlocks.PLANKS_BAMBOO, ModBlocks.STAIRS_BAMBOO, ModBlocks.SLAB_PLANKS_BAMBOO,
+                ModBlocks.FENCE_BAMBOO, ModBlocks.FENCE_GATE_BAMBOO, ModBlocks.DOOR_BAMBOO);
+        addBlocks(output, ModBlocks.CHEST_BAMBOO);
+
+        addBlocks(output, ModBlocks.LOG_ROTTEN);
+        addWoodFamily(output, ModBlocks.PLANKS_ROTTEN, ModBlocks.STAIRS_ROTTEN, ModBlocks.SLAB_PLANKS_ROTTEN,
+                ModBlocks.FENCE_ROTTEN, ModBlocks.FENCE_GATE_ROTTEN, ModBlocks.DOOR_ROTTEN);
+        addBlocks(output, ModBlocks.CHEST_ROTTEN);
+
+        addBlocks(output, ModBlocks.LOG_MARSHWOOD);
+        addWoodFamily(output, ModBlocks.PLANKS_MARSHWOOD, ModBlocks.STAIRS_MARSHWOOD, ModBlocks.SLAB_PLANKS_MARSHWOOD,
+                ModBlocks.FENCE_MARSHWOOD, ModBlocks.FENCE_GATE_MARSHWOOD, ModBlocks.DOOR_MARSHWOOD);
+        addBlocks(output, ModBlocks.LEAVES_MARSHWOOD, ModBlocks.CHEST_MARSHWOOD);
+
+        addBlocks(output, ModBlocks.LOG_SCORCHED);
+        addWoodFamily(output, ModBlocks.PLANKS_SCORCHED, ModBlocks.STAIRS_SCORCHED, ModBlocks.SLAB_PLANKS_SCORCHED,
+                ModBlocks.FENCE_SCORCHED, ModBlocks.FENCE_GATE_SCORCHED, ModBlocks.DOOR_SCORCHED);
+        addBlocks(output, ModBlocks.CHEST_SCORCHED);
+
+        addWoodFamily(output, ModBlocks.PLANKS_VARNISHED, ModBlocks.STAIRS_VARNISHED, ModBlocks.SLAB_PLANKS_VARNISHED,
+                ModBlocks.FENCE_VARNISHED, ModBlocks.FENCE_GATE_VARNISHED, ModBlocks.DOOR_VARNISHED);
+        addBlocks(output, ModBlocks.CHEST_VARNISHED);
+
+        addBlocks(output, ModBlocks.PETRIFIED_WOOD_ROCK, ModBlocks.PETRIFIED_WOOD_ROCK_2,
+                ModBlocks.PETRIFIED_WOOD_ROCK_3, ModBlocks.PETRIFIED_WOOD_ROCK_4, ModBlocks.PETRIFIED_WOOD_ROCK_5,
+                ModBlocks.PETRIFIED_WOOD_ROCK_6, ModBlocks.PETRIFIED_BARK_RED, ModBlocks.PETRIFIED_BARK_BROWN);
+
+        addBlocks(output, ModBlocks.PLANKS_PETRIFIED, ModBlocks.STAIRS_PETRIFIED, ModBlocks.SLAB_PLANKS_PETRIFIED,
+                ModBlocks.WALL_PETRIFIED, ModBlocks.DOOR_PETRIFIED, ModBlocks.CHEST_PETRIFIED);
+
+        addBlocks(output, ModBlocks.UMBERSTONE, ModBlocks.STAIRS_UMBERSTONE, ModBlocks.SLAB_UMBERSTONE,
+                ModBlocks.WALL_UMBERSTONE, ModBlocks.UMBERSTONE_PRESSURE_PLATE, ModBlocks.UMBERSTONE_BUTTON,
+                ModBlocks.UMBERSTONE_PILLAR);
+        addBlocks(output, ModBlocks.UMBERCOBBLE, ModBlocks.STAIRS_UMBERCOBBLE, ModBlocks.SLAB_UMBERCOBBLE,
+                ModBlocks.WALL_UMBERCOBBLE);
+        addBlocks(output, ModBlocks.UMBERCOBBLE_MOSSY, ModBlocks.STAIRS_UMBERCOBBLE_MOSSY,
+                ModBlocks.SLAB_UMBERCOBBLE_MOSSY, ModBlocks.WALL_UMBERCOBBLE_MOSSY);
+        addBlocks(output, ModBlocks.UMBERCOBBLE_WEBBED, ModBlocks.STAIRS_UMBERCOBBLE_WEBBED,
+                ModBlocks.SLAB_UMBERCOBBLE_WEBBED, ModBlocks.WALL_UMBERCOBBLE_WEBBED);
+        addBlocks(output, ModBlocks.UMBERSTONE_BRICKS, ModBlocks.STAIRS_UMBERSTONE_BRICKS,
+                ModBlocks.SLAB_UMBERSTONE_BRICKS, ModBlocks.WALL_UMBERSTONE_BRICKS);
+        addBlocks(output, ModBlocks.UMBERTILE_SMOOTH, ModBlocks.STAIRS_UMBERTILE_SMOOTH,
+                ModBlocks.SLAB_UMBERTILE_SMOOTH, ModBlocks.WALL_UMBERTILE_SMOOTH);
+        addBlocks(output, ModBlocks.UMBERTILE_SMOOTH_SMALL, ModBlocks.STAIRS_UMBERTILE_SMOOTH_SMALL,
+                ModBlocks.SLAB_UMBERTILE_SMOOTH_SMALL, ModBlocks.WALL_UMBERTILE_SMOOTH_SMALL);
+        addBlocks(output, ModBlocks.UMBERPAVER, ModBlocks.STAIRS_UMBERPAVER, ModBlocks.SLAB_UMBERPAVER,
+                ModBlocks.WALL_UMBERPAVER);
+        addBlocks(output, ModBlocks.UMBERPAVER_MOSSY, ModBlocks.STAIRS_UMBERPAVER_MOSSY,
+                ModBlocks.SLAB_UMBERPAVER_MOSSY, ModBlocks.WALL_UMBERPAVER_MOSSY);
+        addBlocks(output, ModBlocks.UMBERPAVER_WEBBED, ModBlocks.STAIRS_UMBERPAVER_WEBBED,
+                ModBlocks.SLAB_UMBERPAVER_WEBBED, ModBlocks.WALL_UMBERPAVER_WEBBED);
+
+        addBlocks(output, ModBlocks.AMBER, ModBlocks.STAIRS_AMBER, ModBlocks.SLAB_AMBER, ModBlocks.WALL_AMBER,
+                ModBlocks.AMBER_DOOR, ModBlocks.AMBER_GLASS);
+        addBlocks(output, ModBlocks.AMBER_BRICKS, ModBlocks.STAIRS_AMBER_BRICKS, ModBlocks.SLAB_AMBER_BRICKS,
+                ModBlocks.WALL_AMBER_BRICKS);
+
+        addBlocks(output, ModBlocks.MUD, ModBlocks.MUD_BRICKS, ModBlocks.STAIRS_MUD_BRICKS, ModBlocks.SLAB_MUD_BRICKS,
+                ModBlocks.WALL_MUD_BRICKS);
+        addBlocks(output, ModBlocks.MIR_BRICKS, ModBlocks.STAIRS_MIR_BRICKS, ModBlocks.SLAB_MIR_BRICKS,
+                ModBlocks.WALL_MIR_BRICKS);
+        addBlocks(output, ModBlocks.WASP_NEST, ModBlocks.STAIRS_WASP_NEST);
+    }
+
+    private static void addWoodFamily(CreativeModeTab.Output output, DeferredBlock<Block> planks, ItemLike stairs,
+                                      ItemLike slab, ItemLike fence, ItemLike fenceGate, ItemLike door) {
+        var wood = ModBlocks.WOOD_VARIANTS.stream().filter(variants -> variants.planks() == planks)
+                .findFirst().orElseThrow();
+        addBlocks(output, planks, stairs, slab, fence, fenceGate, door,
+                wood.trapdoor(), wood.pressurePlate(), wood.button());
+        // Restore signs after their textures are ready.
+        // output.accept(wood.sign());
+    }
+
+    private static void addBlocks(CreativeModeTab.Output output, ItemLike... blocks) {
+        for (var block : blocks) output.accept(block);
+    }
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ITEMS = CREATIVE_MODE_TABS.register(
             "items",

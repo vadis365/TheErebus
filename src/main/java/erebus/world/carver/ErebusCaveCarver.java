@@ -1,6 +1,7 @@
 package erebus.world.carver;
 
 import com.mojang.serialization.Codec;
+import erebus.world.ModNoiseGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
@@ -151,14 +152,20 @@ public class ErebusCaveCarver extends WorldCarver<ErebusCaveCarverConfiguration>
                 double dx = (chunkPos.getBlockX(lx) + 0.5 - x) / horizontalRadius;
                 double dz = (chunkPos.getBlockZ(lz) + 0.5 - z) / horizontalRadius;
                 if (dx * dx + dz * dz >= 1) continue;
-                for (int py = maxY - 1; py >= minY; py--) {
+                int blockX = chunkPos.getBlockX(lx), blockZ = chunkPos.getBlockZ(lz);
+                int bottom = minY;
+                if (minY <= ModNoiseGenerator.SWAMP_WATER_SURFACE && CarverWaterBoundary.isShore(aquifer, blockX, blockZ)) {
+                    bottom = ModNoiseGenerator.SWAMP_WATER_SURFACE + 1;
+                }
+                for (int py = maxY - 1; py >= bottom; py--) {
                     double dy = (py + 0.5 - y) / verticalRadius;
                     if (skip.shouldSkip(context, dx, dy, dz, py) || mask.get(lx, py, lz)) continue;
-                    pos.set(chunkPos.getBlockX(lx), py, chunkPos.getBlockZ(lz));
+                    pos.set(blockX, py, blockZ);
                     var existing = chunk.getBlockState(pos);
                     if (!existing.hasBlockEntity() && existing.getFluidState().isEmpty() && !existing.is(Blocks.BEDROCK)
                             && (canReplaceBlock(config, existing) || existing.is(Blocks.DIRT) || existing.is(Blocks.GRASS_BLOCK))) {
-                        chunk.setBlockState(pos, Blocks.AIR.defaultBlockState());
+                        boolean flooded = CarverWaterBoundary.suppliesWater(aquifer, blockX, py, blockZ);
+                        chunk.setBlockState(pos, flooded ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
                         mask.set(lx, py, lz);
                         carved = true;
                     }

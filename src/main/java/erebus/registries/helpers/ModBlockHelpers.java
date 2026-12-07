@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.grower.TreeGrower;
+import net.minecraft.world.level.block.state.BlockBehaviour.OffsetType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -66,7 +67,9 @@ public class ModBlockHelpers {
     }
 
     protected static DeferredBlock<Block> registerSapling(String name, TreeGrower grower) {
-        return registerBlock(name, () -> new SaplingBlock(grower, Properties.ofFullCopy(Blocks.SHORT_GRASS).setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix(name)))));
+        return registerBlock(name, () -> new SaplingBlock(grower, Properties.ofFullCopy(Blocks.SHORT_GRASS)
+                .offsetType(OffsetType.NONE)
+                .setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix(name)))));
     }
 
     protected static DeferredBlock<Block> registerDoublePlant(String name, Properties properties) {

@@ -89,6 +89,20 @@ public class ModBlockLootTables extends ModBlockLootTableProvider {
 
     @Override
     protected void generate() {
+        ModBlocks.WOOD_VARIANTS.forEach(wood -> {
+            dropSelf(wood.button());
+            dropSelf(wood.pressurePlate());
+            dropSelf(wood.trapdoor());
+            // dropSelf(wood.sign());
+            // dropOther(wood.wallSign(), wood.sign());
+        });
+        add(ModBlocks.DOOR_BAMBOO.get(), this::createDoorTable);
+        add(ModBlocks.DOOR_VARNISHED.get(), this::createDoorTable);
+        dropSelf(ModBlocks.UMBERSTONE_PRESSURE_PLATE);
+        dropSelf(ModBlocks.WALL_MIR_BRICKS);
+        dropSelf(ModBlocks.WALL_MUD_BRICKS);
+        dropSelf(ModBlocks.WALL_PETRIFIED);
+
         // MARK: Umberstone
         add(ModBlocks.UMBERSTONE.get(), block -> createSingleItemTableWithSilkTouch(block, ModBlocks.UMBERCOBBLE.get()));
         dropSelf(ModBlocks.UMBERSTONE_BRICKS);
@@ -545,6 +559,7 @@ public class ModBlockLootTables extends ModBlockLootTableProvider {
 
         // MARK: Utility Blocks
         dropSelf(ModBlocks.PETRIFIED_CRAFTING_TABLE);
+        dropSelf(ModBlocks.ADVENTURERS_ARMCHAIR);
         dropSelf(ModBlocks.BAMBOO_BRIDGE);
         dropSelf(ModBlocks.BAMBOO_LADDER);
         dropSelf(ModBlocks.BAMBOO_NERD_POLE);

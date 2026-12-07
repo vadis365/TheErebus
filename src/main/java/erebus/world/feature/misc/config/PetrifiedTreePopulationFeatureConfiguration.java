@@ -1,6 +1,5 @@
 package erebus.world.feature.misc.config;
 
-import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModBiomes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -31,7 +30,7 @@ public class PetrifiedTreePopulationFeatureConfiguration extends Feature<NoneFea
             var soil = new BlockPos(x, y, z);
             if (level.isOutsideBuildHeight(soil.below(2)) || level.isOutsideBuildHeight(soil.above())) continue;
             var state = level.getBlockState(soil);
-            if ((state.is(ModBlocks.VOLCANIC_ROCK) || small && state.is(ModBlocks.DUST)) && !level.isEmptyBlock(soil.below(2))) {
+            if (PetrifiedSurfaceFeatureConfiguration.isPetrifiedGround(state) && !level.isEmptyBlock(soil.below(2))) {
                 return placeTree(context, soil.above());
             }
         }

@@ -1,4 +1,8 @@
 {
+  "attributes": {
+    "minecraft:visual/fog_color": "#cbd1da",
+    "minecraft:visual/sky_color": "#cbd1da"
+  },
   "carvers": [
     "erebus:cave",
     "erebus:canyon"
@@ -50,7 +54,8 @@
       "erebus:glowshroom_population",
       "erebus:fern",
       "erebus:moss",
-      "erebus:mould"
+      "erebus:mould",
+      "erebus:elysian_ground_cover"
     ]
   ],
   "has_precipitation": false,

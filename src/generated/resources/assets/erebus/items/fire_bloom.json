@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "erebus:block/fire_bloom"
+    "model": "erebus:item/fire_bloom"
   }
 }

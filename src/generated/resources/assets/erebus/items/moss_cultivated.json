@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "erebus:block/moss_cultivated"
+    "model": "erebus:item/moss_cultivated"
   }
 }

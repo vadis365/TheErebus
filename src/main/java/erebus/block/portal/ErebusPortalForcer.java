@@ -82,7 +82,7 @@ public class ErebusPortalForcer {
         return null;
     }
 
-    private static boolean isSafeLanding(ServerLevel level, AABB bounds) {
+    public static boolean isSafeLanding(ServerLevel level, AABB bounds) {
         if (level.containsAnyLiquid(bounds)) return false;
         BlockPos min = BlockPos.containing(bounds.minX, bounds.minY - 1, bounds.minZ);
         BlockPos max = BlockPos.containing(bounds.maxX - 1.0E-7, bounds.maxY - 1.0E-7, bounds.maxZ - 1.0E-7);

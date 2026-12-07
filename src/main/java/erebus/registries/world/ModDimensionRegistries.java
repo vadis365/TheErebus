@@ -28,6 +28,8 @@ import java.util.Optional;
 public class ModDimensionRegistries {
     public static final ResourceKey<Level> DIMENSION_KEY = ResourceKey.create(Registries.DIMENSION, Erebus.prefix(Erebus.MODID));
     public static final ResourceKey<DimensionType> DIMENSION_TYPE_KEY = ResourceKey.create(Registries.DIMENSION_TYPE, Erebus.prefix(Erebus.MODID));
+    // The world preset uses identical Overworld settings under this key to select an Erebus start.
+    public static final ResourceKey<DimensionType> EREBUS_START_OVERWORLD_TYPE = ResourceKey.create(Registries.DIMENSION_TYPE, Erebus.prefix("erebus_start_overworld"));
     public static final ResourceKey<LevelStem> LEVEL_STEM_KEY = ResourceKey.create(Registries.LEVEL_STEM, Erebus.prefix(Erebus.MODID));
 
     public static void bootstrapType(BootstrapContext<DimensionType> context) {

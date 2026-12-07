@@ -17,6 +17,8 @@ public class ModLang extends ModLangProvider {
     protected void addTranslations() {
         add("message.erebus.map.dimension", "Papyrus Maps can only be used in the Erebus.");
         add("block.erebus.bed.respawn_only", "You cannot sleep in the Erebus.");
+        add("generator.erebus.erebus_start", "Erebus Start");
+        add("message.erebus.armchair.spawn_set", "Erebus respawn point set.");
         add("fakeplayer.erebus", "Erebus");
         addItemTranslations();
         addBlockTranslations();
@@ -253,6 +255,20 @@ public class ModLang extends ModLangProvider {
     }
 
     private void addBlockTranslations() {
+        ModBlocks.WOOD_VARIANTS.forEach(wood -> {
+            addBlock(wood.button(), wood.name() + " Button");
+            addBlock(wood.pressurePlate(), wood.name() + " Pressure Plate");
+            addBlock(wood.trapdoor(), wood.name() + " Trapdoor");
+            // addBlock(wood.sign(), wood.name() + " Sign");
+            // addBlock(wood.wallSign(), wood.name() + " Wall Sign");
+        });
+        addBlock(ModBlocks.DOOR_BAMBOO, "Bamboo Door");
+        addBlock(ModBlocks.DOOR_VARNISHED, "Varnished Door");
+        addBlock(ModBlocks.UMBERSTONE_PRESSURE_PLATE, "Umberstone Pressure Plate");
+        addBlock(ModBlocks.WALL_MIR_BRICKS, "Mir Brick Wall");
+        addBlock(ModBlocks.WALL_MUD_BRICKS, "Mud Brick Wall");
+        addBlock(ModBlocks.WALL_PETRIFIED, "Petrified Wood Wall");
+
         // MARK: Umberstone
         addBlock(ModBlocks.UMBERSTONE, "Umberstone");
         addBlock(ModBlocks.UMBERCOBBLE, "Umbercobble");
@@ -658,6 +674,7 @@ public class ModLang extends ModLangProvider {
 
         // MARK: Utility Blocks
         addBlock(ModBlocks.PETRIFIED_CRAFTING_TABLE, "Petrified Crafting Table");
+        addBlock(ModBlocks.ADVENTURERS_ARMCHAIR, "Adventurer's Armchair");
         addBlock(ModBlocks.BAMBOO_CRATE, "Bamboo Crate");
         addBlock(ModBlocks.BAMBOO_BRIDGE, "Bamboo Bridge");
         addBlock(ModBlocks.BAMBOO_LADDER, "Bamboo Ladder");

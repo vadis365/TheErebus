@@ -1,4 +1,8 @@
 {
+  "attributes": {
+    "minecraft:visual/fog_color": "#eac272",
+    "minecraft:visual/sky_color": "#eac272"
+  },
   "carvers": [
     "erebus:cave",
     "erebus:canyon"
@@ -15,7 +19,6 @@
     [],
     [],
     [
-      "erebus:outback_soil",
       "erebus:rotten_acacia"
     ],
     [],
@@ -44,10 +47,8 @@
     [
       "erebus:outback_acacia_population",
       "erebus:outback_balsam_population",
-      "erebus:droughted_shrub",
-      "erebus:desert_shrub",
-      "erebus:outback_grass",
-      "erebus:outback_eucalyptus_population"
+      "erebus:outback_eucalyptus_population",
+      "erebus:outback_grass"
     ]
   ],
   "has_precipitation": false,

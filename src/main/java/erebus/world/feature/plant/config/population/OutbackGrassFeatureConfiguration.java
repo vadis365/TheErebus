@@ -2,7 +2,11 @@ package erebus.world.feature.plant.config.population;
 
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModBiomes;
+import erebus.world.feature.plant.GroundCoverPlacement;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -17,30 +21,41 @@ public class OutbackGrassFeatureConfiguration extends Feature<NoneFeatureConfigu
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         var level = context.level();
-        if (!level.getBiome(context.origin()).is(ModBiomes.ULTERIOR_OUTBACK_KEY)) return false;
+        var chunk = ChunkPos.containing(context.origin());
         var random = context.random();
+        var soil = new BlockPos.MutableBlockPos();
         boolean placed = false;
-        for (int attempt = 0; attempt < 60; attempt++) {
-            int x = context.origin().getX() + 8 + random.nextInt(16), z = context.origin().getZ() + 8 + random.nextInt(16);
-            for (int y = 20; y < 100; y += random.nextBoolean() ? 2 : 1) {
-                var soil = new BlockPos(x, level.getMinY() + y, z);
-                if (level.isOutsideBuildHeight(soil)) continue;
-                var state = level.getBlockState(soil);
-                if (state != Blocks.GRASS_BLOCK.defaultBlockState() && state != Blocks.MYCELIUM.defaultBlockState()) continue;
-                var lower = soil.above();
-                var upper = lower.above();
-                if (random.nextInt(10) == 0 && !level.isOutsideBuildHeight(lower) && level.isEmptyBlock(lower)
-                        && !level.isOutsideBuildHeight(upper) && level.isEmptyBlock(upper)) {
-                    DoublePlantBlock.placeAt(level, Blocks.TALL_GRASS.defaultBlockState(), lower, 2);
-                    placed |= level.getBlockState(lower).is(Blocks.TALL_GRASS) && level.getBlockState(upper).is(Blocks.TALL_GRASS);
-                } else if (random.nextInt(80) == 0 && !level.isOutsideBuildHeight(lower) && level.isEmptyBlock(lower)) {
-                    placed |= level.setBlock(lower, ModBlocks.FIRE_BLOOM.get().defaultBlockState(), 2);
-                } else if (!level.isOutsideBuildHeight(lower) && level.isEmptyBlock(lower)) {
-                    placed |= level.setBlock(lower, Blocks.SHORT_GRASS.defaultBlockState(), 2);
+        for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) {
+            for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++) {
+                int coverRoll = random.nextInt(24);
+                if (coverRoll >= 14) continue;
+
+                for (int y = level.getMinY(); y < level.getMaxY(); y++) {
+                    var surface = level.getBlockState(soil.set(x, y, z));
+                    boolean sand = surface.is(Blocks.RED_SAND);
+                    boolean soilPatch = surface.is(Blocks.GRASS_BLOCK)
+                            || coverRoll < 6 && (surface.is(Blocks.DIRT) || surface.is(Blocks.COARSE_DIRT));
+                    if (!soilPatch && !(sand && coverRoll == 0)) continue;
+
+                    var pos = soil.above();
+                    if (level.isEmptyBlock(pos) && level.getBiome(pos).is(ModBiomes.ULTERIOR_OUTBACK_KEY)) {
+                        placed |= placePlant(level, pos, sand, random);
+                    }
                 }
-                break;
             }
         }
         return placed;
+    }
+
+    private static boolean placePlant(WorldGenLevel level, BlockPos pos, boolean sand, RandomSource random) {
+        var plant = sand ? Blocks.DEAD_BUSH.defaultBlockState() : switch (random.nextInt(48)) {
+            case 0 -> ModBlocks.FIRE_BLOOM.get().defaultBlockState();
+            case 1, 2, 3 -> ModBlocks.DESERT_SHRUB.get().defaultBlockState();
+            case 4, 5 -> ModBlocks.DROUGHTED_SHRUB.get().defaultBlockState();
+            case 6, 7, 8, 9, 10 -> Blocks.TALL_GRASS.defaultBlockState();
+            default -> Blocks.SHORT_GRASS.defaultBlockState();
+        };
+        return GroundCoverPlacement.place(level, pos, plant) || plant.getBlock() instanceof DoublePlantBlock
+                && GroundCoverPlacement.place(level, pos, Blocks.SHORT_GRASS.defaultBlockState());
     }
 }

@@ -1,6 +1,7 @@
 package erebus.world.feature.plant.config;
 
 import erebus.registries.blocks.ModBlocks;
+import erebus.world.feature.plant.GroundCoverPlacement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -39,10 +40,8 @@ public class NettlePatchFeatureConfiguration extends Feature<NoneFeatureConfigur
             BlockPos check = new BlockPos(x, y, z);
 
             if (!level.isOutsideBuildHeight(check) && !level.isOutsideBuildHeight(check.below())
-                    && level.isEmptyBlock(check) && level.getBlockState(check.below()).is(Blocks.GRASS_BLOCK)) {
-                setBlock(level, check, random.nextBoolean() ? nettle : nettleFlowered);
-                placed++;
-            }
+                    && level.isEmptyBlock(check) && level.getBlockState(check.below()).is(Blocks.GRASS_BLOCK)
+                    && GroundCoverPlacement.place(level, check, random.nextBoolean() ? nettle : nettleFlowered)) placed++;
         }
 
         return placed > 0;

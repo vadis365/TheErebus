@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -31,17 +32,27 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
+
+import java.util.EnumSet;
 
 public class PondSkater extends Monster {
+    private static final VoxelShape WATER_SURFACE = Block.column(16.0, 0.0, 14.0);
+
     public PondSkater(EntityType<? extends Monster> type, Level level) {
         super(type, level);
-        setPathfindingMalus(PathType.WALKABLE, -8);
-        setPathfindingMalus(PathType.BLOCKED, -8);
+        setPathfindingMalus(PathType.WALKABLE, 8);
+        setPathfindingMalus(PathType.WATER_BORDER, 8);
         setPathfindingMalus(PathType.LAVA, -8);
-        setPathfindingMalus(PathType.WATER, 16);
+        setPathfindingMalus(PathType.WATER, 0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -71,16 +82,17 @@ public class PondSkater extends Monster {
                         && mob.getSensing().hasLineOfSight(target);
             }
         });
-        goalSelector.addGoal(2, new RandomStrollGoal(this, 0.5, 10) {
+        goalSelector.addGoal(2, new ReturnToWaterGoal(this));
+        goalSelector.addGoal(3, new RandomStrollGoal(this, 0.5, 10) {
             @Override
-            protected Vec3 getPosition() {
-                return DefaultRandomPos.getPos(mob, 16, 0);
+            protected @Nullable Vec3 getPosition() {
+                return AboveWaterNavigation.isOverWater(level(), PondSkater.this) ? DefaultRandomPos.getPos(mob, 16, 1) : null;
             }
         });
-        goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 6));
-        goalSelector.addGoal(4, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 6));
+        goalSelector.addGoal(5, new RandomLookAroundGoal(this));
         targetSelector.addGoal(0, new HurtByTargetGoal(this).setAlertOthers());
-        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true, (target, level) -> target.isInWater()));
     }
 
     @Override
@@ -89,14 +101,28 @@ public class PondSkater extends Monster {
     }
 
     @Override
+    public boolean canStandOnFluid(FluidState fluid) {
+        return fluid.is(FluidTags.WATER);
+    }
+
+    @Override
+    public VoxelShape getLiquidCollisionShape() {
+        return WATER_SURFACE;
+    }
+
+    @Override
     public void tick() {
         super.tick();
-        if (level().getFluidState(blockPosition()).is(FluidTags.WATER)) {
-            if (getDeltaMovement().y < 0) setDeltaMovement(getDeltaMovement().multiply(1, 0, 1));
+        if (isInWater()) {
+            if (AboveWaterNavigation.isWaterSurface(level(), blockPosition())
+                    && CollisionContext.of(this).isAbove(WATER_SURFACE, blockPosition(), true)) {
+                setOnGround(true);
+            } else {
+                setDeltaMovement(getDeltaMovement().scale(0.5).add(0, 0.1, 0));
+            }
             resetFallDistance();
         }
         if (!level().isClientSide() && getTarget() != null && !getTarget().isInWater()) setTarget(null);
-        if (isInWater()) moveControl.setWantedPosition(getX(), getY() + 1, getZ(), 0.32);
     }
 
     @Override
@@ -137,5 +163,45 @@ public class PondSkater extends Monster {
     @Override
     protected SoundEvent getDeathSound() {
         return ModSounds.SQUISH.get();
+    }
+
+    private static class ReturnToWaterGoal extends Goal {
+        private final PondSkater skater;
+        private @Nullable Path path;
+        private long nextSearchTick;
+
+        private ReturnToWaterGoal(PondSkater skater) {
+            this.skater = skater;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            var level = skater.level();
+            if (AboveWaterNavigation.isOverWater(level, skater) || !skater.onGround() || level.getGameTime() < nextSearchTick) return false;
+            nextSearchTick = level.getGameTime() + 40;
+            path = skater.getNavigation().createPath(BlockPos.withinManhattanStream(skater.blockPosition(), 8, 3, 8)
+                    .filter(level::hasChunkAt)
+                    .filter(skater::isWithinHome)
+                    .filter(pos -> AboveWaterNavigation.isWaterSurface(level, pos))
+                    .map(BlockPos::immutable), 0);
+            return path != null && path.canReach();
+        }
+
+        @Override
+        public void start() {
+            skater.getNavigation().moveTo(path, 0.5);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !AboveWaterNavigation.isOverWater(skater.level(), skater) && !skater.getNavigation().isDone();
+        }
+
+        @Override
+        public void stop() {
+            skater.getNavigation().stop();
+            path = null;
+        }
     }
 }

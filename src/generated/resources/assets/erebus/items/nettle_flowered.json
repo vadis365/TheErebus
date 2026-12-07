@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "erebus:block/nettle_flowered"
+    "model": "erebus:item/nettle_flowered"
   }
 }

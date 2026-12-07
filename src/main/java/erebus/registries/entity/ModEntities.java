@@ -15,6 +15,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<ThrownSand>> THROWN_SAND;
+    public static final DeferredHolder<EntityType<?>, EntityType<ArmchairSeat>> ARMCHAIR_SEAT;
     public static final DeferredHolder<EntityType<?>, EntityType<DungeonUmberGolem>> DUNGEON_UMBER_GOLEM;
     public static final DeferredHolder<EntityType<?>, EntityType<SwampVentGas>> SWAMP_VENT_GAS;
     public static final DeferredHolder<EntityType<?>, EntityType<MucusBombPrimed>> MUCUS_BOMB_PRIMED;
@@ -90,6 +91,8 @@ public class ModEntities {
 
     static {
         ENTITY_TYPES = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, Erebus.MODID);
+        ARMCHAIR_SEAT = register("armchair_seat", EntityType.Builder.of(ArmchairSeat::new, MobCategory.MISC)
+                .sized(0.25F, 0.1F).fireImmune().noSummon().noLootTable());
         THROWN_SAND = register("thrown_sand", EntityType.Builder.of(ThrownSand::new, MobCategory.MISC).sized(0.25F, 0.25F));
         SWAMP_VENT_GAS = register("swamp_vent_gas", EntityType.Builder.of(SwampVentGas::new, MobCategory.MISC).sized(0.5F, 2.5F).fireImmune().noSave().noSummon().noLootTable());
 

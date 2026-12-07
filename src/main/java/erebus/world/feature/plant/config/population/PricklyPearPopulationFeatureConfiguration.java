@@ -22,7 +22,7 @@ public class PricklyPearPopulationFeatureConfiguration extends Feature<NoneFeatu
         boolean scrub = biome.is(ModBiomes.CINDER_SCRUB_KEY);
         if (!scrub && !biome.is(ModBiomes.VOLCANIC_DESERT_KEY)) return false;
         var random = context.random();
-        if (random.nextInt(scrub ? 12 : 16) != 0) return false;
+        if (random.nextInt(scrub ? 12 : 20) != 0) return false;
         boolean placed = false;
         for (int attempt = 0; attempt < random.nextInt(4); attempt++) {
             int x = context.origin().getX() + 8 + random.nextInt(16);
@@ -30,10 +30,11 @@ public class PricklyPearPopulationFeatureConfiguration extends Feature<NoneFeatu
             int z = context.origin().getZ() + 8 + random.nextInt(16);
             for (int y = startY; y > 20; y--) {
                 var soil = new BlockPos(x, level.getMinY() + y, z);
-                if (level.isOutsideBuildHeight(soil) || level.isOutsideBuildHeight(soil.above())) continue;
+                var anchor = soil.above();
+                if (level.isOutsideBuildHeight(soil) || level.isOutsideBuildHeight(anchor)) continue;
                 var host = level.getBlockState(soil);
-                if (host == Blocks.SAND.defaultBlockState() || host == Blocks.RED_SAND.defaultBlockState()) {
-                    placed |= placePatch(context, soil.above());
+                if ((host.is(Blocks.SAND) || host.is(Blocks.RED_SAND)) && level.isEmptyBlock(anchor)) {
+                    placed |= placePatch(context, anchor);
                     break;
                 }
             }

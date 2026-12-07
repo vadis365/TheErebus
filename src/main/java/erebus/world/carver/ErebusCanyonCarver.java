@@ -3,6 +3,7 @@ package erebus.world.carver;
 import com.mojang.serialization.Codec;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModBiomes;
+import erebus.world.ModNoiseGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -119,11 +120,16 @@ public class ErebusCanyonCarver extends WorldCarver<ErebusCanyonCarverConfigurat
                 double dx = (chunkPos.getBlockX(lx) + 0.5 - x) / horizontalRadius;
                 double dz = (chunkPos.getBlockZ(lz) + 0.5 - z) / horizontalRadius;
                 if (dx * dx + dz * dz >= 1) continue;
+                int blockX = chunkPos.getBlockX(lx), blockZ = chunkPos.getBlockZ(lz);
+                int bottom = minY;
+                if (minY <= ModNoiseGenerator.SWAMP_WATER_SURFACE && CarverWaterBoundary.isShore(aquifer, blockX, blockZ)) {
+                    bottom = ModNoiseGenerator.SWAMP_WATER_SURFACE + 1;
+                }
                 var foundTop = new MutableBoolean(false);
-                for (int py = maxY - 1; py >= minY; py--) {
+                for (int py = maxY - 1; py >= bottom; py--) {
                     double dy = (py + 0.5 - y) / verticalRadius;
                     if (skip.shouldSkip(context, dx, dy, dz, py) || mask.get(lx, py, lz)) continue;
-                    pos.set(chunkPos.getBlockX(lx), py, chunkPos.getBlockZ(lz));
+                    pos.set(blockX, py, blockZ);
                     if (carveBlock(context, config, chunk, biomes, mask, pos, helper, aquifer, foundTop)) {
                         mask.set(lx, py, lz);
                         carved = true;
@@ -148,7 +154,7 @@ public class ErebusCanyonCarver extends WorldCarver<ErebusCanyonCarverConfigurat
         if (relativeY < 3) result = Blocks.BEDROCK.defaultBlockState();
         else if (relativeY < 4) result = ModBlocks.UMBERSTONE.get().defaultBlockState();
         else if (relativeY < 10 && biome.is(ModBiomes.VOLCANIC_DESERT_KEY)) result = Blocks.LAVA.defaultBlockState();
-        else if (relativeY < 23 && biome.is(ModBiomes.SUBMERGED_SWAMP_KEY)) result = Blocks.WATER.defaultBlockState();
+        else if (CarverWaterBoundary.suppliesWater(aquifer, pos.getX(), pos.getY(), pos.getZ())) result = Blocks.WATER.defaultBlockState();
         else result = Blocks.AIR.defaultBlockState();
         chunk.setBlockState(pos, result);
         if (!result.getFluidState().isEmpty()) chunk.markPosForPostprocessing(pos);

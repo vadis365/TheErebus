@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "erebus:mir_bricks",
+  "result": {
+    "id": "erebus:wall_mir_bricks"
+  }
+}

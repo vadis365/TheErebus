@@ -60,7 +60,7 @@ public class PetrifiedTreeFeatureConfiguration extends Feature<NoneFeatureConfig
         int height = this.height.sample(random);
 
         var ground = level.getBlockState(pos.below());
-        if (!ground.is(ModBlocks.VOLCANIC_ROCK) && !(baseRadius == 1 && ground.is(ModBlocks.DUST))) return false;
+        if (!PetrifiedSurfaceFeatureConfiguration.isPetrifiedGround(ground)) return false;
         if (level.getBlockState(pos.below(3)).isAir()) return false;
 
         var oreState = ore.get().defaultBlockState();

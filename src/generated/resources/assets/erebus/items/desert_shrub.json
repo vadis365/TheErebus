@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "erebus:block/desert_shrub"
+    "model": "erebus:item/desert_shrub"
   }
 }

@@ -3,68 +3,108 @@ package erebus.entity.ai;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.pathfinder.*;
-import org.jspecify.annotations.NonNull;
+import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.PathfindingContext;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
-public class AboveWaterNavigation extends WaterBoundPathNavigation {
+public class AboveWaterNavigation extends GroundPathNavigation {
     public AboveWaterNavigation(Mob mob, Level level) {
         super(mob, level);
+        setCanFloat(true);
+    }
+
+    public static boolean isWaterSurface(BlockGetter level, BlockPos pos) {
+        var fluid = level.getFluidState(pos);
+        var above = pos.above();
+        return fluid.is(FluidTags.WATER) && fluid.isSource()
+                && level.getFluidState(above).isEmpty()
+                && level.getBlockState(above).isPathfindable(PathComputationType.LAND);
+    }
+
+    public static boolean isOverWater(BlockGetter level, Mob mob) {
+        var pos = mob.blockPosition();
+        return mob.isInWater() || isWaterSurface(level, pos) || isWaterSurface(level, pos.below());
     }
 
     @Override
-    protected @NonNull PathFinder createPathFinder(int maxVisitedNodes) {
-        nodeEvaluator = new AirNodes();
+    protected PathFinder createPathFinder(int maxVisitedNodes) {
+        nodeEvaluator = new SurfaceNodes();
         return new PathFinder(nodeEvaluator, maxVisitedNodes);
     }
 
     @Override
-    protected boolean canUpdatePath() {
-        return level.getFluidState(mob.blockPosition().below()).is(FluidTags.WATER);
+    public boolean isStableDestination(BlockPos pos) {
+        return isWaterSurface(level, pos);
     }
 
     @Override
-    public boolean isStableDestination(BlockPos pos) {
-        return level.getFluidState(pos.below()).is(FluidTags.WATER);
+    public @Nullable Path createPath(Entity target, int reachRange) {
+        var pos = target.blockPosition().mutable();
+        while (level.getFluidState(pos).is(FluidTags.WATER) && level.getFluidState(pos.above()).is(FluidTags.WATER)) {
+            pos.move(Direction.UP);
+        }
+        return createPath(pos, reachRange);
     }
 
-    private static class AirNodes extends NodeEvaluator {
+    @Override
+    protected boolean hasValidPathType(PathType type) {
+        return type == PathType.WATER || super.hasValidPathType(type);
+    }
+
+    @Override
+    public boolean canCutCorner(PathType type) {
+        return type != PathType.WATER && super.canCutCorner(type);
+    }
+
+    @Override
+    protected double getGroundY(Vec3 target) {
+        var pos = BlockPos.containing(target);
+        return isWaterSurface(level, pos) ? waterSurfaceY(mob, pos) : super.getGroundY(target);
+    }
+
+    private static double waterSurfaceY(Mob mob, BlockPos pos) {
+        return pos.getY() + mob.getLiquidCollisionShape().bounds().maxY;
+    }
+
+    private static class SurfaceNodes extends WalkNodeEvaluator {
+        private boolean stayOnWater;
+
         @Override
-        public @NonNull Node getStart() {
-            var box = mob.getBoundingBox();
-            return getNode(Mth.floor(box.minX), Mth.floor(box.minY), Mth.floor(box.minZ));
+        public void prepare(PathNavigationRegion level, Mob mob) {
+            super.prepare(level, mob);
+            stayOnWater = isOverWater(level, mob);
         }
 
         @Override
-        public @NonNull Target getTarget(double x, double y, double z) {
-            return getTargetNodeAt(x - mob.getBbWidth() / 2, y - mob.getBbHeight() / 2, z - mob.getBbWidth() / 2);
+        public PathType getPathTypeOfMob(PathfindingContext context, int x, int y, int z, Mob mob) {
+            var type = super.getPathTypeOfMob(context, x, y, z, mob);
+            // Land is available for the return trip when the skater starts ashore.
+            return stayOnWater && type != PathType.WATER && type != PathType.OPEN ? PathType.BLOCKED : type;
         }
 
         @Override
-        public int getNeighbors(Node @NonNull [] neighbors, @NonNull Node node) {
-            int count = 0;
-            for (var direction : Direction.values()) {
-                int x = node.x + direction.getStepX(), y = node.y + direction.getStepY(), z = node.z + direction.getStepZ();
-                if (getPathTypeOfMob(currentContext, x, y, z, mob) != PathType.OPEN) continue;
-                var next = getNode(x, y, z);
-                if (!next.closed) neighbors[count++] = next;
+        public PathType getPathType(PathfindingContext context, int x, int y, int z) {
+            var pos = new BlockPos(x, y, z);
+            if (context.level().getFluidState(pos).is(FluidTags.WATER)) {
+                return isWaterSurface(context.level(), pos) ? PathType.WATER : PathType.BLOCKED;
             }
-            return count;
+            return super.getPathType(context, x, y, z);
         }
 
         @Override
-        public @NonNull PathType getPathTypeOfMob(@NonNull PathfindingContext context, int x, int y, int z, @NonNull Mob mob) {
-            for (var pos : BlockPos.betweenClosed(x, y, z, x + entityWidth - 1, y + entityHeight - 1, z + entityDepth - 1))
-                if (!context.getBlockState(pos).isAir()) return PathType.BLOCKED;
-            return PathType.OPEN;
-        }
-
-        @Override
-        public @NonNull PathType getPathType(PathfindingContext context, int x, int y, int z) {
-            return context.getBlockState(new BlockPos(x, y, z)).isAir() ? PathType.OPEN : PathType.BLOCKED;
+        protected double getFloorLevel(BlockPos pos) {
+            return isWaterSurface(currentContext.level(), pos) ? waterSurfaceY(mob, pos) : super.getFloorLevel(pos);
         }
     }
 }

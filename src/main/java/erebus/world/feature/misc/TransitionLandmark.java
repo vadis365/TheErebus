@@ -30,12 +30,12 @@ import java.util.Map;
 
 public class TransitionLandmark extends Feature<NoneFeatureConfiguration> {
     public enum Kind {
-        ROOT_CROSSINGS("root_crossings", ModBiomes.ROOTWATER_MARSH_KEY, 3),
+        ROOT_CROSSINGS("root_crossings", ModBiomes.ROOTWATER_MARSH_KEY, 1),
         SCORCHED_OUTCROPS("scorched_outcrops", ModBiomes.CINDER_SCRUB_KEY, 3),
         GLOWROT_LOGS("glowrot_logs", ModBiomes.GLOWROT_GROVES_KEY, 5),
-        AMBER_BANKS("amber_banks", ModBiomes.AMBER_THICKETS_KEY, 5),
+        AMBER_BANKS("amber_banks", ModBiomes.AMBER_THICKETS_KEY, 1),
         FOSSIL_STANDS("fossil_stands", ModBiomes.FOSSIL_BARRENS_KEY, 3),
-        ROOTWATER_POOLS("rootwater_pools", ModBiomes.ROOTWATER_MARSH_KEY, 3);
+        ROOTWATER_POOLS("rootwater_pools", ModBiomes.ROOTWATER_MARSH_KEY, 1);
 
         public final String id;
         private final ResourceKey<Biome> biome;
@@ -48,6 +48,7 @@ public class TransitionLandmark extends Feature<NoneFeatureConfiguration> {
                 @Override
                 public List<PlacementModifier> getPlacementModifiers() {
                     // The chunk origin is kept so the feature can bound all of its writes.
+                    if (rarity == 1) return List.of(BiomeFilter.biome());
                     var chance = RarityFilter.onAverageOnceEvery(rarity);
                     if (biome.equals(ModBiomes.GLOWROT_GROVES_KEY)) {
                         var upper = VerticalAnchor.absolute(TerrainBuilder.GLOWROT_UPPER_START_Y + QuartPos.SIZE);
@@ -69,6 +70,13 @@ public class TransitionLandmark extends Feature<NoneFeatureConfiguration> {
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         var level = context.level();
+        boolean allowed = switch (kind) {
+            case ROOT_CROSSINGS -> BasinSpacing.SECONDARY.allows(level);
+            case ROOTWATER_POOLS -> BasinSpacing.PRIMARY.allows(level);
+            case AMBER_BANKS -> BasinSpacing.ANY.allows(level);
+            default -> true;
+        };
+        if (!allowed) return false;
         var random = context.random();
         int chunkX = context.origin().getX() & ~15;
         int chunkZ = context.origin().getZ() & ~15;

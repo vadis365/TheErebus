@@ -7,6 +7,7 @@ import erebus.block.HoneyTreatBlock;
 import erebus.block.plants.ModBerryBushBlock;
 import erebus.client.render.block.renderer.stack.ErebusChestSpecialRenderer;
 import erebus.registries.blocks.ModBlocks;
+import net.minecraft.client.color.item.GrassColorSource;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.MultiVariant;
@@ -201,21 +202,19 @@ public class ModBlockStateHelpers {
         createChest(ModBlocks.CHEST_WHITE, ModBlocks.PLANKS_WHITE, ErebusChestSpecialRenderer.WHITE_TEXTURE);
     }
 
-    public void createCrossBlock(DeferredBlock<Block> block) {
-        var model = plainVariant(PlantType.NOT_TINTED.getCross().create(block.get(), PlantType.NOT_TINTED.getTextureMapping(block.get()), blockModels.modelOutput));
-        blockModels.blockStateOutput.accept(createSimpleBlock(block.get(), model));
+    public void createCrossPlant(DeferredBlock<Block> block) {
+        blockModels.createCrossBlockWithDefaultItem(block.get(), PlantType.NOT_TINTED);
     }
 
     public void createCrossBlockTinted(DeferredBlock<Block> block) {
-        var model = plainVariant(PlantType.TINTED.getCross().create(block.get(), PlantType.NOT_TINTED.getTextureMapping(block.get()), blockModels.modelOutput));
-        blockModels.blockStateOutput.accept(createSimpleBlock(block.get(), model));
+        var plant = block.get();
+        blockModels.createCrossBlock(plant, PlantType.TINTED);
+        blockModels.registerSimpleTintedItemModel(plant,
+                blockModels.createFlatItemModelWithBlockTexture(plant.asItem(), plant), new GrassColorSource());
     }
 
     public void createDoublePlant(DeferredBlock<Block> block) {
-        var topModel = plainVariant(blockModels.createSuffixedVariant(block.get(), "_top", ModelTemplates.CROSS, TextureMapping::cross));
-        var bottomModel = plainVariant(blockModels.createSuffixedVariant(block.get(), "_bottom", ModelTemplates.CROSS, TextureMapping::cross));
-        blockModels.createDoubleBlock(block.get(), topModel, bottomModel);
-        blockModels.registerSimpleItemModel(block.get(), Erebus.prefix("block/" + block.getId().getPath() + "_bottom"));
+        blockModels.createDoublePlantWithDefaultItem(block.get(), PlantType.NOT_TINTED);
     }
 
     public void createBush(DeferredBlock<Block> bush, Supplier<Item> item) {
@@ -224,7 +223,7 @@ public class ModBlockStateHelpers {
 
     public void createBush(DeferredBlock<Block> bush, Supplier<Item> item, String textureSuffix) {
         blockModels.registerSimpleFlatItemModel(item.get());
-        blockModels.registerSimpleItemModel(bush.get(), Erebus.prefix("block/" + bush.getId().getPath() + "_stage3"));
+        blockModels.registerSimpleFlatItemModel(bush.get(), textureSuffix + "3");
         blockModels.blockStateOutput
                 .accept(
                         MultiVariantGenerator.dispatch(bush.get())

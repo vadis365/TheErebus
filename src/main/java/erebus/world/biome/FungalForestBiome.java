@@ -32,7 +32,7 @@ public class FungalForestBiome extends ErebusBiome {
 
     @Override
     public Biome getBiome(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
-        return new Biome.BiomeBuilder()
+        return biomeBuilder()
                 .temperature(0.7F)
                 .hasPrecipitation(false)
                 .downfall(0)
@@ -67,6 +67,7 @@ public class FungalForestBiome extends ErebusBiome {
                         .addFeature(VEGETAL_DECORATION, PlantFeatures.FERN.getPlacedResourceKey())
                         .addFeature(VEGETAL_DECORATION, PlantFeatures.MOSS.getPlacedResourceKey())
                         .addFeature(VEGETAL_DECORATION, PlantFeatures.MOULD.getPlacedResourceKey())
+                        .addFeature(VEGETAL_DECORATION, PlantFeatures.ELYSIAN_GROUND_COVER.getPlacedResourceKey())
                         .addFeature(UNDERGROUND_ORES, DecorationFeatures.RED_GEM.getPlacedResourceKey())
                         .addFeature(UNDERGROUND_ORES, OreFeatures.LAPIS_ORE.getPlacedResourceKey())
                         .addFeature(UNDERGROUND_ORES, OreFeatures.DIAMOND_ORE.getPlacedResourceKey())

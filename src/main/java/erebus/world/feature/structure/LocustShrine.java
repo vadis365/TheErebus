@@ -38,7 +38,6 @@ public class LocustShrine extends TerrainCheckedStructure {
     }
 
     public static Optional<BlockPos> selectCandidate(RandomSource random, ChunkPos chunk, int minY, Predicate<BlockPos> valid) {
-        if (!random.nextBoolean() || !random.nextBoolean()) return Optional.empty();
         int x = chunk.getMinBlockX() + 8 + random.nextInt(16), z = chunk.getMinBlockZ() + 8 + random.nextInt(16);
         for (int y = 100; y > 20; y--) {
             var center = new BlockPos(x, minY + y + 1, z);

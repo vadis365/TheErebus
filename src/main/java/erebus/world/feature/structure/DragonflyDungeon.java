@@ -10,8 +10,11 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -28,6 +31,20 @@ public class DragonflyDungeon extends TerrainCheckedStructure {
 
     public DragonflyDungeon(StructureSettings settings) {
         super(settings);
+    }
+
+    public static boolean overlaps(WorldGenLevel level, BoundingBox bounds) {
+        // A lily pad fits in its start chunk. Read starts before neighboring decoration runs.
+        for (int x = bounds.minX() >> 4; x <= bounds.maxX() >> 4; x++) {
+            for (int z = bounds.minZ() >> 4; z <= bounds.maxZ() >> 4; z++) {
+                var chunk = level.getChunk(x, z, ChunkStatus.STRUCTURE_STARTS);
+                for (var start : chunk.getAllStarts().values()) {
+                    if (start.getStructure() instanceof DragonflyDungeon && start.isValid()
+                            && start.getBoundingBox().intersects(bounds)) return true;
+                }
+            }
+        }
+        return false;
     }
 
     public static Optional<BlockPos> selectCandidate(ChunkPos chunk, int minY, Predicate<BlockPos> valid) {

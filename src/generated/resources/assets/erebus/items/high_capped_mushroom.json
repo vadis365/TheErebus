@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "erebus:block/high_capped_mushroom_bottom"
+    "model": "erebus:item/high_capped_mushroom"
   }
 }

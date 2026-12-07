@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_mir_bricks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "erebus:mir_bricks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "erebus:wall_mir_bricks_from_mir_bricks_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mir_bricks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "erebus:wall_mir_bricks_from_mir_bricks_stonecutting"
+    ]
+  }
+}

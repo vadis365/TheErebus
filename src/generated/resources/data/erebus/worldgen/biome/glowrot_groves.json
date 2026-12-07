@@ -1,6 +1,7 @@
 {
   "attributes": {
-    "minecraft:visual/fog_color": "#84968e"
+    "minecraft:visual/fog_color": "#84968e",
+    "minecraft:visual/sky_color": "#84968e"
   },
   "carvers": [
     "erebus:cave",
@@ -34,7 +35,8 @@
     [
       "erebus:glowrot_canopy",
       "erebus:glowrot_giant_mushroom_population",
-      "erebus:fern"
+      "erebus:fern",
+      "erebus:elysian_ground_cover"
     ]
   ],
   "has_precipitation": false,

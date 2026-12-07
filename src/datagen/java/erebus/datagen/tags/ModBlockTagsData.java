@@ -36,7 +36,7 @@ public class ModBlockTagsData extends BlockTagsProvider {
                 ModBlocks.GAEAN_KEYSTONE.get(), ModBlocks.UMBER_GOLEM_STATUE.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.HONEY_COMB.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.COMPOSTER.get(), ModBlocks.SILO_TANK.get());
-        tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.SILO_ROOF.get(), ModBlocks.SILO_SUPPORTS.get());
+        tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.SILO_ROOF.get(), ModBlocks.SILO_SUPPORTS.get(), ModBlocks.ADVENTURERS_ARMCHAIR.get());
         tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.BAMBOO_CRATE.get(), ModBlocks.BAMBOO_BRIDGE.get(),
                 ModBlocks.BAMBOO_LADDER.get(), ModBlocks.BAMBOO_NERD_POLE.get(), ModBlocks.BAMBOO_EXTENDER.get(),
                 ModBlocks.BAMBOO_TORCH.get(), ModBlocks.BAMBOO_PIPE.get(), ModBlocks.BAMBOO_PIPE_EXTRACT.get());
@@ -295,6 +295,11 @@ public class ModBlockTagsData extends BlockTagsProvider {
                     case DOOR -> BlockTags.WOODEN_DOORS;
                     case FENCE -> BlockTags.WOODEN_FENCES;
                     case FENCE_GATE -> BlockTags.FENCE_GATES;
+                    case BUTTON -> BlockTags.WOODEN_BUTTONS;
+                    case PRESSURE_PLATE -> BlockTags.WOODEN_PRESSURE_PLATES;
+                    case TRAPDOOR -> BlockTags.WOODEN_TRAPDOORS;
+                    case SIGN -> BlockTags.STANDING_SIGNS;
+                    case WALL_SIGN -> BlockTags.WALL_SIGNS;
                     default -> null;
                 };
                 if (materialTag != null) {
@@ -317,6 +322,7 @@ public class ModBlockTagsData extends BlockTagsProvider {
                         case SLAB -> BlockTags.SLABS;
                         case STAIRS -> BlockTags.STAIRS;
                         case WALL -> BlockTags.WALLS;
+                        case PRESSURE_PLATE -> BlockTags.STONE_PRESSURE_PLATES;
                         default -> null;
                     };
                     if (shapeTag != null) {

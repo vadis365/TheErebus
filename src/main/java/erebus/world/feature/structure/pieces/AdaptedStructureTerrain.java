@@ -29,6 +29,7 @@ public final class AdaptedStructureTerrain {
                 || state.is(BlockTags.DIRT) || state.is(BlockTags.GRASS_BLOCKS)
                 || state.is(BlockTags.SAND) || state.is(BlockTags.MUD) || state.is(BlockTags.MOSS_BLOCKS)
                 || state.is(ModBlocks.MUD) || state.is(Blocks.CLAY) || state.is(Blocks.GRAVEL)
+                || state.is(ModBlocks.UMBERGRAVEL) || state.is(ModBlocks.DUST)
                 || state.is(Blocks.SANDSTONE) || state.is(Blocks.RED_SANDSTONE));
     }
 

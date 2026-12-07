@@ -6,10 +6,10 @@ import erebus.registries.world.feature.DecorationFeatures;
 import erebus.registries.world.feature.OreFeatures;
 import erebus.registries.world.feature.PlantFeatures;
 import erebus.registries.world.feature.TreeFeatures;
+import erebus.world.biome.util.ErebusBiome;
 import erebus.world.feature.misc.TransitionLandmark.Kind;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
@@ -49,7 +49,8 @@ public final class TransitionBiomes {
                         .addFeature(SURFACE_STRUCTURES, PlantFeatures.ROTTEN_TREE_STUMP.getPlacedResourceKey())
                         .addFeature(VEGETAL_DECORATION, TreeFeatures.GLOWROT_CANOPY.getPlacedResourceKey())
                         .addFeature(VEGETAL_DECORATION, PlantFeatures.GLOWROT_GIANT_MUSHROOM_POPULATION.getPlacedResourceKey())
-                        .addFeature(VEGETAL_DECORATION, PlantFeatures.FERN.getPlacedResourceKey())));
+                        .addFeature(VEGETAL_DECORATION, PlantFeatures.FERN.getPlacedResourceKey())
+                        .addFeature(VEGETAL_DECORATION, PlantFeatures.ELYSIAN_GROUND_COVER.getPlacedResourceKey())));
         context.register(AMBER_THICKETS_KEY, biome(0.95F, 0.65F, 0x747846, 0x83AF4C, 0x878059,
                 spawn(spawn(new MobSpawnSettings.Builder(), ModEntities.GRASSHOPPER.get(), 14, 3),
                         ModEntities.BEETLE.get(), 12, 2),
@@ -68,8 +69,7 @@ public final class TransitionBiomes {
 
     private static Biome biome(float temperature, float downfall, int water, int foliage, int fog,
                                MobSpawnSettings.Builder spawns, BiomeGenerationSettings.Builder terrain) {
-        return new Biome.BiomeBuilder().temperature(temperature).downfall(downfall).hasPrecipitation(false)
-                .setAttribute(EnvironmentAttributes.FOG_COLOR, 0xFF000000 | fog)
+        return ErebusBiome.builderWithFogColor(fog).temperature(temperature).downfall(downfall).hasPrecipitation(false)
                 .specialEffects(new BiomeSpecialEffects.Builder().waterColor(water)
                         .foliageColorOverride(foliage).grassColorOverride(foliage).build())
                 .mobSpawnSettings(spawns.build()).generationSettings(terrain.build()).build();

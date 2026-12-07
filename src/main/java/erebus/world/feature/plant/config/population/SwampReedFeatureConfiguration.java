@@ -1,6 +1,7 @@
 package erebus.world.feature.plant.config.population;
 
 import erebus.registries.world.ModBiomes;
+import erebus.world.ModNoiseGenerator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
@@ -25,7 +26,7 @@ public class SwampReedFeatureConfiguration extends Feature<NoneFeatureConfigurat
         for (int pass = 0; pass < 2; pass++) {
             int x = context.origin().getX() + 8 + random.nextInt(16);
             int z = context.origin().getZ() + 8 + random.nextInt(16);
-            var origin = new BlockPos(x, level.getMinY() + 24, z);
+            var origin = new BlockPos(x, ModNoiseGenerator.SWAMP_WATER_SURFACE + 1, z);
             for (int attempt = 0; attempt < 20; attempt++) {
                 var base = origin.offset(random.nextInt(4) - random.nextInt(4), 0, random.nextInt(4) - random.nextInt(4));
                 if (level.isOutsideBuildHeight(base) || !level.isEmptyBlock(base)) continue;

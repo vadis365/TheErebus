@@ -1,6 +1,7 @@
 package erebus.world.feature.misc.config;
 
 import erebus.registries.blocks.ModBlocks;
+import erebus.registries.world.ModBiomes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -39,6 +40,7 @@ public class GasVentFeatureConfiguration extends Feature<NoneFeatureConfiguratio
 
             if (!level.isOutsideBuildHeight(newPos) && !level.isOutsideBuildHeight(newPos.above())
                     && level.isEmptyBlock(newPos.above()) && level.getBlockState(newPos) == Blocks.GRASS_BLOCK.defaultBlockState()
+                    && level.getBiome(newPos).is(ModBiomes.SUBMERGED_SWAMP_KEY)
                     && level.setBlock(newPos, ModBlocks.SWAMP_VENT.get().defaultBlockState(), 2)) ++placed;
         }
 

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "erebus:umberstone"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "erebus:umberstone_pressure_plate"
+  }
+}

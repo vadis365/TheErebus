@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "erebus:block/umberstone_pressure_plate"
+    },
+    "powered=true": {
+      "model": "erebus:block/umberstone_pressure_plate_down"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_top",
   "textures": {
-    "all": "erebus:block/temple_teleport_0"
+    "side": "erebus:block/capstone",
+    "top": "erebus:block/temple_teleport_0"
   }
 }

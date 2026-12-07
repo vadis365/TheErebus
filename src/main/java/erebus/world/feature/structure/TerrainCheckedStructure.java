@@ -1,6 +1,5 @@
 package erebus.world.feature.structure;
 
-import erebus.mixin.StructureManagerAccessor;
 import erebus.world.feature.structure.pieces.TerrainCheckedPiece;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -13,7 +12,6 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 
-import java.util.Map;
 import java.util.function.Predicate;
 
 
@@ -47,10 +45,7 @@ public abstract class TerrainCheckedStructure extends Structure {
             var chunk = level.getChunk(startPos.x(), startPos.z(), ChunkStatus.STRUCTURE_STARTS);
             if (chunk.getStartForStructure(this) != start) continue;
             chunk.setStartForStructure(this, StructureStart.INVALID_START);
-            var starts = Map.copyOf(chunk.getAllStarts());
-            var serverLevel = level.getLevel();
-            serverLevel.getServer().execute(() -> ((StructureManagerAccessor) serverLevel.structureManager())
-                    .erebus$structureCheck().onStructureLoad(startPos, starts));
+            level.getLevel().onStructureStartsAvailable(chunk);
         }
     }
 }

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "erebus:mud_bricks",
+  "result": {
+    "id": "erebus:wall_mud_bricks"
+  }
+}

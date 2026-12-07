@@ -32,7 +32,7 @@ public class VolcanicDesertBiome extends ErebusBiome {
 
     @Override
     public Biome getBiome(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
-        return new Biome.BiomeBuilder()
+        return biomeBuilder()
                 .temperature(2.0F)
                 .hasPrecipitation(false)
                 .downfall(0)

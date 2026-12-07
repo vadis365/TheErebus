@@ -5,8 +5,11 @@ import erebus.registries.item.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.SingleItemRecipeBuilder;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 
@@ -31,6 +34,7 @@ public class ShapedBuildingRecipeProvider extends ErebusRecipeProvider {
         addFenceRecipes();
         addFenceGateRecipes();
         addWallRecipes();
+        addWoodVariantRecipes();
         addSpecialBlockRecipes();
     }
 
@@ -174,6 +178,10 @@ public class ShapedBuildingRecipeProvider extends ErebusRecipeProvider {
         door(ModBlocks.PLANKS_ROTTEN, ModBlocks.DOOR_ROTTEN);
         door(ModBlocks.PLANKS_MARSHWOOD, ModBlocks.DOOR_MARSHWOOD);
         door(ModBlocks.PLANKS_SCORCHED, ModBlocks.DOOR_SCORCHED);
+        doorBuilder(ModBlocks.DOOR_BAMBOO, Ingredient.of(ModBlocks.PLANKS_BAMBOO))
+                .unlockedBy("has_bamboo_planks", has(ModBlocks.PLANKS_BAMBOO)).save(output);
+        doorBuilder(ModBlocks.DOOR_VARNISHED, Ingredient.of(ModBlocks.PLANKS_VARNISHED))
+                .unlockedBy("has_varnished_planks", has(ModBlocks.PLANKS_VARNISHED)).save(output);
     }
 
     private void addFenceRecipes() {
@@ -241,6 +249,35 @@ public class ShapedBuildingRecipeProvider extends ErebusRecipeProvider {
         wall(ModBlocks.UMBERPAVER, ModBlocks.WALL_UMBERPAVER);
         wall(ModBlocks.UMBERPAVER_MOSSY, ModBlocks.WALL_UMBERPAVER_MOSSY);
         wall(ModBlocks.UMBERPAVER_WEBBED, ModBlocks.WALL_UMBERPAVER_WEBBED);
+        addStoneWallRecipes(ModBlocks.MIR_BRICKS, ModBlocks.WALL_MIR_BRICKS);
+        addStoneWallRecipes(ModBlocks.MUD_BRICKS, ModBlocks.WALL_MUD_BRICKS);
+        addStoneWallRecipes(ModBlocks.PLANKS_PETRIFIED, ModBlocks.WALL_PETRIFIED);
+    }
+
+    private void addStoneWallRecipes(ItemLike base, ItemLike wall) {
+        var material = Ingredient.of(base);
+        wallBuilder(BUILDING_BLOCKS, wall, material)
+                .unlockedBy(getHasName(base), has(base)).save(output);
+        SingleItemRecipeBuilder.stonecutting(material, DECORATIONS, wall, 1)
+                .unlockedBy(getHasName(base), has(base))
+                .save(output, "erebus:" + getConversionRecipeName(wall, base) + "_stonecutting");
+    }
+
+    private void addWoodVariantRecipes() {
+        pressurePlate(ModBlocks.UMBERSTONE_PRESSURE_PLATE, ModBlocks.UMBERSTONE);
+        for (var wood : ModBlocks.WOOD_VARIANTS) {
+            var planks = wood.planks().asItem();
+            var material = Ingredient.of(planks);
+            buttonBuilder(wood.button(), material).group("wooden_button")
+                    .unlockedBy("has_planks", has(planks)).save(output);
+            pressurePlateBuilder(REDSTONE, wood.pressurePlate(), material).group("wooden_pressure_plate")
+                    .unlockedBy("has_planks", has(planks)).save(output);
+            trapdoorBuilder(wood.trapdoor(), material).group("wooden_trapdoor")
+                    .unlockedBy("has_planks", has(planks)).save(output);
+            // Restore sign recipes after their textures are ready.
+            // signBuilder(wood.sign(), material).group("wooden_sign")
+            //         .unlockedBy("has_planks", has(planks)).save(output);
+        }
     }
 
     private void addSpecialBlockRecipes() {

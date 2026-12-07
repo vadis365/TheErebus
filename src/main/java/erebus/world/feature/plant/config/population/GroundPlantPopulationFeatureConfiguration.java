@@ -1,5 +1,6 @@
 package erebus.world.feature.plant.config.population;
 
+import erebus.world.feature.plant.GroundCoverPlacement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
@@ -36,8 +37,9 @@ public class GroundPlantPopulationFeatureConfiguration extends Feature<NoneFeatu
                 var soil = new BlockPos(x, level.getMinY() + y, z);
                 if (level.isOutsideBuildHeight(soil) || level.isOutsideBuildHeight(soil.above())) continue;
                 var state = level.getBlockState(soil);
-                if ((state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.MYCELIUM)) && level.isEmptyBlock(soil.above())) {
-                    placed |= level.setBlock(soil.above(), plant.get().defaultBlockState(), 2);
+                if ((state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.MYCELIUM))
+                        && GroundCoverPlacement.place(level, soil.above(), plant.get().defaultBlockState())) {
+                    placed = true;
                     break;
                 }
             }

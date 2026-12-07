@@ -4,11 +4,10 @@
   "package": "erebus.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "FireBlockAccessor",
+    "ErebusRespawnMixin",
     "FallenLogTreeClearanceMixin",
     "FurnaceBambucketMixin",
-    "NoiseGeneratorAccessor",
-    "StructureManagerAccessor",
+    "SwampWaterMixin",
     "WaterStridersCollisionMixin"
   ],
   "client": [

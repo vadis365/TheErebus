@@ -1,13 +1,13 @@
 package erebus.world.feature.plant.config.population;
 
 import erebus.registries.world.ModBiomes;
+import erebus.world.feature.plant.GroundCoverPlacement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -36,22 +36,35 @@ public class TallFlowerPopulationFeatureConfiguration extends Feature<NoneFeatur
         var level = context.level();
         var biome = level.getBiome(context.origin());
         if (biomes.stream().noneMatch(biome::is)) return false;
+        boolean elysian = biome.is(ModBiomes.ELYSIAN_FIELDS_KEY) || biome.is(ModBiomes.ELYSIAN_FOREST_KEY);
         var random = context.random();
         boolean placed = false;
         for (int attempt = 0; attempt < attempts; attempt++) {
             int x = context.origin().getX() + 8 + random.nextInt(16);
-            int y = level.getMinY() + 20 + random.nextInt(80);
+            int y = level.getMinY() + (elysian ? random.nextInt(level.getHeight()) : 20 + random.nextInt(80));
             int z = context.origin().getZ() + 8 + random.nextInt(16);
-            placed |= placeFlower(level, new BlockPos(x, y + 1, z));
+            var lower = new BlockPos(x, y + 1, z);
+            if (elysian) {
+                var surface = BlockPos.findClosestMatch(lower, 0, 3, pos -> canPlaceFlower(level, pos));
+                if (surface.isEmpty()) continue;
+                lower = surface.get();
+            }
+            placed |= placeFlower(level, lower);
         }
         return placed;
     }
 
     public boolean placeFlower(WorldGenLevel level, BlockPos lower) {
-        if (level.isOutsideBuildHeight(lower.below()) || level.isOutsideBuildHeight(lower.above())
-                || !(level.getBlockState(lower.below()).is(Blocks.GRASS_BLOCK) || level.getBlockState(lower.below()).is(Blocks.MYCELIUM))
-                || !level.isEmptyBlock(lower) || !level.isEmptyBlock(lower.above())) return false;
-        DoublePlantBlock.placeAt(level, flower.get().defaultBlockState(), lower, 2);
-        return true;
+        return canPlaceFlower(level, lower) && GroundCoverPlacement.place(level, lower, flower.get().defaultBlockState());
+    }
+
+    private boolean canPlaceFlower(WorldGenLevel level, BlockPos lower) {
+        var soil = lower.below();
+        var upper = lower.above();
+        if (level.isOutsideBuildHeight(soil) || level.isOutsideBuildHeight(upper)
+                || !level.isEmptyBlock(lower) || !level.isEmptyBlock(upper)) return false;
+        var ground = level.getBlockState(soil);
+        return (ground.is(Blocks.GRASS_BLOCK) || ground.is(Blocks.MYCELIUM))
+                && flower.get().defaultBlockState().canSurvive(level, lower);
     }
 }

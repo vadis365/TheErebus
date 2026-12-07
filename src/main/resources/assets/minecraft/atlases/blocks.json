@@ -51,6 +51,91 @@
     {
       "type": "single",
       "resource": "erebus:particle/wisp"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_asper",
+      "sprite": "erebus:block/asper_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_balsam",
+      "sprite": "erebus:block/balsam_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_baobab",
+      "sprite": "erebus:block/baobab_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_bamboo",
+      "sprite": "erebus:block/bamboo_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_cypress",
+      "sprite": "erebus:block/cypress_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_eucalyptus",
+      "sprite": "erebus:block/eucalyptus_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_mahogany",
+      "sprite": "erebus:block/mahogany_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_marshwood",
+      "sprite": "erebus:block/marshwood_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_mossbark",
+      "sprite": "erebus:block/mossbark_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_rotten",
+      "sprite": "erebus:block/rotten_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_scorched",
+      "sprite": "erebus:block/scorched_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_white",
+      "sprite": "erebus:block/white_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_varnished",
+      "sprite": "erebus:block/varnished_trapdoor"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_bamboo",
+      "sprite": "erebus:block/door_bamboo_bottom"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_bamboo",
+      "sprite": "erebus:block/door_bamboo_top"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_varnished",
+      "sprite": "erebus:block/door_varnished_bottom"
+    },
+    {
+      "type": "single",
+      "resource": "erebus:block/planks_varnished",
+      "sprite": "erebus:block/door_varnished_top"
     }
   ]
 }

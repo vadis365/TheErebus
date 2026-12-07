@@ -2,47 +2,74 @@ package erebus.world.feature.misc.config;
 
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModBiomes;
+import erebus.world.BiomeSurfaceRule;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.neoforged.neoforge.common.Tags;
 
 public class PetrifiedDustLayerFeatureConfiguration extends Feature<NoneFeatureConfiguration> {
+    private static final int COLUMN_ATTEMPTS = 240;
+
     public PetrifiedDustLayerFeatureConfiguration() {
         super(NoneFeatureConfiguration.CODEC);
-    }
-
-    public static boolean isHost(BlockState state) {
-        // These eight blocks used BlockPetrifiedWoodRock in 1.12; ordinary logs and inner wood did not.
-        return state == ModBlocks.VOLCANIC_ROCK.get().defaultBlockState()
-                || state.is(ModBlocks.PETRIFIED_WOOD_ROCK) || state.is(ModBlocks.PETRIFIED_WOOD_ROCK_2)
-                || state.is(ModBlocks.PETRIFIED_WOOD_ROCK_3) || state.is(ModBlocks.PETRIFIED_WOOD_ROCK_4)
-                || state.is(ModBlocks.PETRIFIED_WOOD_ROCK_5) || state.is(ModBlocks.PETRIFIED_WOOD_ROCK_6)
-                || state.is(ModBlocks.PETRIFIED_BARK_RED) || state.is(ModBlocks.PETRIFIED_BARK_BROWN);
     }
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         var level = context.level();
-        if (!level.getBiome(context.origin()).is(ModBiomes.PETRIFIED_FOREST_KEY)) return false;
+        var chunk = level instanceof WorldGenRegion region ? region.getCenter() : ChunkPos.containing(context.origin());
+        var surfaceNoise = level.getLevel().getChunkSource().randomState().getOrCreateNoise(Noises.SURFACE_SECONDARY);
         var random = context.random();
+        int minY = level.getMinY();
+        int maxY = level.getMaxY() - 1;
+        var soil = new BlockPos.MutableBlockPos();
+        var surface = new BlockPos.MutableBlockPos();
+        var biomeSample = new BlockPos.MutableBlockPos();
+        var dust = ModBlocks.DUST_LAYER.get().defaultBlockState();
+
+        // Use the legacy random column and upward floor search across the Erebus's full height.
         boolean placed = false;
-        for (int attempt = 0; attempt < 240; attempt++) {
-            int x = context.origin().getX() + 8 + random.nextInt(16);
-            int z = context.origin().getZ() + 8 + random.nextInt(16);
-            for (int y = 20; y < 100; y += random.nextInt(2) + 1) {
-                var soil = new BlockPos(x, level.getMinY() + y, z);
-                if (level.isOutsideBuildHeight(soil) || level.isOutsideBuildHeight(soil.above())) continue;
-                if (isHost(level.getBlockState(soil)) && level.isEmptyBlock(soil.above())) {
-                    var state = ModBlocks.DUST_LAYER.get().defaultBlockState().setValue(SnowLayerBlock.LAYERS, random.nextInt(3) + 1);
-                    if (!state.canSurvive(level, soil.above())) continue;
-                    placed |= level.setBlock(soil.above(), state, 2);
-                    break;
+        for (int attempt = 0; attempt < COLUMN_ATTEMPTS; attempt++) {
+            int x = chunk.getMinBlockX() + random.nextInt(SectionPos.SECTION_SIZE);
+            int z = chunk.getMinBlockZ() + random.nextInt(SectionPos.SECTION_SIZE);
+            for (int y = minY; y < maxY; y += 1 + random.nextInt(2)) {
+                surface.set(x, y + 1, z);
+                if (!level.isEmptyBlock(surface)) continue;
+
+                var ground = level.getBlockState(soil.set(x, y, z));
+                if (!canCoat(ground) || !dust.canSurvive(level, surface)) continue;
+
+                if (!level.getBiome(surface).is(ModBiomes.PETRIFIED_FOREST_KEY)) {
+                    // Keep a lighter scattering on the neighboring terrain that uses the forest palette.
+                    BiomeSurfaceRule.setBlendedPosition(surfaceNoise, biomeSample, x, y, z);
+                    if (!level.getBiome(biomeSample).is(ModBiomes.PETRIFIED_FOREST_KEY)) continue;
+                    if (random.nextBoolean()) break;
                 }
+
+                var layer = dust.setValue(SnowLayerBlock.LAYERS, 1 + random.nextInt(3));
+                placed |= level.setBlock(surface, layer, Block.UPDATE_CLIENTS);
+                break;
             }
         }
         return placed;
+    }
+
+    private static boolean canCoat(BlockState state) {
+        return PetrifiedSurfaceFeatureConfiguration.isPetrifiedGround(state)
+                || state.is(ModBlocks.UMBERSTONE) || state.is(ModBlocks.ORE_TEMPLE) || state.is(Tags.Blocks.ORES)
+                || state.is(ModBlocks.PETRIFIED_LOG_INNER)
+                || state.is(ModBlocks.PETRIFIED_WOOD_ROCK) || state.is(ModBlocks.PETRIFIED_WOOD_ROCK_2)
+                || state.is(ModBlocks.PETRIFIED_WOOD_ROCK_3) || state.is(ModBlocks.PETRIFIED_WOOD_ROCK_4)
+                || state.is(ModBlocks.PETRIFIED_WOOD_ROCK_5) || state.is(ModBlocks.PETRIFIED_WOOD_ROCK_6)
+                || state.is(ModBlocks.PETRIFIED_BARK_RED) || state.is(ModBlocks.PETRIFIED_BARK_BROWN);
     }
 }

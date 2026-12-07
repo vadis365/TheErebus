@@ -10,6 +10,7 @@ import erebus.registries.blocks.ModBlocks;
 import erebus.registries.item.ModItems;
 import net.minecraft.client.color.item.GrassColorSource;
 import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.BlockModelGenerators.PlantType;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
@@ -19,6 +20,7 @@ import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -96,12 +98,8 @@ public class ModBlockStates extends ModBlockStateHelpers {
         var algae = ModBlocks.ALGAE.get();
         blockModels.registerSimpleTintedItemModel(algae,
                 blockModels.createFlatItemModelWithBlockTexture(algae.asItem(), algae), new GrassColorSource());
-        blockModels.registerSimpleTintedItemModel(ModBlocks.FERN.get(), Erebus.prefix("block/fern"), new GrassColorSource());
-        blockModels.registerSimpleTintedItemModel(ModBlocks.FIDDLE_HEAD.get(), Erebus.prefix("block/fiddle_head"), new GrassColorSource());
         blockModels.registerSimpleTintedItemModel(ModBlocks.SWAMP_VENT.get(), Erebus.prefix("block/swamp_vent"), new GrassColorSource());
-        blockModels.registerSimpleTintedItemModel(ModBlocks.TALL_FERN.get(), Erebus.prefix("block/tall_fern_lower"), new GrassColorSource());
         blockModels.registerSimpleTintedItemModel(ModBlocks.THORNS.get(), Erebus.prefix("block/thorns"), new GrassColorSource());
-        blockModels.registerSimpleItemModel(ModBlocks.DROUGHTED_SHRUB.get(), Erebus.prefix("block/droughted_shrub_lower"));
         blockModels.registerSimpleItemModel(ModBlocks.INSECT_REPELLENT.get(), Erebus.prefix("block/blank"));
         createCustomHorizontalBlock(ModBlocks.UMBER_GOLEM_STATUE);
         ModBlockFamilies.getAllFamilies()
@@ -166,15 +164,15 @@ public class ModBlockStates extends ModBlockStateHelpers {
         blockModels.woodProvider(ModBlocks.LOG_SCORCHED.get()).logWithHorizontal(ModBlocks.LOG_SCORCHED.get());
 
         // MARK: Saplings
-        createCrossBlock(ModBlocks.SAPLING_ASPER);
-        createCrossBlock(ModBlocks.SAPLING_BALSAM);
-        createCrossBlock(ModBlocks.SAPLING_BAMBOO);
-        createCrossBlock(ModBlocks.SAPLING_BAOBAB);
-        createCrossBlock(ModBlocks.SAPLING_CYPRESS);
-        createCrossBlock(ModBlocks.SAPLING_EUCALYPTUS);
-        createCrossBlock(ModBlocks.SAPLING_MAHOGANY);
-        createCrossBlock(ModBlocks.SAPLING_MARSHWOOD);
-        createCrossBlock(ModBlocks.SAPLING_MOSSBARK);
+        createCrossPlant(ModBlocks.SAPLING_ASPER);
+        createCrossPlant(ModBlocks.SAPLING_BALSAM);
+        createCrossPlant(ModBlocks.SAPLING_BAMBOO);
+        createCrossPlant(ModBlocks.SAPLING_BAOBAB);
+        createCrossPlant(ModBlocks.SAPLING_CYPRESS);
+        createCrossPlant(ModBlocks.SAPLING_EUCALYPTUS);
+        createCrossPlant(ModBlocks.SAPLING_MAHOGANY);
+        createCrossPlant(ModBlocks.SAPLING_MARSHWOOD);
+        createCrossPlant(ModBlocks.SAPLING_MOSSBARK);
 
         // MARK: Leaves
         createBlock(ModBlocks.LEAVES_ASPER);
@@ -194,13 +192,28 @@ public class ModBlockStates extends ModBlockStateHelpers {
         createBush(ModBlocks.JADE_BERRY_BUSH, ModItems.JADE_BERRIES);
         createBush(ModBlocks.HEART_BERRY_BUSH, ModItems.HEART_BERRIES, "_");
         createBush(ModBlocks.SWAMP_BERRY_BUSH, ModItems.SWAMP_BERRIES, "_");
-        createCrossBlock(ModBlocks.NETTLE);
-        createCrossBlock(ModBlocks.NETTLE_FLOWERED);
-        createCrossBlock(ModBlocks.SWAMP_PLANT);
-        var swampWeed = ModelTemplates.CROSS.create(ModBlocks.MIRE_CORAL.get(), TextureMapping.cross(ModBlocks.SWAMP_PLANT.get()), blockModels.modelOutput);
-        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ModBlocks.MIRE_CORAL.get(), plainVariant(swampWeed)));
-        createCrossBlock(ModBlocks.FIRE_BLOOM);
+        createCrossPlant(ModBlocks.NETTLE);
+        createCrossPlant(ModBlocks.NETTLE_FLOWERED);
+        createCrossPlant(ModBlocks.SWAMP_PLANT);
+        var mireCoral = ModBlocks.MIRE_CORAL.get();
+        var swampPlant = ModBlocks.SWAMP_PLANT.get();
+        blockModels.createCrossBlock(mireCoral, PlantType.NOT_TINTED, TextureMapping.cross(swampPlant));
+        blockModels.registerSimpleItemModel(mireCoral,
+                blockModels.createFlatItemModelWithBlockTexture(mireCoral.asItem(), swampPlant));
+        createCrossPlant(ModBlocks.FIRE_BLOOM);
         createCrossBlockTinted(ModBlocks.FIDDLE_HEAD);
+        blockModels.registerSimpleFlatItemModel(ModBlocks.DESERT_SHRUB.get());
+        blockModels.registerSimpleFlatItemModel(ModBlocks.DROUGHTED_SHRUB.get(), "_upper");
+        var fern = ModBlocks.FERN.get();
+        blockModels.registerSimpleTintedItemModel(fern,
+                blockModels.createFlatItemModelWithBlockTexture(fern.asItem(), fern), new GrassColorSource());
+        var tallFern = ModBlocks.TALL_FERN.get();
+        blockModels.registerSimpleTintedItemModel(tallFern,
+                blockModels.createFlatItemModelWithBlockTexture(tallFern.asItem(), tallFern, "_top"), new GrassColorSource());
+        blockModels.registerSimpleItemModel(ModBlocks.MOSS.get(), Erebus.prefix("item/moss"));
+        blockModels.registerSimpleItemModel(ModBlocks.MOSS_CULTIVATED.get(), Erebus.prefix("item/moss_cultivated"));
+        blockModels.registerSimpleItemModel(ModBlocks.MOULD.get(), Erebus.prefix("item/mould"));
+        blockModels.registerSimpleItemModel(ModBlocks.MOULD_CULTIVATED.get(), Erebus.prefix("item/mould_cultivated"));
 
         HangingWebModels.create(blockModels);
         createMushroomBlock(ModBlocks.DARK_CAPPED_MUSHROOM_BLOCK);
@@ -271,8 +284,8 @@ public class ModBlockStates extends ModBlockStateHelpers {
         MultiVariant on = plainVariant(blockModels.createSuffixedVariant(ModBlocks.RED_GEM_LAMP.get(), "_on", ModelTemplates.CUBE_ALL, TextureMapping::cube));
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(ModBlocks.RED_GEM_LAMP.get()).with(BlockModelGenerators.createBooleanModelDispatch(BlockStateProperties.LIT, on, off)));
 
-        createCrossBlock(ModBlocks.WITHER_WEB);
-        createCrossBlock(ModBlocks.LAVA_WEB);
+        blockModels.createCrossBlock(ModBlocks.WITHER_WEB.get(), PlantType.NOT_TINTED);
+        blockModels.createCrossBlock(ModBlocks.LAVA_WEB.get(), PlantType.NOT_TINTED);
         createBlock(ModBlocks.GNEISS);
         createBlock(ModBlocks.GNEISS_CARVED);
         createBlock(ModBlocks.GNEISS_RELIEF);
@@ -319,6 +332,11 @@ public class ModBlockStates extends ModBlockStateHelpers {
 
         // MARK: Utility Blocks
         blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ModBlocks.PETRIFIED_CRAFTING_TABLE.get(), plainVariant(ModelTemplates.CUBE.create(ModBlocks.PETRIFIED_CRAFTING_TABLE.get(), craftingTable(ModBlocks.PETRIFIED_CRAFTING_TABLE.get(), ModBlocks.PLANKS_PETRIFIED.get()), blockModels.modelOutput))));
+        var armchair = ModBlocks.ADVENTURERS_ARMCHAIR.get();
+        var armchairModel = ModelTemplates.CUBE_ALL.create(armchair,
+                new TextureMapping().put(TextureSlot.ALL, new Material(MissingTextureAtlasSprite.getLocation())), blockModels.modelOutput);
+        createCustomHorizontalBlock(ModBlocks.ADVENTURERS_ARMCHAIR);
+        blockModels.registerSimpleItemModel(armchair, armchairModel);
         blockModels.createFurnace(ModBlocks.UMBER_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
 
         // MARK: Antlion Dungeon
@@ -337,9 +355,12 @@ public class ModBlockStates extends ModBlockStateHelpers {
         var teleporter = ModBlocks.TEMPLE_TELEPORTER.get();
         blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(teleporter).with(
                 PropertyDispatch.initial(TempleTeleporterBlock.PHASE).generate(phase ->
-                        plainVariant(ModelTemplates.CUBE_ALL.create(
+                        plainVariant(ModelTemplates.CUBE_TOP.create(
                                 Erebus.prefix(phase == 0 ? "block/temple_teleporter" : "block/temple_teleporter_" + phase),
-                                new TextureMapping().put(TextureSlot.ALL, new Material(Erebus.prefix("block/temple_teleport_" + teleporterTextures[phase]))), blockModels.modelOutput)))));
+                                new TextureMapping()
+                                        .put(TextureSlot.TOP, new Material(Erebus.prefix("block/temple_teleport_" + teleporterTextures[phase])))
+                                        .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(ModBlocks.CAPSTONE.get())),
+                                blockModels.modelOutput)))));
         var forceField = ModBlocks.FORCE_FIELD.get();
         var forceFieldModel = ModelTemplates.CUBE_ALL
                 .create(forceField, TextureMapping.cube(forceField).forceAllTranslucent(), blockModels.modelOutput);

@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "erebus:block/sapling_bamboo"
+    "model": "erebus:item/sapling_bamboo"
   }
 }

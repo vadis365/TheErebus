@@ -1,0 +1,79 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "minecraft:item/acacia_sign",
+      "sprite": "erebus:item/asper_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/spruce_sign",
+      "sprite": "erebus:item/balsam_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/jungle_sign",
+      "sprite": "erebus:item/baobab_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/bamboo_sign",
+      "sprite": "erebus:item/bamboo_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/spruce_sign",
+      "sprite": "erebus:item/cypress_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/birch_sign",
+      "sprite": "erebus:item/eucalyptus_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/mangrove_sign",
+      "sprite": "erebus:item/mahogany_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/oak_sign",
+      "sprite": "erebus:item/marshwood_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/jungle_sign",
+      "sprite": "erebus:item/mossbark_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/dark_oak_sign",
+      "sprite": "erebus:item/rotten_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/dark_oak_sign",
+      "sprite": "erebus:item/scorched_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/pale_oak_sign",
+      "sprite": "erebus:item/white_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/spruce_sign",
+      "sprite": "erebus:item/varnished_sign"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/bamboo_door",
+      "sprite": "erebus:item/door_bamboo"
+    },
+    {
+      "type": "single",
+      "resource": "minecraft:item/spruce_door",
+      "sprite": "erebus:item/door_varnished"
+    }
+  ]
+}

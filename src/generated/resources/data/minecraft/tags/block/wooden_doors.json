@@ -3,6 +3,7 @@
     "erebus:door_asper",
     "erebus:door_balsam",
     "erebus:door_baobab",
+    "erebus:door_bamboo",
     "erebus:door_cypress",
     "erebus:door_eucalyptus",
     "erebus:door_mahogany",
@@ -10,6 +11,7 @@
     "erebus:door_mossbark",
     "erebus:door_rotten",
     "erebus:door_scorched",
-    "erebus:door_white"
+    "erebus:door_white",
+    "erebus:door_varnished"
   ]
 }

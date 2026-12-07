@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "erebus:block/mould"
+    "model": "erebus:item/mould"
   }
 }

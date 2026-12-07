@@ -1,6 +1,7 @@
 package erebus.world.feature.misc.config;
 
 import erebus.registries.world.ModBiomes;
+import erebus.world.feature.misc.BasinSpacing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -18,10 +19,9 @@ public class QuickSandPopulationFeatureConfiguration extends Feature<NoneFeature
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         var level = context.level();
         var biome = level.getBiome(context.origin());
-        boolean jungle = biome.is(ModBiomes.UNDERGROUND_JUNGLE_KEY);
-        if (!jungle && !biome.is(ModBiomes.SUBMERGED_SWAMP_KEY)) return false;
+        if ((!biome.is(ModBiomes.UNDERGROUND_JUNGLE_KEY) && !biome.is(ModBiomes.SUBMERGED_SWAMP_KEY))
+                || !BasinSpacing.SECONDARY.allows(level)) return false;
         var random = context.random();
-        boolean placed = false;
         for (int attempt = 0; attempt < 10; attempt++) {
             int x = context.origin().getX() + 8 + random.nextInt(16);
             int y = level.getMinY() + random.nextInt(120);
@@ -29,12 +29,9 @@ public class QuickSandPopulationFeatureConfiguration extends Feature<NoneFeature
             var soil = new BlockPos(x, y, z);
             if (level.isOutsideBuildHeight(soil)) continue;
             var host = level.getBlockState(soil);
-            if (host == Blocks.GRASS_BLOCK.defaultBlockState() || host == Blocks.MYCELIUM.defaultBlockState()) {
-                placed |= placePatch(context, soil);
-                if (jungle) break;
-            }
+            if ((host.is(Blocks.GRASS_BLOCK) || host.is(Blocks.MYCELIUM)) && placePatch(context, soil)) return true;
         }
-        return placed;
+        return false;
     }
 
     protected boolean placePatch(FeaturePlaceContext<NoneFeatureConfiguration> context, BlockPos pos) {

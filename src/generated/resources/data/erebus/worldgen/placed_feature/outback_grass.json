@@ -1,8 +1,4 @@
 {
   "feature": "erebus:outback_grass",
-  "placement": [
-    {
-      "type": "minecraft:biome"
-    }
-  ]
+  "placement": []
 }

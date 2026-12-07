@@ -37,6 +37,8 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 public class ModBlocks extends ModBlockHelpers {
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Erebus.MODID);
@@ -262,6 +264,7 @@ public class ModBlocks extends ModBlockHelpers {
 
     // MARK: Doors
     public static final DeferredBlock<Block> DOOR_ASPER = registerDoor("door_asper", ModBlockSetTypes.ASPER, ModBlockProperties.DOOR_ASPER);
+    public static final DeferredBlock<Block> DOOR_BAMBOO = registerDoor("door_bamboo", ModBlockSetTypes.BAMBOO, BlockBehaviour.Properties.ofFullCopy(Blocks.BAMBOO_DOOR));
     public static final DeferredBlock<Block> DOOR_BALSAM = registerDoor("door_balsam", ModBlockSetTypes.BALSAM, ModBlockProperties.DOOR_BALSAM);
     public static final DeferredBlock<Block> DOOR_BAOBAB = registerDoor("door_baobab", ModBlockSetTypes.BAOBAB, ModBlockProperties.DOOR_BAOBAB);
     public static final DeferredBlock<Block> DOOR_CYPRESS = registerDoor("door_cypress", ModBlockSetTypes.CYPRESS, ModBlockProperties.DOOR_CYPRESS);
@@ -271,6 +274,7 @@ public class ModBlocks extends ModBlockHelpers {
     public static final DeferredBlock<Block> DOOR_MOSSBARK = registerDoor("door_mossbark", ModBlockSetTypes.MOSSBARK, ModBlockProperties.DOOR_MOSSBARK);
     public static final DeferredBlock<Block> DOOR_ROTTEN = registerDoor("door_rotten", ModBlockSetTypes.ROTTEN, ModBlockProperties.DOOR_ROTTEN);
     public static final DeferredBlock<Block> DOOR_SCORCHED = registerDoor("door_scorched", ModBlockSetTypes.SCORCHED, ModBlockProperties.DOOR_SCORCHED);
+    public static final DeferredBlock<Block> DOOR_VARNISHED = registerDoor("door_varnished", ModBlockSetTypes.VARNISHED, BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_DOOR));
     public static final DeferredBlock<Block> DOOR_WHITE = registerDoor("door_white", ModBlockSetTypes.WHITE, ModBlockProperties.DOOR_WHITE);
     public static final DeferredBlock<Block> DOOR_PETRIFIED = registerDoor("door_petrified", ModBlockSetTypes.PETRIFIED, ModBlockProperties.DOOR_PETRIFIED);
 
@@ -506,6 +510,9 @@ public class ModBlocks extends ModBlockHelpers {
 
     // MARK: Utility Blocks
     public static final DeferredBlock<Block> PETRIFIED_CRAFTING_TABLE = registerBlock("petrified_crafting_table", () -> new PetrifiedCraftingTableBlock(ModBlockProperties.PETRIFIED_CRAFTING_TABLE.setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("petrified_crafting_table")))));
+    public static final DeferredBlock<Block> ADVENTURERS_ARMCHAIR = registerBlock("adventurers_armchair",
+            () -> new AdventurersArmchairBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
+                    .setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("adventurers_armchair")))));
     public static final DeferredBlock<Block> BAMBOO_CRATE = registerBlockWithoutBlockItem("bamboo_crate", () -> new BambooCrateBlock(ModBlockProperties.BAMBOO_CRATE.setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("bamboo_crate")))));
     public static final DeferredBlock<Block> BAMBOO_BRIDGE = registerBlock("bamboo_bridge", () -> new BambooBridge(ModBlockProperties.BAMBOO_BRIDGE.setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("bamboo_bridge")))));
     public static final DeferredBlock<Block> BAMBOO_LADDER = registerBlock("bamboo_ladder", () -> new LadderBlock(ModBlockProperties.BAMBOO_LADDER.setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("bamboo_ladder")))));
@@ -552,4 +559,58 @@ public class ModBlocks extends ModBlockHelpers {
     public static final DeferredBlock<Block> FORCE_LOCK = registerBlock("force_lock", () -> new ForceLockBlock(ModBlockProperties.FORCE_LOCK.setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("force_lock")))));
 
     public static final DeferredBlock<Block> ANT_HILL_BLOCK = registerSimpleBlock("ant_hill_block", ModBlockProperties.ANT_HILL_BLOCK);
+
+    public static final DeferredBlock<Block> UMBERSTONE_PRESSURE_PLATE = registerBlock("umberstone_pressure_plate",
+            () -> new PressurePlateBlock(BlockSetType.STONE, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_PRESSURE_PLATE)
+                    .setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("umberstone_pressure_plate")))));
+    public static final DeferredBlock<Block> WALL_MIR_BRICKS = registerWall("wall_mir_bricks", MIR_BRICKS);
+    public static final DeferredBlock<Block> WALL_MUD_BRICKS = registerWall("wall_mud_bricks", MUD_BRICKS);
+    public static final DeferredBlock<Block> WALL_PETRIFIED = registerWall("wall_petrified", PLANKS_PETRIFIED);
+
+    public static final List<WoodVariants> WOOD_VARIANTS = List.of(
+            registerWoodVariants("Asper", PLANKS_ASPER, ModBlockSetTypes.ASPER),
+            registerWoodVariants("Balsam", PLANKS_BALSAM, ModBlockSetTypes.BALSAM),
+            registerWoodVariants("Baobab", PLANKS_BAOBAB, ModBlockSetTypes.BAOBAB),
+            registerWoodVariants("Bamboo", PLANKS_BAMBOO, ModBlockSetTypes.BAMBOO),
+            registerWoodVariants("Cypress", PLANKS_CYPRESS, ModBlockSetTypes.CYPRESS),
+            registerWoodVariants("Eucalyptus", PLANKS_EUCALYPTUS, ModBlockSetTypes.EUCALYPTUS),
+            registerWoodVariants("Mahogany", PLANKS_MAHOGANY, ModBlockSetTypes.MAHOGANY),
+            registerWoodVariants("Marshwood", PLANKS_MARSHWOOD, ModBlockSetTypes.MARSHWOOD),
+            registerWoodVariants("Mossbark", PLANKS_MOSSBARK, ModBlockSetTypes.MOSSBARK),
+            registerWoodVariants("Rotten", PLANKS_ROTTEN, ModBlockSetTypes.ROTTEN),
+            registerWoodVariants("Scorched", PLANKS_SCORCHED, ModBlockSetTypes.SCORCHED),
+            registerWoodVariants("White", PLANKS_WHITE, ModBlockSetTypes.WHITE),
+            registerWoodVariants("Varnished", PLANKS_VARNISHED, ModBlockSetTypes.VARNISHED)
+    );
+
+    public record WoodVariants(String name, DeferredBlock<Block> planks, DeferredBlock<Block> button,
+                               DeferredBlock<Block> pressurePlate, DeferredBlock<Block> trapdoor) {}
+
+    private static WoodVariants registerWoodVariants(String name, DeferredBlock<Block> planks, BlockSetType type) {
+        String button = type.name() + "_button";
+        String plate = type.name() + "_pressure_plate";
+        String trapdoor = type.name() + "_trapdoor";
+        // Restore sign registration with each family's WoodType once its sign textures are ready.
+        // String sign = type.name() + "_sign";
+        // String wallSign = type.name() + "_wall_sign";
+        // DeferredBlock<Block> standing = registerBlockWithoutBlockItem(sign,
+        //         () -> new StandingSignBlock(signStyle, copyProperties(Blocks.OAK_SIGN, sign)));
+        // DeferredBlock<Block> wall = registerBlockWithoutBlockItem(wallSign,
+        //         () -> new WallSignBlock(signStyle, copyProperties(Blocks.OAK_SIGN, wallSign)));
+        // ModItems.ITEMS.registerItem(sign,
+        //         properties -> new SignItem(standing.get(), wall.get(), properties.stacksTo(16).useBlockDescriptionPrefix()));
+
+        return new WoodVariants(name, planks,
+                registerBlock(button, () -> new ButtonBlock(type, 30, copyProperties(Blocks.OAK_BUTTON, button))),
+                registerBlock(plate, () -> new PressurePlateBlock(type, copyProperties(Blocks.OAK_PRESSURE_PLATE, plate))),
+                registerBlock(trapdoor, () -> new TrapDoorBlock(type, copyProperties(Blocks.OAK_TRAPDOOR, trapdoor))));
+    }
+
+    private static BlockBehaviour.Properties copyProperties(Block template, String name) {
+        return BlockBehaviour.Properties.ofFullCopy(template).setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix(name)));
+    }
+
+    private static DeferredBlock<Block> registerWall(String name, DeferredBlock<Block> base) {
+        return registerBlock(name, () -> new WallBlock(copyProperties(base.get(), name)));
+    }
 }

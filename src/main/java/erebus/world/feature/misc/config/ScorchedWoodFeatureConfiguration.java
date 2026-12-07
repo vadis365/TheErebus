@@ -37,7 +37,8 @@ public class ScorchedWoodFeatureConfiguration extends Feature<NoneFeatureConfigu
 
         if (level.isOutsideBuildHeight(y - 1) || level.isOutsideBuildHeight(y + height)) return false;
         BlockState ground = level.getBlockState(origin);
-        if (!ground.is(ModBlocks.VOLCANIC_ROCK) && !ground.is(Blocks.SAND) && !ground.is(Blocks.RED_SAND)) return false;
+        if (!PetrifiedSurfaceFeatureConfiguration.isPetrifiedGround(ground)
+                && !ground.is(Blocks.SAND) && !ground.is(Blocks.RED_SAND)) return false;
         if (level.getBlockState(origin.below(2)).isAir()) return false;
         if (AntlionDungeon.overlaps(level, BoundingBox.fromCorners(origin.offset(-1, 0, -1), origin.offset(1, height - 1, 1)))) return false;
 

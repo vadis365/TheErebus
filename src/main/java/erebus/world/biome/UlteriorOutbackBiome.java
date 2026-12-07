@@ -33,7 +33,7 @@ public class UlteriorOutbackBiome extends ErebusBiome {
 
     @Override
     public Biome getBiome(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
-        return new Biome.BiomeBuilder()
+        return biomeBuilder()
                 .temperature(2.0F)
                 .hasPrecipitation(false)
                 .downfall(0)
@@ -62,14 +62,11 @@ public class UlteriorOutbackBiome extends ErebusBiome {
                 .generationSettings(new BiomeGenerationSettings.Builder(featureGetter, carverGetter)
                         .addCarver(ModCarvers.CAVE)
                         .addCarver(ModCarvers.CANYON)
-                        .addFeature(SURFACE_STRUCTURES, PlantFeatures.OUTBACK_SOIL.getPlacedResourceKey())
                         .addFeature(SURFACE_STRUCTURES, DecorationFeatures.ROTTEN_ACACIA.getPlacedResourceKey())
                         .addFeature(VEGETAL_DECORATION, TreeFeatures.OUTBACK_ACACIA.getPlacedResourceKey())
                         .addFeature(VEGETAL_DECORATION, TreeFeatures.OUTBACK_BALSAM.getPlacedResourceKey())
-                        .addFeature(VEGETAL_DECORATION, PlantFeatures.DROUGHTED_SHRUB.getPlacedResourceKey())
-                        .addFeature(VEGETAL_DECORATION, PlantFeatures.DESERT_SHRUB.getPlacedResourceKey())
-                        .addFeature(VEGETAL_DECORATION, PlantFeatures.OUTBACK_GRASS.getPlacedResourceKey())
                         .addFeature(VEGETAL_DECORATION, TreeFeatures.OUTBACK_EUCALYPTUS.getPlacedResourceKey())
+                        .addFeature(VEGETAL_DECORATION, PlantFeatures.OUTBACK_GRASS.getPlacedResourceKey())
                         .addFeature(UNDERGROUND_ORES, DecorationFeatures.RED_GEM.getPlacedResourceKey())
                         .addFeature(UNDERGROUND_ORES, OreFeatures.IRON_ORE.getPlacedResourceKey())
                         .addFeature(UNDERGROUND_ORES, OreFeatures.GOLD_ORE.getPlacedResourceKey())

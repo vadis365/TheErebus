@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "wooden_pressure_plate",
+  "key": {
+    "#": "erebus:planks_cypress"
+  },
+  "pattern": [
+    "##"
+  ],
+  "result": {
+    "id": "erebus:cypress_pressure_plate"
+  }
+}

@@ -7,9 +7,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -32,16 +32,17 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 public class DragonflyDungeonPiece extends ScatteredFeaturePiece implements TerrainCheckedPiece {
-    private static final int POOL_RADIUS = 6;
-    private static final int BANK_RADIUS = POOL_RADIUS + 1;
+    private static final int LILY_PAD_RADIUS = 6;
+    private static final int PIECE_RADIUS = LILY_PAD_RADIUS + 1;
+    private static final int OPEN_WATER_RADIUS = LILY_PAD_RADIUS + 3;
 
     private final Direction opening;
     private boolean validated;
     private boolean rejected;
 
     public DragonflyDungeonPiece(RandomSource random, BlockPos center) {
-        super(ModStructurePieces.DRAGONFLY_DUNGEON.get(), center.getX() - BANK_RADIUS, center.getY() - 2, center.getZ() - BANK_RADIUS,
-                BANK_RADIUS * 2 + 1, 6, BANK_RADIUS * 2 + 1, Direction.SOUTH);
+        super(ModStructurePieces.DRAGONFLY_DUNGEON.get(), center.getX() - PIECE_RADIUS, center.getY() - 2, center.getZ() - PIECE_RADIUS,
+                PIECE_RADIUS * 2 + 1, 6, PIECE_RADIUS * 2 + 1, Direction.SOUTH);
         opening = Direction.Plane.HORIZONTAL.getRandomDirection(random);
     }
 
@@ -55,26 +56,24 @@ public class DragonflyDungeonPiece extends ScatteredFeaturePiece implements Terr
 
     public static boolean validSite(BlockPos center, Function<BlockPos, BlockState> blocks,
                                     Predicate<BlockPos> inBounds) {
-        if (!inBounds.test(center.below(3)) || !inBounds.test(center.above(3))
-                || !clearAboveWater(blocks.apply(center))) return false;
-        var middle = blocks.apply(center.below());
-        if (!AdaptedStructureTerrain.ground(middle) && !middle.is(Blocks.WATER)) return false;
-        for (int x = -BANK_RADIUS; x <= BANK_RADIUS; x++)
-            for (int z = -BANK_RADIUS; z <= BANK_RADIUS; z++) {
+        if (!inBounds.test(center.below()) || !inBounds.test(center.above(3))
+                || !isWaterSurface(center.below(), blocks)) return false;
+        for (int x = -OPEN_WATER_RADIUS; x <= OPEN_WATER_RADIUS; x++)
+            for (int z = -OPEN_WATER_RADIUS; z <= OPEN_WATER_RADIUS; z++) {
                 int distance = x * x + z * z;
-                if (distance > BANK_RADIUS * BANK_RADIUS) continue;
-                var surface = center.offset(x, -1, z);
-                if (!canShapePool(blocks.apply(surface))) return false;
-                var floor = surface.below();
-                var floorState = blocks.apply(floor);
-                if (!solidBank(floorState, floor)
-                        && (!canShapePool(floorState) || !solidFoundation(blocks.apply(floor.below()), floor.below()))) return false;
-                if (distance <= POOL_RADIUS * POOL_RADIUS) {
-                    for (int y = 0; y <= 3; y++)
+                if (distance > OPEN_WATER_RADIUS * OPEN_WATER_RADIUS) continue;
+                if (!isWaterSurface(center.offset(x, -1, z), blocks)) return false;
+                if (distance <= LILY_PAD_RADIUS * LILY_PAD_RADIUS) {
+                    for (int y = 1; y <= 3; y++)
                         if (!clearAboveWater(blocks.apply(center.offset(x, y, z)))) return false;
                 }
             }
         return true;
+    }
+
+    private static boolean isWaterSurface(BlockPos pos, Function<BlockPos, BlockState> blocks) {
+        var fluid = blocks.apply(pos).getFluidState();
+        return fluid.is(FluidTags.WATER) && fluid.isSource() && clearAboveWater(blocks.apply(pos.above()));
     }
 
     private static boolean clearAboveWater(BlockState state) {
@@ -85,19 +84,6 @@ public class DragonflyDungeonPiece extends ScatteredFeaturePiece implements Terr
 
     private static boolean isSwampDecoration(BlockState state) {
         return state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES) || state.is(Blocks.COCOA) || state.is(ModBlocks.SWAMP_VENT);
-    }
-
-    private static boolean canShapePool(BlockState state) {
-        return clearAboveWater(state) || state.is(Blocks.WATER) || AdaptedStructureTerrain.ground(state);
-    }
-
-    private static boolean solidBank(BlockState state, BlockPos pos) {
-        return AdaptedStructureTerrain.ground(state) && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, pos);
-    }
-
-    private static boolean solidFoundation(BlockState state, BlockPos pos) {
-        return solidBank(state, pos)
-                || state.is(BlockTags.LOGS) && state.getFluidState().isEmpty() && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, pos);
     }
 
     private static void generateMainLilyPad(Map<BlockPos, BlockState> plan, BlockPos pos) {
@@ -204,7 +190,7 @@ public class DragonflyDungeonPiece extends ScatteredFeaturePiece implements Terr
     }
 
     public BlockPos center() {
-        return new BlockPos(boundingBox.minX() + BANK_RADIUS, boundingBox.minY() + 2, boundingBox.minZ() + BANK_RADIUS);
+        return new BlockPos(boundingBox.minX() + PIECE_RADIUS, boundingBox.minY() + 2, boundingBox.minZ() + PIECE_RADIUS);
     }
 
     public Map<BlockPos, BlockState> layout() {
@@ -236,7 +222,6 @@ public class DragonflyDungeonPiece extends ScatteredFeaturePiece implements Terr
             }
             validated = true;
         }
-        buildPool(level, chunkBounds);
         for (var entry : layout().entrySet()) {
             var pos = entry.getKey();
             if (!chunkBounds.isInside(pos)) continue;
@@ -250,34 +235,4 @@ public class DragonflyDungeonPiece extends ScatteredFeaturePiece implements Terr
         }
     }
 
-    private void buildPool(WorldGenLevel level, BoundingBox clip) {
-        var center = center();
-        var bank = Blocks.DIRT.defaultBlockState();
-        var water = Blocks.WATER.defaultBlockState();
-        for (int x = -BANK_RADIUS; x <= BANK_RADIUS; x++)
-            for (int z = -BANK_RADIUS; z <= BANK_RADIUS; z++) {
-                int distance = x * x + z * z;
-                var surface = center.offset(x, -1, z);
-                if (distance > BANK_RADIUS * BANK_RADIUS || !clip.isInside(surface)) continue;
-                var floor = surface.below();
-                if (!solidBank(level.getBlockState(floor), floor)) level.setBlock(floor, bank, Block.UPDATE_CLIENTS);
-                if (distance <= POOL_RADIUS * POOL_RADIUS) {
-                    level.setBlock(surface, water, Block.UPDATE_CLIENTS);
-                    level.scheduleTick(surface, water.getFluidState().getType(), 0);
-                    // Neighboring chunks can decorate before this structure piece runs.
-                    for (int y = 1; y <= 4; y++) {
-                        var pos = surface.above(y);
-                        var existing = level.getBlockState(pos);
-                        if (isSwampDecoration(existing) && clearAboveWater(existing)) {
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-                        }
-                    }
-                } else {
-                    var existing = level.getBlockState(surface);
-                    // The later swamp decoration turns exposed grass into partial-height mud.
-                    if (existing.is(Blocks.GRASS_BLOCK) || !solidBank(existing, surface))
-                        level.setBlock(surface, bank, Block.UPDATE_CLIENTS);
-                }
-            }
-    }
 }

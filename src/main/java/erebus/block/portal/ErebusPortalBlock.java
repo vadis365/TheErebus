@@ -6,11 +6,13 @@ import erebus.registries.blocks.ModBlocks;
 import erebus.registries.client.ModParticles;
 import erebus.registries.data.ModAttachmentTypes;
 import erebus.registries.world.ModDimensionRegistries;
+import erebus.world.ErebusSpawn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -144,7 +146,12 @@ public class ErebusPortalBlock extends Block implements Portal, EntityBlock {
         GlobalPos departure = GlobalPos.of(level.dimension(), pos.immutable());
         TeleportTransition.PostTeleportTransition rememberOrigin = arrived -> {
             if (returning) arrived.removeData(ModAttachmentTypes.EREBUS_PORTAL_ORIGIN);
-            else arrived.setData(ModAttachmentTypes.EREBUS_PORTAL_ORIGIN, departure);
+            else {
+                arrived.setData(ModAttachmentTypes.EREBUS_PORTAL_ORIGIN, departure);
+                if (arrived instanceof ServerPlayer player) {
+                    ErebusSpawn.rememberFirstEntry(player, BlockPos.containing(transition.position()), transition.yRot(), transition.xRot());
+                }
+            }
         };
         return new TeleportTransition(transition.newLevel(), transition.position(), transition.deltaMovement(),
                 transition.yRot(), transition.xRot(), transition.missingRespawnBlock(), transition.asPassenger(),

@@ -1,7 +1,9 @@
 package erebus.world.feature.misc.config;
 
 import erebus.registries.blocks.ModBlocks;
+import erebus.world.feature.structure.pieces.AdaptedStructureTerrain;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -22,6 +24,8 @@ import java.util.Map;
  * Creates both upward and downward spikes with a diamond ore base.
  */
 public class RockSpikeFeatureConfiguration extends Feature<NoneFeatureConfiguration> {
+    private static final int MAX_FOUNDATION_DEPTH = 3;
+
     public RockSpikeFeatureConfiguration() {
         super(NoneFeatureConfiguration.CODEC);
     }
@@ -37,8 +41,7 @@ public class RockSpikeFeatureConfiguration extends Feature<NoneFeatureConfigurat
         // Find the ground level
         BlockPos groundPos = findGroundPosition(level, originPos);
 
-        // Only generate on volcanic rock
-        if (!level.getBlockState(groundPos).is(ModBlocks.VOLCANIC_ROCK)) {
+        if (!PetrifiedSurfaceFeatureConfiguration.isPetrifiedGround(level.getBlockState(groundPos))) {
             return false;
         }
 
@@ -55,6 +58,7 @@ public class RockSpikeFeatureConfiguration extends Feature<NoneFeatureConfigurat
 
         // Generate the diamond ore base
         generateOreBase(level, groundPos, spikeRadius, random, planned);
+        addFoundation(level, groundPos, spikeRadius, planned);
 
         boolean placed = false;
         for (var entry : planned.entrySet()) {
@@ -97,33 +101,55 @@ public class RockSpikeFeatureConfiguration extends Feature<NoneFeatureConfigurat
                     // Add randomness to the edge blocks
                     boolean isEdgeBlock = (xOffset == -radius || xOffset == radius ||
                             zOffset == -radius || zOffset == radius);
-                    boolean shouldPlaceEdgeBlock = isWithinSpikeRadius && (!isEdgeBlock || random.nextFloat() <= 0.75F);
+                    if (!isWithinSpikeRadius || isEdgeBlock && random.nextFloat() > 0.75F) continue;
 
-                    if (isWithinSpikeRadius && shouldPlaceEdgeBlock) {
-                        // Generate upward spike
-                        BlockPos upwardPos = centerPos.offset(xOffset, heightIndex, zOffset);
-                        BlockState existingBlockUp = level.getBlockState(upwardPos);
+                    var upwardPos = centerPos.offset(xOffset, heightIndex, zOffset);
+                    if (!canPlaceSpikeBlock(level, upwardPos)) return false;
+                    var wood = petrifiedWoodState(heightIndex);
+                    planned.put(upwardPos, wood);
 
-                        if (existingBlockUp.isAir() || existingBlockUp.is(ModBlocks.VOLCANIC_ROCK)) {
-                            if (level.isOutsideBuildHeight(upwardPos)) return false;
-                            planned.put(upwardPos, petrifiedWoodState(heightIndex));
-                        } else return false;
-
-                        // Generate downward spike (mirror of the upward spike)
-                        if (heightIndex != 0 && radius > 0) {
-                            BlockPos downwardPos = centerPos.offset(xOffset, -heightIndex, zOffset);
-                            BlockState existingBlockDown = level.getBlockState(downwardPos);
-
-                            if (existingBlockDown.isAir() || existingBlockDown.is(ModBlocks.VOLCANIC_ROCK)) {
-                                if (level.isOutsideBuildHeight(downwardPos)) return false;
-                                planned.put(downwardPos, petrifiedWoodState(heightIndex));
-                            } else return false;
+                    if (heightIndex > 0) {
+                        // Keep each root attached and stop it at existing terrain.
+                        var downwardPos = centerPos.offset(xOffset, -heightIndex, zOffset);
+                        if (planned.containsKey(downwardPos.above()) && canPlaceSpikeBlock(level, downwardPos)) {
+                            planned.put(downwardPos, wood);
                         }
                     }
                 }
             }
         }
         return true;
+    }
+
+    private boolean canPlaceSpikeBlock(WorldGenLevel level, BlockPos pos) {
+        if (level.isOutsideBuildHeight(pos)) return false;
+        var state = level.getBlockState(pos);
+        return state.isAir() || PetrifiedSurfaceFeatureConfiguration.isPetrifiedGround(state);
+    }
+
+    private void addFoundation(WorldGenLevel level, BlockPos center, int radius, Map<BlockPos, BlockState> planned) {
+        var rock = ModBlocks.VOLCANIC_ROCK.get().defaultBlockState();
+        for (int x = -radius; x <= radius; x++) {
+            for (int z = -radius; z <= radius; z++) {
+                var base = center.offset(x, 0, z);
+                if (!planned.containsKey(base)) continue;
+                int distance = Math.max(Math.abs(x), Math.abs(z));
+                int maxDepth = MAX_FOUNDATION_DEPTH - MAX_FOUNDATION_DEPTH * distance / (radius + 1);
+                for (int depth = 1; depth <= maxDepth + 1; depth++) {
+                    var pos = base.below(depth);
+                    if (level.isOutsideBuildHeight(pos)) break;
+                    var state = level.getBlockState(pos);
+                    if (AdaptedStructureTerrain.ground(state) && state.isFaceSturdy(level, pos, Direction.UP)) {
+                        // Fill only shallow air gaps with a footing that meets existing ground.
+                        for (int gap = 1; gap < depth; gap++) {
+                            planned.putIfAbsent(base.below(gap), rock);
+                        }
+                        break;
+                    }
+                    if (!state.isAir()) break;
+                }
+            }
+        }
     }
 
     /**

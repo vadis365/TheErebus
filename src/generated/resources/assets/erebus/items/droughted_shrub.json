@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "erebus:block/droughted_shrub_lower"
+    "model": "erebus:item/droughted_shrub"
   }
 }

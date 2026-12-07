@@ -1,6 +1,6 @@
 package erebus.world.feature.structure;
 
-import erebus.mixin.NoiseGeneratorAccessor;
+import erebus.world.ModNoiseGenerator;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.block.state.BlockState;
@@ -15,7 +15,7 @@ final class StructureNoiseCell extends NoiseChunk {
                                int x, int z, LevelHeightAccessor height) {
         super(1, random, x, z, generator.generatorSettings().value().noiseSettings().clampToHeightAccessor(height),
                 DensityFunctions.BeardifierMarker.INSTANCE, generator.generatorSettings().value(),
-                ((NoiseGeneratorAccessor) generator).erebus$fluidPicker().get(), Blender.empty());
+                ((ModNoiseGenerator.FluidPickerAccess) generator).erebus$fluidPicker(), Blender.empty());
     }
 
     static NoiseColumn[] sample(NoiseBasedChunkGenerator generator, RandomState random, int x, int z, LevelHeightAccessor height) {

@@ -3,6 +3,7 @@ package erebus.world.feature.plant.config.population;
 import erebus.block.plants.ModCropBlock;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModBiomes;
+import erebus.world.feature.plant.GroundCoverPlacement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -28,8 +29,10 @@ public class WildMandrakePopulationFeatureConfiguration extends Feature<NoneFeat
                 if (level.isOutsideBuildHeight(soil) || level.isOutsideBuildHeight(target)) continue;
                 if (level.getBlockState(soil).is(ModBlocks.DUST) && level.isEmptyBlock(target)) {
                     var state = ModBlocks.CROP_MANDRAKE.get().defaultBlockState().setValue(ModCropBlock.AGE, random.nextInt(ModCropBlock.MAX_AGE + 1));
-                    placed |= level.setBlock(target, state, 2);
-                    break;
+                    if (GroundCoverPlacement.place(level, target, state)) {
+                        placed = true;
+                        break;
+                    }
                 }
             }
         }

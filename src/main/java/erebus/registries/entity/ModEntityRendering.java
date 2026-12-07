@@ -171,6 +171,7 @@ public class ModEntityRendering {
 
     public static void registerEntityRender(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.SWAMP_VENT_GAS.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.ARMCHAIR_SEAT.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SPORE_BALL.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.POISON_JET.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.TARANTULA_EGG.get(), erebus.client.render.entity.renderer.TarantulaEggRenderer::new);

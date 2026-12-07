@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "erebus:block/rotten_button_inventory"
+  }
+}

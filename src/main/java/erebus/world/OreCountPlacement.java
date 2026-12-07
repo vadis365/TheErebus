@@ -5,7 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import erebus.Config;
-import erebus.registries.world.ModOrePlacements;
+import erebus.registries.world.ModPlacements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
@@ -42,6 +42,6 @@ public final class OreCountPlacement extends RepeatingPlacement {
 
     @Override
     public @NonNull PlacementModifierType<?> type() {
-        return ModOrePlacements.ORE_COUNT.get();
+        return ModPlacements.ORE_COUNT.get();
     }
 }

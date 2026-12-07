@@ -1,6 +1,7 @@
 {
   "attributes": {
-    "minecraft:visual/fog_color": "#a18366"
+    "minecraft:visual/fog_color": "#a18366",
+    "minecraft:visual/sky_color": "#a18366"
   },
   "carvers": [
     "erebus:cave",

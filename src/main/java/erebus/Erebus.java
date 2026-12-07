@@ -23,7 +23,7 @@ import erebus.registries.entity.ModEntityRendering;
 import erebus.registries.item.ModItems;
 import erebus.registries.network.ModNetwork;
 import erebus.registries.world.ModBiomeLayerTypes;
-import erebus.registries.world.ModOrePlacements;
+import erebus.registries.world.ModPlacements;
 import erebus.registries.world.ModPOIs;
 import erebus.registries.world.carver.ModWorldCarvers;
 import erebus.registries.world.feature.ModFeatures;
@@ -35,6 +35,8 @@ import erebus.registries.world.structure.ModStructureTypes;
 import erebus.registries.world.tree.ModFoliagePlacers;
 import erebus.registries.world.tree.ModTreeDecorators;
 import erebus.registries.world.tree.ModTrunkPlacers;
+import erebus.world.ModNoiseGenerator;
+import erebus.world.ModSurfaceRules;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -90,17 +92,20 @@ public class Erebus {
         LegacyArthropodRolls.TYPES.register(bus);
         StagPlateCount.TYPES.register(bus);
         RedGemDropCount.TYPES.register(bus);
-        ModOrePlacements.TYPES.register(bus);
+        ModPlacements.TYPES.register(bus);
         ModWorldCarvers.CARVERS.register(bus);
         ModStructurePieces.STRUCTURE_PIECES.register(bus);
         ModStructureProcessors.STRUCTURE_PROCESSORS.register(bus);
         ModStructureTypes.STRUCTURE_TYPES.register(bus);
         ModBiomeLayerTypes.BIOME_LAYER_TYPES.register(bus);
+        ModNoiseGenerator.DENSITY_TYPES.register(bus);
+        ModSurfaceRules.TYPES.register(bus);
         ModPredicates.PREDICATES.register(bus);
 
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
 
         bus.addListener(ModNetwork::register);
+        // bus.addListener(ModBlockEntities::registerSignBlockEntities);
 
         neoBus.register(new BedPlaceEventHandler());
         neoBus.register(new OnEntityJumpEventHandler());

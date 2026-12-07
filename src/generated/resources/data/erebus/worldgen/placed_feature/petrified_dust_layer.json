@@ -2,6 +2,9 @@
   "feature": "erebus:petrified_dust_layer",
   "placement": [
     {
+      "type": "erebus:chunk_biome_anchor"
+    },
+    {
       "type": "minecraft:biome"
     }
   ]

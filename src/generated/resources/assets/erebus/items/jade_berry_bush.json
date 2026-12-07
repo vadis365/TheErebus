@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "erebus:block/jade_berry_bush_stage3"
+    "model": "erebus:item/jade_berry_bush"
   }
 }

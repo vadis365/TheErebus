@@ -12,6 +12,8 @@ import java.util.Set;
 
 public class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, Erebus.MODID);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AdventurersArmchairBlockEntity>> ADVENTURERS_ARMCHAIR =
+            BLOCK_ENTITIES.register("adventurers_armchair", () -> new BlockEntityType<>(AdventurersArmchairBlockEntity::new, Set.of(ModBlocks.ADVENTURERS_ARMCHAIR.get())));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TempleTeleporterBlockEntity>> TEMPLE_TELEPORTER = BLOCK_ENTITIES.register("temple_teleporter", () -> new BlockEntityType<>(TempleTeleporterBlockEntity::new, Set.of(ModBlocks.TEMPLE_TELEPORTER.get())));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ExperienceAltarBlockEntity>> ALTAR_EXPERIENCE = BLOCK_ENTITIES.register("altar_experience", () -> new BlockEntityType<>(ExperienceAltarBlockEntity::new, Set.of(ModBlocks.ALTAR_EXPERIENCE.get())));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HealingAltarBlockEntity>> ALTAR_HEALING = BLOCK_ENTITIES.register("altar_healing", () -> new BlockEntityType<>(HealingAltarBlockEntity::new, Set.of(ModBlocks.ALTAR_HEALING.get())));
@@ -62,4 +64,10 @@ public class ModBlockEntities {
             ModBlocks.JUMPING_SPIDER_SPAWNER.get(), ModBlocks.LOCUST_SPAWNER.get(), ModBlocks.WASP_SPAWNER.get(),
             ModBlocks.DUNG_SPAWNER_FLY.get(), ModBlocks.DUNG_SPAWNER_BOT_FLY.get()
     )));
+
+    // public static void registerSignBlockEntities(BlockEntityTypeAddBlocksEvent event) {
+    //     for (var wood : ModBlocks.WOOD_VARIANTS) {
+    //         event.modify(BlockEntityType.SIGN, wood.sign().get(), wood.wallSign().get());
+    //     }
+    // }
 }

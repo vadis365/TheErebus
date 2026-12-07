@@ -2,6 +2,7 @@ package erebus.world.feature.tree.population.config;
 
 import erebus.registries.world.ModBiomes;
 import erebus.registries.world.feature.TreeFeatures;
+import erebus.world.feature.structure.DragonflyDungeon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class SwampTreePopulationFeatureConfiguration extends Feature<NoneFeatureConfiguration> {
     public SwampTreePopulationFeatureConfiguration() {
@@ -55,7 +57,11 @@ public class SwampTreePopulationFeatureConfiguration extends Feature<NoneFeature
     }
 
     protected boolean placeTree(FeaturePlaceContext<NoneFeatureConfiguration> context, BlockPos pos, ResourceKey<ConfiguredFeature<?, ?>> tree) {
-        return context.level().registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(tree).value()
-                .place(context.level(), context.chunkGenerator(), context.random(), pos);
+        var level = context.level();
+        // Leave room for the trunks and roots beside the pad's open water.
+        var footprint = BoundingBox.fromCorners(pos.offset(-8, -2, -8), pos.offset(8, 4, 8));
+        if (DragonflyDungeon.overlaps(level, footprint)) return false;
+        return level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(tree).value()
+                .place(level, context.chunkGenerator(), context.random(), pos);
     }
 }

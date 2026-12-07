@@ -33,7 +33,7 @@ public class UndergroundJungleBiome extends ErebusBiome {
 
     @Override
     public Biome getBiome(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
-        return new Biome.BiomeBuilder()
+        return biomeBuilder()
                 .temperature(0.95F)
                 .hasPrecipitation(false)
                 .downfall(0)

@@ -3,6 +3,7 @@ package erebus.world.feature.plant.config.population;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.world.ModBiomes;
 import erebus.world.feature.PetrifiedOrePalette;
+import erebus.world.feature.misc.config.PetrifiedSurfaceFeatureConfiguration;
 import erebus.world.feature.plant.config.BigLogsFeatureConfiguration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,7 +30,7 @@ public class PetrifiedLogPopulationFeatureConfiguration extends Feature<NoneFeat
                 Direction direction = random.nextBoolean() ? Direction.NORTH : Direction.WEST;
                 var soil = new BlockPos(context.origin().getX() + 16, level.getMinY() + random.nextInt(118), context.origin().getZ() + 16);
                 if (level.isOutsideBuildHeight(soil) || level.isOutsideBuildHeight(soil.above())) continue;
-                if (level.getBlockState(soil).is(ModBlocks.VOLCANIC_ROCK)) {
+                if (PetrifiedSurfaceFeatureConfiguration.isPetrifiedGround(level.getBlockState(soil))) {
                     placed |= placeLog(context, soil.above(), length, radius, direction, pass);
                     break;
                 }
@@ -44,7 +45,7 @@ public class PetrifiedLogPopulationFeatureConfiguration extends Feature<NoneFeat
         var log = new BigLogsFeatureConfiguration(direction, bark, ModBlocks.PETRIFIED_LOG_INNER, ModBlocks.ORE_PETRIFIED_QUARTZ, pass < 2) {
             @Override
             protected boolean isValidGround(BlockState state) {
-                return state.is(ModBlocks.VOLCANIC_ROCK);
+                return PetrifiedSurfaceFeatureConfiguration.isPetrifiedGround(state);
             }
 
             @Override

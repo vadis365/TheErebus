@@ -44,7 +44,8 @@ public class PlantFeatures extends ModFeatureHelpers {
     public static BigLogsFeature BIG_LOGS_X = new BigLogsFeature("big_logs_x");
     public static BigLogsFeature BIG_LOGS_Z = new BigLogsFeature("big_logs_z");
     public static FernFeature FERN = new FernFeature("fern");
-    public static GrassFeature GRASS = new GrassFeature();
+    public static GrassFeature GRASS = new GrassFeature("grass", true);
+    public static final GrassFeature ELYSIAN_GROUND_COVER = new GrassFeature("elysian_ground_cover", false);
     public static GiantFlowerFeature GIANT_FLOWER = new GiantFlowerFeature("giant_flower");
     public static GiantFlowerFeature GIANT_FLOWER_BLACK = new GiantFlowerFeature("giant_flower_black");
     public static GiantFlowerFeature GIANT_FLOWER_RED = new GiantFlowerFeature("giant_flower_red");
@@ -162,6 +163,7 @@ public class PlantFeatures extends ModFeatureHelpers {
         registerConfiguredBush(JADE_BERRY_BUSH);
 
         registerConfiguredFeatureWithConfig(GRASS, GRASS_CONFIG);
+        registerConfiguredFeatureWithConfig(ELYSIAN_GROUND_COVER, ELYSIAN_GROUND_COVER_CONFIG);
 
         registerConfiguredFeatureWithConfig(SWAMP_PLANT, SWAMP_PLANT_CONFIG);
         registerConfiguredFeatureWithConfig(MIRE_CORAL, MIRE_CORAL_CONFIG);
@@ -237,6 +239,7 @@ public class PlantFeatures extends ModFeatureHelpers {
         registerPlacedFeature(JADE_BERRY_BUSH);
 
         registerPlacedFeature(GRASS);
+        registerPlacedFeature(ELYSIAN_GROUND_COVER);
 
         registerPlacedFeature(SWAMP_PLANT);
         registerPlacedFeature(MIRE_CORAL);

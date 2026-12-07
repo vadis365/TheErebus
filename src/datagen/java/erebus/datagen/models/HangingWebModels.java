@@ -54,10 +54,9 @@ public final class HangingWebModels {
             }
         }
 
-        for (int x = -1; x <= 1; x++)
+        for (int x : new int[]{-1, 1})
             for (int y = -1; y <= 1; y++) {
-                if (x == 0 && y == 0) continue;
-                double radius = x != 0 && y != 0 ? size * .36 : size * .48;
+                double radius = y != 0 ? size * .36 : size * .48;
                 lines.add(new double[]{center, center, center + x * radius, center + y * radius});
             }
 
@@ -105,7 +104,8 @@ public final class HangingWebModels {
                 var rotation = new JsonObject();
                 rotation.add("origin", array(cx, cy, 8));
                 rotation.addProperty("axis", "z");
-                rotation.addProperty("angle", Math.signum((x2 - x1) * (y2 - y1)) * 45);
+                double rise = x2 < x1 ? y1 - y2 : y2 - y1;
+                rotation.addProperty("angle", Math.toDegrees(Math.atan2(rise, Math.abs(x2 - x1))));
                 element.add("rotation", rotation);
             }
         }

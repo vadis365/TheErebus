@@ -321,6 +321,10 @@ public class ModItemTagsData extends ItemTagsProvider {
                 case DOOR -> ItemTags.WOODEN_DOORS;
                 case FENCE -> ItemTags.WOODEN_FENCES;
                 case FENCE_GATE -> ItemTags.FENCE_GATES;
+                case BUTTON -> ItemTags.WOODEN_BUTTONS;
+                case PRESSURE_PLATE -> ItemTags.WOODEN_PRESSURE_PLATES;
+                case TRAPDOOR -> ItemTags.WOODEN_TRAPDOORS;
+                case SIGN -> ItemTags.SIGNS;
                 default -> null;
             };
             if (materialTag != null) tag(materialTag).add(block.asItem());

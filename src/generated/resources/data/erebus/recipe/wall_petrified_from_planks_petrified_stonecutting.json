@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "erebus:planks_petrified",
+  "result": {
+    "id": "erebus:wall_petrified"
+  }
+}

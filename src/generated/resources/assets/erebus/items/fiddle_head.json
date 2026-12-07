@@ -1,7 +1,7 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "erebus:block/fiddle_head",
+    "model": "erebus:item/fiddle_head",
     "tints": [
       {
         "type": "minecraft:grass",

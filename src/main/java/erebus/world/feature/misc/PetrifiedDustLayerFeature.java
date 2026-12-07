@@ -1,5 +1,6 @@
 package erebus.world.feature.misc;
 
+import erebus.world.ChunkBiomeAnchorPlacement;
 import erebus.world.feature.ErebusFeature;
 import net.minecraft.world.level.levelgen.placement.BiomeFilter;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
@@ -13,6 +14,6 @@ public class PetrifiedDustLayerFeature extends ErebusFeature {
 
     @Override
     public List<PlacementModifier> getPlacementModifiers() {
-        return List.of(BiomeFilter.biome());
+        return List.of(ChunkBiomeAnchorPlacement.INSTANCE, BiomeFilter.biome());
     }
 }
