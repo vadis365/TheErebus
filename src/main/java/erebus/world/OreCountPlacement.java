@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import erebus.Config;
 import erebus.registries.world.ModPlacements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -35,9 +34,7 @@ public final class OreCountPlacement extends RepeatingPlacement {
     @Override
     protected int count(RandomSource random, @NonNull BlockPos origin) {
         if (random.nextFloat() >= chance) return 0;
-        boolean extra = Config.generateCopperOre || Config.generateTinOre || Config.generateSilverOre || Config.generateLeadOre || Config.generateAluminumOre;
-        int low = extra ? extraMin : min, high = extra ? extraMax : max;
-        return low + random.nextInt(high - low + 1);
+        return extraMin + random.nextInt(extraMax - extraMin + 1);
     }
 
     @Override

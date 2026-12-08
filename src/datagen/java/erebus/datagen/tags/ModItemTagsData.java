@@ -8,6 +8,7 @@ import erebus.registries.item.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -35,6 +36,16 @@ public class ModItemTagsData extends ItemTagsProvider {
         tag(Tags.Items.STORAGE_BLOCKS).addTag(ModItemTags.STORAGE_BLOCKS_JADE);
         addWoodMaterialTags();
         addStoneBuildingTags();
+        tag(ItemTags.MUD).add(ModBlocks.MUD.asItem());
+        tag(Tags.Items.GRAVELS).add(ModBlocks.UMBERGRAVEL.asItem());
+        tag(Tags.Items.COBBLESTONES_MOSSY).add(ModBlocks.UMBERCOBBLE_MOSSY.asItem());
+        ModBlockTagsData.SMALL_FLOWERS.forEach(block -> tag(ItemTags.SMALL_FLOWERS).add(block.asItem()));
+        ModBlockTagsData.TALL_FLOWERS.forEach(block -> {
+            tag(ItemTags.FLOWERS).add(block.asItem());
+            tag(Tags.Items.FLOWERS_TALL).add(block.asItem());
+        });
+        ModBlockTagsData.WOODEN_CHESTS.forEach(chest -> tag(Tags.Items.CHESTS_WOODEN).add(chest.asItem()));
+        tag(Tags.Items.CHESTS).add(ModBlocks.CHEST_PETRIFIED.asItem());
         tag(Tags.Items.GLASS_BLOCKS).add(ModBlocks.AMBER_GLASS.asItem());
         tag(ItemTags.STONE_BUTTONS).add(ModBlocks.UMBERSTONE_BUTTON.asItem());
         tag(Tags.Items.MUSHROOMS).add(ModBlocks.DARK_CAPPED_MUSHROOM.asItem(), ModBlocks.DUTCH_CAP_MUSHROOM.asItem(),
@@ -59,13 +70,6 @@ public class ModItemTagsData extends ItemTagsProvider {
 
         tag(ItemTags.DOORS).add(ModBlocks.DOOR_PETRIFIED.asItem(), ModBlocks.AMBER_DOOR.asItem());
 
-        tag(ItemTags.PLANKS).add(
-                ModBlocks.PLANKS_ASPER.asItem(), ModBlocks.PLANKS_BALSAM.asItem(), ModBlocks.PLANKS_BAMBOO.asItem(),
-                ModBlocks.PLANKS_BAOBAB.asItem(), ModBlocks.PLANKS_CYPRESS.asItem(), ModBlocks.PLANKS_EUCALYPTUS.asItem(),
-                ModBlocks.PLANKS_MAHOGANY.asItem(), ModBlocks.PLANKS_MARSHWOOD.asItem(), ModBlocks.PLANKS_MOSSBARK.asItem(),
-                ModBlocks.PLANKS_ROTTEN.asItem(), ModBlocks.PLANKS_SCORCHED.asItem(), ModBlocks.PLANKS_VARNISHED.asItem(),
-                ModBlocks.PLANKS_WHITE.asItem());
-
         tag(ModItemTags.EXPERIENCE_ALTAR_FUEL).add(
                 ModItems.PLATE_EXO.get(), ModItems.JADE.get(), ModItems.SHARD_BONE.get(), ModItems.BAMBOO.get(),
                 ModItems.COMPOUND_EYES.get(), ModItems.COMPOUND_LENS.get(), ModItems.FLY_WING.get(), ModItems.PETRIFIED_WOOD.get(),
@@ -87,7 +91,7 @@ public class ModItemTagsData extends ItemTagsProvider {
         tag(ModItemTags.REPAIRS_GLIDER).add(ModItems.GLIDER_WING.get());
         tag(ItemTags.CAULDRON_CAN_REMOVE_DYE).add(ModItems.GLIDER_CHESTPLATE.get(), ModItems.GLIDER_CHESTPLATE_POWERED.get());
         tag(ItemTags.BOW_ENCHANTABLE).add(ModItems.MAX_SPEED_BOW.get());
-        tag(ItemTags.DURABILITY_ENCHANTABLE).add(ModItems.MAX_SPEED_BOW.get(), ModItems.QUAKE_HAMMER.get());
+        tag(ItemTags.DURABILITY_ENCHANTABLE).add(ModItems.MAX_SPEED_BOW.get());
         tag(ModItemTags.GLIDER_FUEL).add(ModBlocks.RED_GEM_BLOCK.get().asItem(), ModBlocks.RED_GEM_LAMP.get().asItem());
 
         tag(ItemTags.SWORDS).add(ModItems.JADE_SWORD.get(), ModItems.ROLLED_NEWSPAPER.get(), ModItems.WASP_SWORD.get(),
@@ -113,18 +117,7 @@ public class ModItemTagsData extends ItemTagsProvider {
                 ModItems.EXOSKELETON_BOOTS.get(), ModItems.REIN_EXOSKELETON_BOOTS.get(), ModItems.RHINO_EXOSKELETON_BOOTS.get(),
                 ModItems.JUMP_BOOTS.get(), ModItems.WATER_STRIDERS.get());
 
-        tag(Tags.Items.FOODS).add(
-                ModItems.TURNIP.get(), ModItems.CABBAGE_SEEDS.get(), ModItems.MANDRAKE_ROOT.get(), ModItems.PRICKLY_PEAR_RAW.get(),
-                ModItems.JADE_BERRIES.get(), ModItems.BEETLE_LARVA_RAW.get(), ModItems.BEETLE_LARVA_COOKED.get(), ModItems.GRASSHOPPER_LEG_RAW.get(),
-                ModItems.GRASSHOPPER_LEG_COOKED.get(), ModItems.TARANTULA_LEG_RAW.get(), ModItems.TARANTULA_LEG_COOKED.get(), ModItems.BAMBOO_SOUP.get(),
-                ModItems.MELONADE.get(), ModItems.MELONADE_SPARKLY.get(), ModItems.LARVAE_ON_STICK.get(), ModItems.HONEY_SANDWICH.get(),
-                ModItems.DARK_FRUIT.get(), ModItems.TITAN_CHOP_RAW.get(), ModItems.TITAN_CHOP_COOKED.get(), ModItems.SWAMP_BERRIES.get(),
-                ModItems.CABBAGE.get(), ModItems.TITAN_STEW_COOKED.get(), ModItems.PRICKLY_PEAR_COOKED.get(), ModItems.DARK_FRUIT_PIE.get(),
-                ModItems.GREEN_TEA_GRASSHOPPER.get(), ModItems.MONEY_HONEY.get(), ModItems.NOTHING_IN_THE_MIDDLE.get(), ModItems.GREEN_GIANT.get(),
-                ModItems.SEEDY_GOODNESS.get(), ModItems.GIVIN_ME_THE_BLUES.get(), ModItems.HOT_HOT_BABY.get(), ModItems.DONT_MEDDLE_WITH_THE_NETTLE.get(),
-                ModItems.LIQUID_GOLD.get(), ModItems.BRYUFS_BREW.get(), ModItems.LIFE_BLOOD.get(), ModItems.HEART_BERRIES.get(),
-                ModItems.STAG_HEART_RAW.get(), ModItems.STAG_HEART_COOKED.get());
-        tag(Tags.Items.SEEDS).add(ModItems.DARK_FRUIT_SEEDS.get(), ModItems.CABBAGE_SEEDS.get());
+        addFoodTags();
 
         // MARK: Composter inputs
         tag(ModItemTags.COMPOSTABLE).addTags(
@@ -145,7 +138,6 @@ public class ModItemTagsData extends ItemTagsProvider {
                         ItemTags.WOODEN_SLABS,
                         ItemTags.WOODEN_STAIRS,
                         ItemTags.WOODEN_TRAPDOORS,
-                        ItemTags.WOODEN_STAIRS,
                         ItemTags.PLANKS,
                         ItemTags.SAPLINGS
                 )
@@ -247,23 +239,36 @@ public class ModItemTagsData extends ItemTagsProvider {
                 .add(ModItems.REINFORCED_PLATE_EXO.get());
         tag(ModItemTags.TITAN_BEETLE_FOOD)
                 .add(ModItems.TURNIP.get());
-        tag(ModItemTags.TITAN_BEETLE_CHESTS)
+        var titanBeetleChests = tag(ModItemTags.TITAN_BEETLE_CHESTS)
                 .addTag(ItemTags.COPPER_CHESTS)
                 .add(Blocks.CHEST.asItem())
-                .add(ModBlocks.CHEST_ASPER.asItem())
-                .add(ModBlocks.CHEST_BAMBOO.asItem())
-                .add(ModBlocks.CHEST_BAOBAB.asItem())
-                .add(ModBlocks.CHEST_BALSAM.asItem())
-                .add(ModBlocks.CHEST_CYPRESS.asItem())
-                .add(ModBlocks.CHEST_EUCALYPTUS.asItem())
-                .add(ModBlocks.CHEST_MAHOGANY.asItem())
-                .add(ModBlocks.CHEST_MARSHWOOD.asItem())
-                .add(ModBlocks.CHEST_MOSSBARK.asItem())
-                .add(ModBlocks.CHEST_PETRIFIED.asItem())
-                .add(ModBlocks.CHEST_ROTTEN.asItem())
-                .add(ModBlocks.CHEST_SCORCHED.asItem())
-                .add(ModBlocks.CHEST_VARNISHED.asItem())
-                .add(ModBlocks.CHEST_WHITE.asItem());
+                .add(ModBlocks.CHEST_PETRIFIED.asItem());
+        ModBlockTagsData.WOODEN_CHESTS.forEach(chest -> titanBeetleChests.add(chest.asItem()));
+    }
+
+    private void addFoodTags() {
+        tag(Tags.Items.FOODS_VEGETABLE).add(ModItems.TURNIP.get(), ModItems.CABBAGE.get(), ModItems.MANDRAKE_ROOT.get());
+        tag(Tags.Items.FOODS_BERRY).add(ModItems.JADE_BERRIES.get(), ModItems.SWAMP_BERRIES.get(), ModItems.HEART_BERRIES.get());
+        tag(Tags.Items.FOODS_FRUIT).add(ModItems.DARK_FRUIT.get(), ModItems.PRICKLY_PEAR_RAW.get(), ModItems.PRICKLY_PEAR_COOKED.get());
+        tag(Tags.Items.FOODS_RAW_MEAT).add(ModItems.BEETLE_LARVA_RAW.get(), ModItems.GRASSHOPPER_LEG_RAW.get(),
+                ModItems.TARANTULA_LEG_RAW.get(), ModItems.TITAN_CHOP_RAW.get(), ModItems.STAG_HEART_RAW.get());
+        tag(Tags.Items.FOODS_COOKED_MEAT).add(ModItems.BEETLE_LARVA_COOKED.get(), ModItems.GRASSHOPPER_LEG_COOKED.get(),
+                ModItems.TARANTULA_LEG_COOKED.get(), ModItems.TITAN_CHOP_COOKED.get(), ModItems.STAG_HEART_COOKED.get(),
+                ModItems.LARVAE_ON_STICK.get());
+        tag(Tags.Items.FOODS_SOUP).add(ModItems.BAMBOO_SOUP.get(), ModItems.TITAN_STEW_COOKED.get());
+        tag(Tags.Items.FOODS_PIE).add(ModItems.DARK_FRUIT_PIE.get());
+        tag(Tags.Items.FOODS_EDIBLE_WHEN_PLACED).add(ModBlocks.HONEY_TREAT.asItem());
+        var smoothies = new Item[]{
+                ModItems.MELONADE.get(), ModItems.MELONADE_SPARKLY.get(),
+                ModItems.GREEN_TEA_GRASSHOPPER.get(), ModItems.MONEY_HONEY.get(), ModItems.NOTHING_IN_THE_MIDDLE.get(), ModItems.GREEN_GIANT.get(),
+                ModItems.SEEDY_GOODNESS.get(), ModItems.GIVIN_ME_THE_BLUES.get(), ModItems.HOT_HOT_BABY.get(), ModItems.DONT_MEDDLE_WITH_THE_NETTLE.get(),
+                ModItems.LIQUID_GOLD.get(), ModItems.BRYUFS_BREW.get()
+        };
+        tag(Tags.Items.DRINKS).add(smoothies);
+        tag(Tags.Items.DRINKS_MAGIC).add(ModItems.ANTI_VENOM_BOTTLE.get(), ModItems.ANTI_VENOM_BUCKET.get());
+        tag(Tags.Items.FOODS).add(smoothies).add(ModItems.CABBAGE_SEEDS.get(), ModItems.HONEY_SANDWICH.get(), ModItems.LIFE_BLOOD.get());
+        tag(Tags.Items.CROPS).add(ModItems.TURNIP.get(), ModItems.CABBAGE.get(), ModItems.MANDRAKE_ROOT.get());
+        tag(Tags.Items.SEEDS).add(ModItems.DARK_FRUIT_SEEDS.get(), ModItems.CABBAGE_SEEDS.get());
     }
 
     private void addOreMaterialTags() {
@@ -289,9 +294,10 @@ public class ModItemTagsData extends ItemTagsProvider {
         tag(ModItemTags.ORES_PETRIFIED_WOOD).add(ModBlocks.ORE_PETRIFIED_WOOD.asItem());
         tag(ModItemTags.ORES_FOSSIL).add(ModBlocks.ORE_FOSSIL.asItem());
         tag(ModItemTags.ORES_GNEISS).add(ModBlocks.ORE_GNEISS.asItem());
+        tag(ModItemTags.ORES_TEMPLE).add(ModBlocks.ORE_TEMPLE.asItem());
         tag(Tags.Items.ORES).addTags(ModItemTags.ORES_ALUMINUM, ModItemTags.ORES_LEAD, ModItemTags.ORES_SILVER,
                 ModItemTags.ORES_TIN, ModItemTags.ORES_JADE, ModItemTags.ORES_PETRIFIED_WOOD,
-                ModItemTags.ORES_FOSSIL, ModItemTags.ORES_GNEISS);
+                ModItemTags.ORES_FOSSIL, ModItemTags.ORES_GNEISS, ModItemTags.ORES_TEMPLE);
     }
 
     private void addBasicMaterialTags() {
@@ -314,21 +320,24 @@ public class ModItemTagsData extends ItemTagsProvider {
     }
 
     private void addWoodMaterialTags() {
-        ModBlockFamilies.getWoodFamilies().forEach(family -> family.getVariants().forEach((variant, block) -> {
-            var materialTag = switch (variant) {
-                case SLAB -> ItemTags.WOODEN_SLABS;
-                case STAIRS -> ItemTags.WOODEN_STAIRS;
-                case DOOR -> ItemTags.WOODEN_DOORS;
-                case FENCE -> ItemTags.WOODEN_FENCES;
-                case FENCE_GATE -> ItemTags.FENCE_GATES;
-                case BUTTON -> ItemTags.WOODEN_BUTTONS;
-                case PRESSURE_PLATE -> ItemTags.WOODEN_PRESSURE_PLATES;
-                case TRAPDOOR -> ItemTags.WOODEN_TRAPDOORS;
-                case SIGN -> ItemTags.SIGNS;
-                default -> null;
-            };
-            if (materialTag != null) tag(materialTag).add(block.asItem());
-        }));
+        ModBlockFamilies.getWoodFamilies().forEach(family -> {
+            tag(ItemTags.PLANKS).add(family.getBaseBlock().asItem());
+            family.getVariants().forEach((variant, block) -> {
+                var materialTag = switch (variant) {
+                    case SLAB -> ItemTags.WOODEN_SLABS;
+                    case STAIRS -> ItemTags.WOODEN_STAIRS;
+                    case DOOR -> ItemTags.WOODEN_DOORS;
+                    case FENCE -> ItemTags.WOODEN_FENCES;
+                    case FENCE_GATE -> ItemTags.FENCE_GATES;
+                    case BUTTON -> ItemTags.WOODEN_BUTTONS;
+                    case PRESSURE_PLATE -> ItemTags.WOODEN_PRESSURE_PLATES;
+                    case TRAPDOOR -> ItemTags.WOODEN_TRAPDOORS;
+                    case SIGN -> ItemTags.SIGNS;
+                    default -> null;
+                };
+                if (materialTag != null) tag(materialTag).add(block.asItem());
+            });
+        });
         tag(ItemTags.SAPLINGS).add(
                 ModBlocks.SAPLING_ASPER.asItem(), ModBlocks.SAPLING_BAOBAB.asItem(), ModBlocks.SAPLING_BAMBOO.asItem(),
                 ModBlocks.SAPLING_BALSAM.asItem(), ModBlocks.SAPLING_CYPRESS.asItem(), ModBlocks.SAPLING_EUCALYPTUS.asItem(),

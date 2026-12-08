@@ -619,6 +619,7 @@ public class ModTabs {
                         output.accept(ModItems.TARANTULA_MINI_BOSS_SPAWN_EGG);
                         output.accept(ModItems.TARANTULA_BABY_SPAWN_EGG);
                         output.accept(ModItems.POND_SKATER_SPAWN_EGG);
+                        output.accept(ModItems.LEECH_SPAWN_EGG);
                         output.accept(ModItems.BLOOD_SNAIL_SPAWN_EGG);
                         output.accept(ModItems.BOG_MAW_SPAWN_EGG);
                         output.accept(ModItems.MAGMA_CRAWLER_SPAWN_EGG);

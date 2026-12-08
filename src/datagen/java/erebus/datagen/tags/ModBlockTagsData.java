@@ -8,28 +8,70 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class ModBlockTagsData extends BlockTagsProvider {
+
+    static final List<DeferredBlock<Block>> WOODEN_CHESTS = List.of(
+            ModBlocks.CHEST_ASPER, ModBlocks.CHEST_BAMBOO, ModBlocks.CHEST_BAOBAB, ModBlocks.CHEST_BALSAM,
+            ModBlocks.CHEST_CYPRESS, ModBlocks.CHEST_EUCALYPTUS, ModBlocks.CHEST_MAHOGANY, ModBlocks.CHEST_MARSHWOOD,
+            ModBlocks.CHEST_MOSSBARK, ModBlocks.CHEST_ROTTEN, ModBlocks.CHEST_SCORCHED, ModBlocks.CHEST_VARNISHED,
+            ModBlocks.CHEST_WHITE);
+    static final List<DeferredBlock<Block>> SMALL_FLOWERS = List.of(
+            ModBlocks.FLOWER_BLACK, ModBlocks.FLOWER_RED, ModBlocks.FLOWER_BROWN, ModBlocks.FLOWER_BLUE,
+            ModBlocks.FLOWER_PURPLE, ModBlocks.FLOWER_CYAN, ModBlocks.FLOWER_LIGHT_GRAY, ModBlocks.FLOWER_GRAY,
+            ModBlocks.FLOWER_PINK, ModBlocks.FLOWER_YELLOW, ModBlocks.FLOWER_LIGHT_BLUE, ModBlocks.FLOWER_MAGENTA,
+            ModBlocks.FLOWER_ORANGE, ModBlocks.FLOWER_WHITE, ModBlocks.FLOWER_RAINBOW);
+    static final List<DeferredBlock<Block>> TALL_FLOWERS = List.of(
+            ModBlocks.WEEPING_BLUEBELL, ModBlocks.SUNDEW, ModBlocks.DROUGHTED_SHRUB, ModBlocks.TALL_BLOOM);
 
     public ModBlockTagsData(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
         super(output, lookupProvider, Erebus.MODID);
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     protected void addTags(HolderLookup.@NotNull Provider provider) {
         addWoodMaterialTags();
         addStoneBuildingTags();
+        tag(BlockTags.CROPS).add(ModBlocks.CROP_TURNIP.get(), ModBlocks.CROP_CABBAGE.get(), ModBlocks.CROP_MANDRAKE.get());
+        tag(BlockTags.MUD).add(ModBlocks.MUD.get());
+        tag(Tags.Blocks.GRAVELS).add(ModBlocks.UMBERGRAVEL.get());
+        tag(Tags.Blocks.COBBLESTONES_MOSSY).add(ModBlocks.UMBERCOBBLE_MOSSY.get());
+        SMALL_FLOWERS.forEach(block -> tag(BlockTags.SMALL_FLOWERS).add(block.get()));
+        TALL_FLOWERS.forEach(block -> {
+            tag(BlockTags.FLOWERS).add(block.get());
+            tag(Tags.Blocks.FLOWERS_TALL).add(block.get());
+        });
+        WOODEN_CHESTS.forEach(chest -> {
+            tag(Tags.Blocks.CHESTS_WOODEN).add(chest.get());
+            tag(BlockTags.MINEABLE_WITH_AXE).add(chest.get());
+        });
+        tag(Tags.Blocks.CHESTS).add(ModBlocks.CHEST_PETRIFIED.get());
+        tag(ModBlockTags.BEETLE_LARVA_FOOD)
+                .addTags(BlockTags.PLANKS, BlockTags.WOODEN_STAIRS, BlockTags.WOODEN_SLABS, BlockTags.WOODEN_FENCES,
+                        BlockTags.FENCE_GATES, BlockTags.WOODEN_DOORS, BlockTags.WOODEN_TRAPDOORS,
+                        BlockTags.WOODEN_BUTTONS, BlockTags.WOODEN_PRESSURE_PLATES, BlockTags.WOODEN_SHELVES,
+                        Tags.Blocks.CHESTS_WOODEN, Tags.Blocks.BARRELS_WOODEN)
+                .add(Blocks.CRAFTING_TABLE, Blocks.BOOKSHELF, Blocks.CHISELED_BOOKSHELF, Blocks.LADDER,
+                        ModBlocks.ADVENTURERS_ARMCHAIR.get(), ModBlocks.BAMBOO_CRATE.get(), ModBlocks.BAMBOO_BRIDGE.get(),
+                        ModBlocks.BAMBOO_LADDER.get());
         tag(Tags.Blocks.GLASS_BLOCKS).add(ModBlocks.AMBER_GLASS.get());
         tag(ModBlockTags.STORAGE_BLOCKS_JADE).add(ModBlocks.JADE_BLOCK.get());
         tag(Tags.Blocks.STORAGE_BLOCKS).addTag(ModBlockTags.STORAGE_BLOCKS_JADE);
         tag(BlockTags.DOORS).add(ModBlocks.DOOR_PETRIFIED.get(), ModBlocks.AMBER_DOOR.get());
         tag(BlockTags.STONE_BUTTONS).add(ModBlocks.UMBERSTONE_BUTTON.get());
-        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.DOOR_PETRIFIED.get(), ModBlocks.PETRIFIED_CRAFTING_TABLE.get());
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.DOOR_PETRIFIED.get(), ModBlocks.PETRIFIED_CRAFTING_TABLE.get(),
+                ModBlocks.PLANKS_PETRIFIED.get(), ModBlocks.CHEST_PETRIFIED.get(), ModBlocks.AMBER_DOOR.get(),
+                ModBlocks.UMBERSTONE_BUTTON.get(), ModBlocks.BLOCK_OF_BONES.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.ALTAR_BASE.get(), ModBlocks.ALTAR_HEALING.get(),
                 ModBlocks.ALTAR_REPAIR.get(), ModBlocks.ALTAR_EXPERIENCE.get(), ModBlocks.ALTAR_LIGHTNING.get(), ModBlocks.OFFERING_ALTAR.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.VELOCITY_BLOCK.get(), ModBlocks.VELOCITY_BLOCK_LIGHTNING_SPEED.get(),
@@ -46,13 +88,6 @@ public class ModBlockTagsData extends BlockTagsProvider {
                 ModBlocks.PETRIFIED_WOOD_ROCK_5.get(), ModBlocks.PETRIFIED_WOOD_ROCK_6.get(),
                 ModBlocks.PETRIFIED_BARK_RED.get(), ModBlocks.PETRIFIED_BARK_BROWN.get(), ModBlocks.PETRIFIED_LOG_INNER.get(),
                 ModBlocks.VOLCANIC_ROCK.get(), ModBlocks.MIR_BRICKS.get(), ModBlocks.MUD_BRICKS.get(), ModBlocks.REIN_EXO.get(), ModBlocks.JADE_BLOCK.get(), ModBlocks.BLENDER.get());
-        tag(BlockTags.PLANKS).add(
-                ModBlocks.PLANKS_ASPER.get(), ModBlocks.PLANKS_BALSAM.get(), ModBlocks.PLANKS_BAMBOO.get(),
-                ModBlocks.PLANKS_BAOBAB.get(), ModBlocks.PLANKS_CYPRESS.get(), ModBlocks.PLANKS_EUCALYPTUS.get(),
-                ModBlocks.PLANKS_MAHOGANY.get(), ModBlocks.PLANKS_MARSHWOOD.get(), ModBlocks.PLANKS_MOSSBARK.get(),
-                ModBlocks.PLANKS_ROTTEN.get(), ModBlocks.PLANKS_SCORCHED.get(), ModBlocks.PLANKS_VARNISHED.get(),
-                ModBlocks.PLANKS_WHITE.get());
-
         tag(ModBlockTags.DUNGEON_GUARDIAN_IMMUNE).add(
                 ModBlocks.GNEISS.get(), ModBlocks.GNEISS_CARVED.get(), ModBlocks.GNEISS_RELIEF.get(),
                 ModBlocks.GNEISS_BRICKS.get(), ModBlocks.GNEISS_SMOOTH.get(), ModBlocks.GNEISS_TILES.get(), ModBlocks.GNEISS_TILES_CRACKED.get());
@@ -62,26 +97,8 @@ public class ModBlockTagsData extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.GNEISS_VENT.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.TEMPLE_BRICK.get(), ModBlocks.TEMPLE_PILLAR.get(), ModBlocks.TEMPLE_TILE.get());
         // MARK: Paxel
-        //noinspection unchecked
         tag(ModBlockTags.MINEABLE_WITH_PAXEL)
                 .addTags(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.MINEABLE_WITH_AXE, BlockTags.MINEABLE_WITH_SHOVEL);
-
-        // MARK: Walls
-        tag(BlockTags.WALLS)
-                .add(
-                        ModBlocks.WALL_UMBERSTONE.get(),
-                        ModBlocks.WALL_UMBERCOBBLE.get(),
-                        ModBlocks.WALL_UMBERCOBBLE_MOSSY.get(),
-                        ModBlocks.WALL_UMBERCOBBLE_WEBBED.get(),
-                        ModBlocks.WALL_UMBERSTONE_BRICKS.get(),
-                        ModBlocks.WALL_UMBERTILE_SMOOTH.get(),
-                        ModBlocks.WALL_UMBERTILE_SMOOTH_SMALL.get(),
-                        ModBlocks.WALL_UMBERPAVER.get(),
-                        ModBlocks.WALL_UMBERPAVER_MOSSY.get(),
-                        ModBlocks.WALL_UMBERPAVER_WEBBED.get(),
-                        ModBlocks.WALL_AMBER.get(),
-                        ModBlocks.WALL_AMBER_BRICKS.get()
-                );
 
         // MARK: Stone
         tag(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -89,7 +106,7 @@ public class ModBlockTagsData extends BlockTagsProvider {
                 .add(ModBlocks.ANTLION_SPAWNER.get(), ModBlocks.MAGMA_CRAWLER_SPAWNER.get(), ModBlocks.DRAGON_FLY_SPAWNER.get())
                 .add(ModBlocks.DUNG_SPAWNER_FLY.get(), ModBlocks.DUNG_SPAWNER_BOT_FLY.get())
                 .add(ModBlocks.ZOMBIE_ANT_SPAWNER.get(), ModBlocks.ZOMBIE_ANT_SOLDIER_SPAWNER.get())
-                .add(ModBlocks.LOCUST_SPAWNER.get(), ModBlocks.WASP_SPAWNER.get(), ModBlocks.WASP_NEST.get(), ModBlocks.STAIRS_WASP_NEST.get(), ModBlocks.ANTLION_EGG.get(), ModBlocks.TARANTULA_EGG.get())
+                .add(ModBlocks.LOCUST_SPAWNER.get(), ModBlocks.WASP_SPAWNER.get(), ModBlocks.WASP_NEST.get(), ModBlocks.ANTLION_EGG.get(), ModBlocks.TARANTULA_EGG.get())
                 .add(
                         ModBlocks.UMBERSTONE.get(), ModBlocks.UMBERSTONE_BRICKS.get(), ModBlocks.UMBERCOBBLE.get(),
                         ModBlocks.UMBERCOBBLE_MOSSY.get(), ModBlocks.UMBERCOBBLE_WEBBED.get(), ModBlocks.UMBERTILE_SMOOTH.get(),
@@ -103,7 +120,8 @@ public class ModBlockTagsData extends BlockTagsProvider {
                 );
 
         tag(BlockTags.MINEABLE_WITH_SHOVEL)
-                .add(ModBlocks.QUICK_SAND.get(), ModBlocks.GHOST_SAND.get(), ModBlocks.DUNG.get(), ModBlocks.UMBERGRAVEL.get(), ModBlocks.DUST.get());
+                .add(ModBlocks.QUICK_SAND.get(), ModBlocks.GHOST_SAND.get(), ModBlocks.DUNG.get(), ModBlocks.UMBERGRAVEL.get(),
+                        ModBlocks.MUD.get(), ModBlocks.SWAMP_VENT.get(), ModBlocks.DUST.get(), ModBlocks.DUST_LAYER.get());
 
         tag(BlockTags.MINEABLE_WITH_AXE)
                 .add(ModBlocks.GIANT_LILY_PAD.get())
@@ -114,9 +132,7 @@ public class ModBlockTagsData extends BlockTagsProvider {
                         ModBlocks.SARCASTIC_CZECH_MUSHROOM_BLOCK.get(), ModBlocks.SARCASTIC_CZECH_MUSHROOM_STEM.get())
                 .add(
                         ModBlocks.LOG_ASPER.get(), ModBlocks.LOG_BALSAM.get(), ModBlocks.LOG_BALSAM_RESINLESS.get(), ModBlocks.LOG_BAOBAB.get(), ModBlocks.LOG_CYPRESS.get(), ModBlocks.LOG_EUCALYPTUS.get(), ModBlocks.LOG_MAHOGANY.get(), ModBlocks.LOG_MARSHWOOD.get(), ModBlocks.LOG_MOSSBARK.get(), ModBlocks.LOG_ROTTEN.get(), ModBlocks.LOG_SCORCHED.get(),
-                        ModBlocks.LOG_HOLLOW.get(),
-                        ModBlocks.PLANKS_ASPER.get(), ModBlocks.PLANKS_BAMBOO.get(), ModBlocks.PLANKS_BAOBAB.get(), ModBlocks.PLANKS_BALSAM.get(), ModBlocks.PLANKS_CYPRESS.get(), ModBlocks.PLANKS_EUCALYPTUS.get(), ModBlocks.PLANKS_MAHOGANY.get(), ModBlocks.PLANKS_MARSHWOOD.get(), ModBlocks.PLANKS_MOSSBARK.get(), ModBlocks.PLANKS_ROTTEN.get(), ModBlocks.PLANKS_SCORCHED.get(),
-                        ModBlocks.PLANKS_VARNISHED.get(), ModBlocks.PLANKS_WHITE.get()
+                        ModBlocks.LOG_HOLLOW.get(), ModBlocks.COLOSSAL_BAMBOO.get()
                 );
 
         tag(BlockTags.NEEDS_STONE_TOOL)
@@ -126,6 +142,7 @@ public class ModBlockTagsData extends BlockTagsProvider {
                         ModBlocks.ORE_GOLD.get(), ModBlocks.ORE_DIAMOND.get(), ModBlocks.ORE_EMERALD.get(), ModBlocks.ORE_SILVER.get(), ModBlocks.ORE_JADE.get(), ModBlocks.ORE_ENCRUSTED_DIAMOND.get(),
                         ModBlocks.QUICK_SAND.get()
                 );
+        tag(ModBlockTags.INCORRECT_FOR_JADE_TOOL).addTag(BlockTags.INCORRECT_FOR_IRON_TOOL);
 
 
         // MARK: Ores
@@ -140,7 +157,8 @@ public class ModBlockTagsData extends BlockTagsProvider {
         tag(ModBlockTags.ORES_GNEISS).add(ModBlocks.ORE_GNEISS.get());
         tag(Tags.Blocks.ORES).addTags(ModBlockTags.ORES_ALUMINUM, ModBlockTags.ORES_LEAD, ModBlockTags.ORES_SILVER,
                 ModBlockTags.ORES_TIN, ModBlockTags.ORES_JADE, ModBlockTags.ORES_PETRIFIED_WOOD,
-                ModBlockTags.ORES_FOSSIL, ModBlockTags.ORES_GNEISS);
+                ModBlockTags.ORES_FOSSIL, ModBlockTags.ORES_GNEISS, ModBlockTags.ORES_TEMPLE);
+        tag(ModBlockTags.ORES_TEMPLE).add(ModBlocks.ORE_TEMPLE.get());
         tag(BlockTags.COAL_ORES).add(ModBlocks.ORE_COAL.get());
         tag(BlockTags.IRON_ORES).add(ModBlocks.ORE_IRON.get());
         tag(BlockTags.GOLD_ORES).add(ModBlocks.ORE_GOLD.get());
@@ -169,51 +187,6 @@ public class ModBlockTagsData extends BlockTagsProvider {
                         ModBlocks.RED_CANDLE_HONEY_TREAT.get(),
                         ModBlocks.BLACK_CANDLE_HONEY_TREAT.get()
                 );
-
-        tag(BlockTags.FENCES)
-                .add(ModBlocks.FENCE_ASPER.get())
-                .add(ModBlocks.FENCE_BAMBOO.get())
-                .add(ModBlocks.FENCE_BAOBAB.get())
-                .add(ModBlocks.FENCE_BALSAM.get())
-                .add(ModBlocks.FENCE_CYPRESS.get())
-                .add(ModBlocks.FENCE_EUCALYPTUS.get())
-                .add(ModBlocks.FENCE_MAHOGANY.get())
-                .add(ModBlocks.FENCE_MARSHWOOD.get())
-                .add(ModBlocks.FENCE_MOSSBARK.get())
-                .add(ModBlocks.FENCE_ROTTEN.get())
-                .add(ModBlocks.FENCE_SCORCHED.get())
-                .add(ModBlocks.FENCE_VARNISHED.get())
-                .add(ModBlocks.FENCE_WHITE.get());
-
-        tag(BlockTags.WOODEN_FENCES)
-                .add(ModBlocks.FENCE_ASPER.get())
-                .add(ModBlocks.FENCE_BAMBOO.get())
-                .add(ModBlocks.FENCE_BAOBAB.get())
-                .add(ModBlocks.FENCE_BALSAM.get())
-                .add(ModBlocks.FENCE_CYPRESS.get())
-                .add(ModBlocks.FENCE_EUCALYPTUS.get())
-                .add(ModBlocks.FENCE_MAHOGANY.get())
-                .add(ModBlocks.FENCE_MARSHWOOD.get())
-                .add(ModBlocks.FENCE_MOSSBARK.get())
-                .add(ModBlocks.FENCE_ROTTEN.get())
-                .add(ModBlocks.FENCE_SCORCHED.get())
-                .add(ModBlocks.FENCE_VARNISHED.get())
-                .add(ModBlocks.FENCE_WHITE.get());
-
-        tag(BlockTags.FENCE_GATES)
-                .add(ModBlocks.FENCE_GATE_ASPER.get())
-                .add(ModBlocks.FENCE_GATE_BAMBOO.get())
-                .add(ModBlocks.FENCE_GATE_BAOBAB.get())
-                .add(ModBlocks.FENCE_GATE_BALSAM.get())
-                .add(ModBlocks.FENCE_GATE_CYPRESS.get())
-                .add(ModBlocks.FENCE_GATE_EUCALYPTUS.get())
-                .add(ModBlocks.FENCE_GATE_MAHOGANY.get())
-                .add(ModBlocks.FENCE_GATE_MARSHWOOD.get())
-                .add(ModBlocks.FENCE_GATE_MOSSBARK.get())
-                .add(ModBlocks.FENCE_GATE_ROTTEN.get())
-                .add(ModBlocks.FENCE_GATE_SCORCHED.get())
-                .add(ModBlocks.FENCE_GATE_VARNISHED.get())
-                .add(ModBlocks.FENCE_GATE_WHITE.get());
 
         for (var block : new Block[]{
                 ModBlocks.UMBERCOBBLE.get(), ModBlocks.PETRIFIED_WOOD_ROCK.get(), ModBlocks.PETRIFIED_WOOD_ROCK_2.get(),
@@ -287,9 +260,10 @@ public class ModBlockTagsData extends BlockTagsProvider {
 
     private void addWoodMaterialTags() {
         ModBlockFamilies.getWoodFamilies().forEach(family -> {
+            tag(BlockTags.PLANKS).add(family.getBaseBlock());
             tag(BlockTags.MINEABLE_WITH_AXE).add(family.getBaseBlock());
-            family.getVariants().forEach((variant, block) -> {
-                var materialTag = switch (variant) {
+            family.getVariants().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(variant -> {
+                var materialTag = switch (variant.getKey()) {
                     case SLAB -> BlockTags.WOODEN_SLABS;
                     case STAIRS -> BlockTags.WOODEN_STAIRS;
                     case DOOR -> BlockTags.WOODEN_DOORS;
@@ -303,8 +277,8 @@ public class ModBlockTagsData extends BlockTagsProvider {
                     default -> null;
                 };
                 if (materialTag != null) {
-                    tag(materialTag).add(block);
-                    tag(BlockTags.MINEABLE_WITH_AXE).add(block);
+                    tag(materialTag).add(variant.getValue());
+                    tag(BlockTags.MINEABLE_WITH_AXE).add(variant.getValue());
                 }
             });
         });
@@ -317,8 +291,8 @@ public class ModBlockTagsData extends BlockTagsProvider {
     private void addStoneBuildingTags() {
         var wooden = ModBlockFamilies.getWoodFamilies().toList();
         ModBlockFamilies.getAllFamilies().filter(family -> !wooden.contains(family)).forEach(family ->
-                family.getVariants().forEach((variant, block) -> {
-                    var shapeTag = switch (variant) {
+                family.getVariants().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(variant -> {
+                    var shapeTag = switch (variant.getKey()) {
                         case SLAB -> BlockTags.SLABS;
                         case STAIRS -> BlockTags.STAIRS;
                         case WALL -> BlockTags.WALLS;
@@ -326,8 +300,8 @@ public class ModBlockTagsData extends BlockTagsProvider {
                         default -> null;
                     };
                     if (shapeTag != null) {
-                        tag(shapeTag).add(block);
-                        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(block);
+                        tag(shapeTag).add(variant.getValue());
+                        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(variant.getValue());
                     }
                 }));
     }

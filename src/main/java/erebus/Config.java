@@ -13,9 +13,6 @@ import java.util.stream.Collectors;
 @EventBusSubscriber(modid = Erebus.MODID)
 public class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
-    private static final ModConfigSpec.BooleanValue GENERATE_COPPER_ORE = BUILDER
-            .comment("Generate Erebus copper ore in new chunks. Enabled by default.")
-            .define("generateCopperOre", true);
     private static final ModConfigSpec.BooleanValue GENERATE_TIN_ORE = BUILDER
             .comment("Generate Erebus tin ore in new chunks. Disabled by default.")
             .define("generateTinOre", false);
@@ -58,13 +55,18 @@ public class Config {
     private static final ModConfigSpec.BooleanValue BOMBARDIER_BLOCK_DESTROY = BUILDER
             .comment("Allow Bombardier Beetles to clear obstructing blocks with explosions. Also respects mob griefing.")
             .define("bombardierBlockDestroy", true);
+    private static final ModConfigSpec.BooleanValue GRAVE_MARKER = BUILDER
+            .comment("Save death drops in a Block o' Bones and give the player a Death Compass.")
+            .define("graveMarker", true);
+    private static final ModConfigSpec.IntValue BEETLE_LARVA_EATING = BUILDER
+            .comment("Blocks beetle larvae can eat. 0: wood except logs and block entities. 1: wood except logs, including wooden block entities. 2: any breakable block except protected wood. All modes respect mob griefing.")
+            .defineInRange("beetleLarvaEating", 0, 0, 2);
     private static final ModConfigSpec.ConfigValue<List<? extends String>> ANIMATION_BLACKLIST = BUILDER
             .comment("Block IDs ignored by the Wand of Animation. An empty list disables this blacklist.")
             .defineListAllowEmpty("animationBlacklist", List.of("minecraft:obsidian"), () -> "minecraft:obsidian",
                     entry -> entry instanceof String name && Identifier.tryParse(name.trim()) != null);
 
     static final ModConfigSpec SPEC = BUILDER.build();
-    public static boolean generateCopperOre = true;
     public static boolean generateTinOre = false;
     public static boolean generateSilverOre = false;
     public static boolean generateLeadOre = false;
@@ -79,6 +81,8 @@ public class Config {
     public static boolean scorpionGrab = true;
     public static boolean dragonflyGrab = true;
     public static boolean bombardierBlockDestroy = true;
+    public static boolean graveMarker = true;
+    public static int beetleLarvaEating = 0;
     public static Set<Identifier> animationBlacklist = Set.of(Identifier.withDefaultNamespace("obsidian"));
 
     @SubscribeEvent
@@ -88,7 +92,8 @@ public class Config {
         scorpionGrab = SCORPION_GRAB.get();
         dragonflyGrab = DRAGONFLY_GRAB.get();
         bombardierBlockDestroy = BOMBARDIER_BLOCK_DESTROY.get();
-        generateCopperOre = GENERATE_COPPER_ORE.get();
+        graveMarker = GRAVE_MARKER.get();
+        beetleLarvaEating = BEETLE_LARVA_EATING.get();
         generateTinOre = GENERATE_TIN_ORE.get();
         generateSilverOre = GENERATE_SILVER_ORE.get();
         generateLeadOre = GENERATE_LEAD_ORE.get();

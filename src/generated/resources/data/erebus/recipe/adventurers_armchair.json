@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "  W",
+    "WWW",
+    "P P"
+  ],
+  "result": {
+    "id": "erebus:adventurers_armchair"
+  }
+}

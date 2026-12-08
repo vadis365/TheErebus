@@ -82,7 +82,6 @@ public class ModSounds {
     // MARK: World
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_EREBUS_DIMENSION = register("music_erebus_dimension");
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_BUG_IN_THE_SYSTEM = register("music/ambient_bug_in_the_system");
-    public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT_FEINT_SLEEPLESS = register("music/ambient_feint_sleepless");
 
     public static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Erebus.prefix(name)));

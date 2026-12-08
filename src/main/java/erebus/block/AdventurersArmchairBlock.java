@@ -25,6 +25,7 @@ import org.jspecify.annotations.NonNull;
 
 public final class AdventurersArmchairBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final MapCodec<AdventurersArmchairBlock> CODEC = simpleCodec(AdventurersArmchairBlock::new);
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 7, 16);
 
     public AdventurersArmchairBlock(Properties properties) {
         super(properties);
@@ -44,6 +45,11 @@ public final class AdventurersArmchairBlock extends HorizontalDirectionalBlock i
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected @NonNull VoxelShape getShape(@NonNull BlockState state, @NonNull BlockGetter level, @NonNull BlockPos pos, @NonNull CollisionContext context) {
+        return SHAPE;
     }
 
     @Override

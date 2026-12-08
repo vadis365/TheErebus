@@ -1,5 +1,6 @@
 package erebus.events;
 
+import erebus.Config;
 import erebus.Erebus;
 import erebus.block.BlockOfBonesBlock;
 import erebus.block.entity.BlockOfBonesBlockEntity;
@@ -28,7 +29,7 @@ public class LivingDropsEventHandler {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPlayerDrops(LivingDropsEvent event) {
-        if (!(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel level)
+        if (!Config.graveMarker || !(event.getEntity() instanceof Player player) || !(player.level() instanceof ServerLevel level)
                 || event.getDrops().isEmpty() || level.getGameRules().get(GameRules.KEEP_INVENTORY)) return;
         BlockPos death = player.blockPosition();
         // If no safe grave can be placed, retain the normal drops and point to the death location.
@@ -77,9 +78,11 @@ public class LivingDropsEventHandler {
         var data = player.getPersistentData();
         var target = data.read(GRAVE, GlobalPos.CODEC);
         if (target.isEmpty()) return;
-        var stack = DeathCompass.create(target.get(), data.getStringOr(DEATH_TIME, ""));
+        var deathTime = data.getStringOr(DEATH_TIME, "");
         data.remove(GRAVE);
         data.remove(DEATH_TIME);
+        if (!Config.graveMarker) return;
+        var stack = DeathCompass.create(target.get(), deathTime);
         if (!player.getInventory().add(stack)) player.drop(stack, false);
     }
 }

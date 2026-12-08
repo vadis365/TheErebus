@@ -279,7 +279,8 @@ public class ModBlockProperties {
             .sound(SoundType.STONE)
             .mapColor(DyeColor.GREEN);
     public static final Properties MUD = Properties.ofFullCopy(Blocks.MUD);
-    public static final Properties QUICK_SAND = Properties.of().strength(28F).sound(SoundType.SAND).mapColor(MapColor.SAND).noCollision();
+    public static final Properties QUICK_SAND = Properties.of().strength(28F).sound(SoundType.SAND).mapColor(MapColor.SAND)
+            .noCollision().requiresCorrectToolForDrops();
     public static final Properties GHOST_SAND = Properties.ofFullCopy(Blocks.SAND).strength(0.42F).noCollision().noOcclusion();
     public static final Properties SWAMP_VENT = Properties.ofFullCopy(Blocks.GRASS_BLOCK);
     public static final Properties GNEISS_VENT = Properties.of().mapColor(MapColor.STONE).strength(30, 3600000).requiresCorrectToolForDrops().sound(SoundType.STONE).randomTicks();

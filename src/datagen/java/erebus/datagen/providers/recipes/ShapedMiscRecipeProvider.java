@@ -138,6 +138,15 @@ public class ShapedMiscRecipeProvider extends ErebusRecipeProvider {
     }
 
     private void addBlockRecipes() {
+        shaped(MISC, ModBlocks.ADVENTURERS_ARMCHAIR)
+                .pattern("  W")
+                .pattern("WWW")
+                .pattern("P P")
+                .define('W', ItemTags.WOOL)
+                .define('P', ItemTags.PLANKS)
+                .unlockedBy("has_wool", has(ItemTags.WOOL))
+                .save(output);
+
         shaped(MISC, ModBlocks.GLOW_GEM_ACTIVE, 3)
                 .pattern("BBB").pattern("BGB").pattern("BBB")
                 .define('B', ModItems.BIO_LUMINESCENCE)

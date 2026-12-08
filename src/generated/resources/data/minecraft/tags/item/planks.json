@@ -2,8 +2,8 @@
   "values": [
     "erebus:planks_asper",
     "erebus:planks_balsam",
-    "erebus:planks_bamboo",
     "erebus:planks_baobab",
+    "erebus:planks_bamboo",
     "erebus:planks_cypress",
     "erebus:planks_eucalyptus",
     "erebus:planks_mahogany",
@@ -11,7 +11,7 @@
     "erebus:planks_mossbark",
     "erebus:planks_rotten",
     "erebus:planks_scorched",
-    "erebus:planks_varnished",
-    "erebus:planks_white"
+    "erebus:planks_white",
+    "erebus:planks_varnished"
   ]
 }

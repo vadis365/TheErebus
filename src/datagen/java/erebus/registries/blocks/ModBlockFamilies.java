@@ -1,17 +1,17 @@
 package erebus.registries.blocks;
 
-import com.google.common.collect.Maps;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.world.level.block.Block;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 public class ModBlockFamilies {
 
-    private static final Map<Block, BlockFamily> MAP = Maps.newHashMap();
+    private static final Map<Block, BlockFamily> MAP = new LinkedHashMap<>();
     public static final BlockFamily UMBERSTONE = register(familyBuilder(ModBlocks.UMBERSTONE)
             .slab(ModBlocks.SLAB_UMBERSTONE.get())
             .stairs(ModBlocks.STAIRS_UMBERSTONE.get())

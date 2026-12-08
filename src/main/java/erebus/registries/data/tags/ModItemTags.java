@@ -14,6 +14,7 @@ public class ModItemTags {
     public static final TagKey<Item> ORES_PETRIFIED_WOOD = common("ores/petrified_wood");
     public static final TagKey<Item> ORES_FOSSIL = common("ores/fossil");
     public static final TagKey<Item> ORES_GNEISS = common("ores/gneiss");
+    public static final TagKey<Item> ORES_TEMPLE = common("ores/temple");
     public static final TagKey<Item> INGOTS_ALUMINUM = common("ingots/aluminum");
     public static final TagKey<Item> INGOTS_LEAD = common("ingots/lead");
     public static final TagKey<Item> INGOTS_SILVER = common("ingots/silver");

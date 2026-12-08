@@ -10,6 +10,7 @@ import erebus.datagen.providers.*;
 import erebus.datagen.tags.ModBiomeTagsData;
 import erebus.datagen.tags.ModBlockTagsData;
 import erebus.datagen.tags.ModEntityTypeTagsData;
+import erebus.datagen.tags.ModFluidTagsData;
 import erebus.datagen.tags.ModItemTagsData;
 import net.minecraft.data.advancements.AdvancementProvider;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -42,6 +43,7 @@ public class GatherDataEventHandler {
         event.createProvider(ModBlockTagsData::new);
         event.createProvider((output, _) -> new ModBiomeTagsData(output, lookup));
         event.createProvider(ModEntityTypeTagsData::new);
+        event.createProvider(ModFluidTagsData::new);
         event.createProvider(ModItemTagsData::new);
         event.createProvider(erebus.datagen.providers.ModDataMapProvider::new);
         event.createProvider(ModParticleDescriptionProvider::new);

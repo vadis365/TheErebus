@@ -423,10 +423,6 @@
             {
                 "name": "erebus:music/ambient_bug_in_the_system",
                 "stream": true
-            },
-            {
-                "name": "erebus:music/ambient_feint_sleepless",
-                "stream": true
             }
         ]
     },
@@ -434,14 +430,6 @@
         "sounds": [
             {
                 "name": "erebus:music/ambient_bug_in_the_system",
-                "stream": true
-            }
-        ]
-    },
-    "music/ambient_feint_sleepless": {
-        "sounds": [
-            {
-                "name": "erebus:music/ambient_feint_sleepless",
                 "stream": true
             }
         ]

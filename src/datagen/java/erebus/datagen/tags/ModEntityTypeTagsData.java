@@ -9,6 +9,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.EntityTypeTagsProvider;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.EntityType;
+import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -21,6 +22,9 @@ public class ModEntityTypeTagsData extends EntityTypeTagsProvider {
 
     @Override
     protected void addTags(@NotNull Provider provider) {
+        tag(Tags.EntityTypes.BOSSES).add(ModEntities.ANTLION_BOSS.get(), ModEntities.ANTLION_MINI_BOSS.get(),
+                ModEntities.TARANTULA_MINI_BOSS.get(), ModEntities.DUNGEON_UMBER_GOLEM.get());
+
         tag(ModEntityTypeTags.SURFACE_CLIMBERS)
                 .add(ModEntities.ANIMATED_BAMBOO_CRATE.get())
                 .add(ModEntities.ANIMATED_BLOCK.get())

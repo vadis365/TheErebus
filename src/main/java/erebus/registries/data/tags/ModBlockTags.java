@@ -14,10 +14,12 @@ public class ModBlockTags {
     public static final TagKey<Block> ORES_PETRIFIED_WOOD = common("ores/petrified_wood");
     public static final TagKey<Block> ORES_FOSSIL = common("ores/fossil");
     public static final TagKey<Block> ORES_GNEISS = common("ores/gneiss");
+    public static final TagKey<Block> ORES_TEMPLE = common("ores/temple");
     public static final TagKey<Block> STORAGE_BLOCKS_JADE = common("storage_blocks/jade");
     public static final TagKey<Block> DUNGEON_GUARDIAN_IMMUNE = create("dungeon_guardian_immune");
     public static final TagKey<Block> UMBERSTONE_ORE_REPLACEABLES = create("umberstone_ore_replaceables");
     public static final TagKey<Block> BEE_POLLINATION_BLOCKS = create("bee_pollination_blocks");
+    public static final TagKey<Block> BEETLE_LARVA_FOOD = create("beetle_larva_food");
     public static final TagKey<Block> EREBUS_CARVER_REPLACEABLES = create("erebus_carver_replaceables");
 
     public static final TagKey<Block> NEEDS_JADE_TOOL = create("needs_jade_tool");

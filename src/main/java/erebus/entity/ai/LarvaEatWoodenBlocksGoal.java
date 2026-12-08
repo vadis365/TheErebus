@@ -1,13 +1,13 @@
 package erebus.entity.ai;
 
+import erebus.Config;
 import erebus.entity.BeetleLarva;
 import erebus.registries.ModSounds;
 import erebus.registries.blocks.ModBlocks;
+import erebus.registries.data.tags.ModBlockTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class LarvaEatWoodenBlocksGoal extends EatBlockGoal {
@@ -22,33 +22,15 @@ public class LarvaEatWoodenBlocksGoal extends EatBlockGoal {
 
     @Override
     protected boolean canEatBlock(BlockState state) {
-        Block block = state.getBlock();
-        if (state.isAir() || block == null)
+        if (state.isAir() || state.getBlock().defaultDestroyTime() < 0
+                || state.is(ModBlocks.LOG_SCORCHED) || state.is(ModBlocks.LOG_ROTTEN) || state.is(ModBlocks.PLANKS_ROTTEN)
+                || state.is(ModBlocks.SLAB_PLANKS_BAMBOO) || state.is(ModBlocks.STAIRS_BAMBOO) || state.is(ModBlocks.PLANKS_BAMBOO)) {
             return false;
+        }
 
-        if (state.is(ModBlocks.LOG_SCORCHED.get()))
-            return false;
-
-        if (state.is(ModBlocks.LOG_ROTTEN.get()))
-            return false;
-
-        if (state.is(ModBlocks.SLAB_PLANKS_BAMBOO.get()))
-            return false;
-
-        if (state.is(ModBlocks.STAIRS_BAMBOO.get()))
-            return false;
-
-        if (state.is(ModBlocks.PLANKS_BAMBOO.get()))
-            return false;
-
-            //if (ConfigHandler.INSTANCE.beetleLarvaEating == 2)
-            //	return true;
-        else if (state.is(Blocks.BROWN_MUSHROOM_BLOCK) || state.is(Blocks.RED_MUSHROOM_BLOCK) || state.is(ModBlocks.BAMBOO_TORCH.get()) || state.is(ModBlocks.LOG_HOLLOW.get()))
-            return false;
-        //else if (ConfigHandler.INSTANCE.beetleLarvaEating == 0 && block.hasBlockEntity(state))
-        //	return false;
-
-        return state.is(BlockTags.PLANKS) || state.is(BlockTags.LOGS);
+        int mode = Config.beetleLarvaEating;
+        return mode == 2 || (state.is(ModBlockTags.BEETLE_LARVA_FOOD) && !state.is(BlockTags.LOGS)
+                && (mode == 1 || !state.hasBlockEntity()));
     }
 
     @Override

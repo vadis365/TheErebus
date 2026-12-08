@@ -1,0 +1,24 @@
+{
+  "values": [
+    "#minecraft:planks",
+    "#minecraft:wooden_stairs",
+    "#minecraft:wooden_slabs",
+    "#minecraft:wooden_fences",
+    "#minecraft:fence_gates",
+    "#minecraft:wooden_doors",
+    "#minecraft:wooden_trapdoors",
+    "#minecraft:wooden_buttons",
+    "#minecraft:wooden_pressure_plates",
+    "#minecraft:wooden_shelves",
+    "#c:chests/wooden",
+    "#c:barrels/wooden",
+    "minecraft:crafting_table",
+    "minecraft:bookshelf",
+    "minecraft:chiseled_bookshelf",
+    "minecraft:ladder",
+    "erebus:adventurers_armchair",
+    "erebus:bamboo_crate",
+    "erebus:bamboo_bridge",
+    "erebus:bamboo_ladder"
+  ]
+}

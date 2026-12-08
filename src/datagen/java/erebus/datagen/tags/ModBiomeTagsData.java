@@ -6,6 +6,7 @@ import erebus.registries.world.ModBiomes;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.BiomeTagsProvider;
+import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -20,6 +21,12 @@ public class ModBiomeTagsData extends BiomeTagsProvider {
         tag(ModBiomeTags.IS_FUNGAL_FOREST)
                 .add(ModBiomes.FUNGAL_FOREST_KEY)
                 .add(ModBiomes.GLOWROT_GROVES_KEY);
+        tag(Tags.Biomes.IS_UNDERGROUND).addTag(ModBiomeTags.IS_EREBUS);
+        tag(Tags.Biomes.IS_MUSHROOM).addTag(ModBiomeTags.IS_FUNGAL_FOREST);
+        tag(Tags.Biomes.IS_SWAMP).add(ModBiomes.SUBMERGED_SWAMP_KEY, ModBiomes.ROOTWATER_MARSH_KEY);
+        tag(Tags.Biomes.IS_JUNGLE).add(ModBiomes.UNDERGROUND_JUNGLE_KEY);
+        tag(Tags.Biomes.IS_SAVANNA).add(ModBiomes.SUBTERRANEAN_SAVANNAH_KEY);
+        tag(Tags.Biomes.IS_DESERT).add(ModBiomes.VOLCANIC_DESERT_KEY);
 
         tag(ModBiomeTags.HAS_ANTLION_DUNGEON)
                 .add(ModBiomes.VOLCANIC_DESERT_KEY);
