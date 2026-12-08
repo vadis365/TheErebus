@@ -18,6 +18,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public final class ArmchairSeat extends Entity {
+    public static final float CUSHION_OFFSET = -9.0F / 16.0F;
     private @Nullable AdventurersArmchairBlockEntity chair;
     private @Nullable Checkpoint checkpoint;
 
@@ -41,7 +42,8 @@ public final class ArmchairSeat extends Entity {
 
     @Override
     protected void positionRider(@NonNull Entity passenger, MoveFunction move) {
-        move.accept(passenger, getX(), getY(), getZ());
+        // The mount stays above the block for dismounting. The seated pose starts at the block's base.
+        move.accept(passenger, getX(), getY() - 1.0, getZ());
     }
 
     @Override

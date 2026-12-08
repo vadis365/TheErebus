@@ -9,11 +9,18 @@ import erebus.client.render.entity.model.layer.ant.BlackAntHarvesterModel;
 import erebus.client.render.entity.model.layer.ant.BlackAntPlanterModel;
 import erebus.client.render.entity.model.layer.mosquito.*;
 import erebus.client.render.entity.renderer.*;
+import erebus.entity.ArmchairSeat;
+import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.TntRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 
 public class ModEntityRendering {
 
@@ -167,6 +174,18 @@ public class ModEntityRendering {
         event.registerLayerDefinition(WORKER_BEE, WorkerBeeModel::createBodyLayer);
         event.registerLayerDefinition(ZOMBIE_ANT, AntModel::createBodyLayer);
         event.registerLayerDefinition(ZOMBIE_ANT_SOLDIER, SoldierAntModel::createBodyLayer);
+    }
+
+    public static void registerAvatarRenderModifiers(RegisterRenderStateModifiersEvent event) {
+        event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
+            @Override
+            public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
+                if (avatar.getVehicle() instanceof ArmchairSeat) {
+                    // The vanilla sitting pose lifts the hips above the avatar's origin.
+                    state.passengerOffset = new Vec3(0, -2.5 / 16.0, 0);
+                }
+            }
+        });
     }
 
     public static void registerEntityRender(EntityRenderersEvent.RegisterRenderers event) {

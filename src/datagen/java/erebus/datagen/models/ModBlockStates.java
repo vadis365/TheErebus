@@ -15,12 +15,12 @@ import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.client.data.models.blockstates.PropertyDispatch;
+import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.data.models.model.TexturedModel;
 import net.minecraft.client.resources.model.sprite.Material;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -333,10 +333,8 @@ public class ModBlockStates extends ModBlockStateHelpers {
         // MARK: Utility Blocks
         blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(ModBlocks.PETRIFIED_CRAFTING_TABLE.get(), plainVariant(ModelTemplates.CUBE.create(ModBlocks.PETRIFIED_CRAFTING_TABLE.get(), craftingTable(ModBlocks.PETRIFIED_CRAFTING_TABLE.get(), ModBlocks.PLANKS_PETRIFIED.get()), blockModels.modelOutput))));
         var armchair = ModBlocks.ADVENTURERS_ARMCHAIR.get();
-        var armchairModel = ModelTemplates.CUBE_ALL.create(armchair,
-                new TextureMapping().put(TextureSlot.ALL, new Material(MissingTextureAtlasSprite.getLocation())), blockModels.modelOutput);
         createCustomHorizontalBlock(ModBlocks.ADVENTURERS_ARMCHAIR);
-        blockModels.registerSimpleItemModel(armchair, armchairModel);
+        blockModels.registerSimpleItemModel(armchair, ModelLocationUtils.getModelLocation(armchair));
         blockModels.createFurnace(ModBlocks.UMBER_FURNACE.get(), TexturedModel.ORIENTABLE_ONLY_TOP);
 
         // MARK: Antlion Dungeon

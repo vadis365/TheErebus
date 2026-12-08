@@ -452,7 +452,7 @@ public class ModTabs {
             "plants",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable(String.format("%s.plants", Erebus.MODID)))
-                    .icon(() -> ModItems.CABBAGE_SEEDS.get().getDefaultInstance())
+                    .icon(() -> ModBlocks.DUTCH_CAP_MUSHROOM.get().asItem().getDefaultInstance())
                     .displayItems((_, output) -> {
                         output.accept(ModItems.CABBAGE);
                         output.accept(ModBlocks.DARK_FRUIT_VINE);

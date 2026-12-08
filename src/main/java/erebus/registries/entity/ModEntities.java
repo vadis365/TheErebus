@@ -92,7 +92,7 @@ public class ModEntities {
     static {
         ENTITY_TYPES = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, Erebus.MODID);
         ARMCHAIR_SEAT = register("armchair_seat", EntityType.Builder.of(ArmchairSeat::new, MobCategory.MISC)
-                .sized(0.25F, 0.1F).fireImmune().noSummon().noLootTable());
+                .sized(0.25F, 0.1F).passengerAttachments(ArmchairSeat.CUSHION_OFFSET).fireImmune().noSummon().noLootTable());
         THROWN_SAND = register("thrown_sand", EntityType.Builder.of(ThrownSand::new, MobCategory.MISC).sized(0.25F, 0.25F));
         SWAMP_VENT_GAS = register("swamp_vent_gas", EntityType.Builder.of(SwampVentGas::new, MobCategory.MISC).sized(0.5F, 2.5F).fireImmune().noSave().noSummon().noLootTable());
 

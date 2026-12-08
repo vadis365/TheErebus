@@ -115,6 +115,7 @@ public class Erebus {
         if (dist == Dist.CLIENT) {
             bus.addListener(ModEntityRendering::registerEntityLayers);
             bus.addListener(ModEntityRendering::registerEntityRender);
+            bus.addListener(ModEntityRendering::registerAvatarRenderModifiers);
             bus.addListener(ModItemRendering::registerItemLayerDefinitions);
             bus.addListener(ModItemRendering::registerItemRender);
             bus.addListener(ModBlockEntityRendering::registerBlockEntityLayerDefinitions);

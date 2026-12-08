@@ -512,6 +512,7 @@ public class ModBlocks extends ModBlockHelpers {
     public static final DeferredBlock<Block> PETRIFIED_CRAFTING_TABLE = registerBlock("petrified_crafting_table", () -> new PetrifiedCraftingTableBlock(ModBlockProperties.PETRIFIED_CRAFTING_TABLE.setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("petrified_crafting_table")))));
     public static final DeferredBlock<Block> ADVENTURERS_ARMCHAIR = registerBlock("adventurers_armchair",
             () -> new AdventurersArmchairBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS)
+                    .noOcclusion()
                     .setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("adventurers_armchair")))));
     public static final DeferredBlock<Block> BAMBOO_CRATE = registerBlockWithoutBlockItem("bamboo_crate", () -> new BambooCrateBlock(ModBlockProperties.BAMBOO_CRATE.setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("bamboo_crate")))));
     public static final DeferredBlock<Block> BAMBOO_BRIDGE = registerBlock("bamboo_bridge", () -> new BambooBridge(ModBlockProperties.BAMBOO_BRIDGE.setId(ResourceKey.create(Registries.BLOCK, Erebus.prefix("bamboo_bridge")))));
