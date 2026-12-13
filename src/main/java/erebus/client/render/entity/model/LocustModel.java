@@ -201,9 +201,9 @@ public class LocustModel extends EntityModel<LocustRenderState> {
             LBL6.xRot = 0.1745F + LeftBackLeg.xRot + state.jumpAngle * 50.0F * (float) (Math.PI / 180.0);
             HeadMain.xRot = -0.1745F + state.jumpAngle * 20.0F * (float) (Math.PI / 180.0);
             RFWing.yRot = -state.jumpAngle * 95F * (float) (Math.PI / 180.0);
-            RBWing.yRot = -state.flightAngle * 50F * (float) (Math.PI / 180.0);
+            RBWing.yRot = -state.jumpAngle * 50F * (float) (Math.PI / 180.0);
             LFWing.yRot = state.jumpAngle * 95F * (float) (Math.PI / 180.0);
-            LBWing.yRot = state.flightAngle * 50F * (float) (Math.PI / 180.0);
+            LBWing.yRot = state.jumpAngle * 50F * (float) (Math.PI / 180.0);
             if (state.isOnGround) {
                 float stride = Mth.cos(state.walkAnimationPos * 2.0F) * 0.7F * state.walkAnimationSpeed;
                 LeftFrontLeg.xRot -= stride;
@@ -223,9 +223,9 @@ public class LocustModel extends EntityModel<LocustRenderState> {
             LBL5.xRot = -0.6981F + LeftBackLeg.xRot + state.flightAngle * 50F;
             LBL6.xRot = 0.1745F + LeftBackLeg.xRot + state.flightAngle * 50F;
             HeadMain.xRot = -0.1745F + state.flightAngle * 20F;
-            RFWing.yRot = -state.flightAngle * 60F;
+            RFWing.yRot = -state.flightAngle * 95F;
             RBWing.yRot = -state.flightAngle * 50F;
-            LFWing.yRot = state.flightAngle * 65F;
+            LFWing.yRot = state.flightAngle * 95F;
             LBWing.yRot = state.flightAngle * 50F;
         }
 

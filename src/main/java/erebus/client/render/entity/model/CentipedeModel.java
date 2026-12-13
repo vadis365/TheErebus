@@ -7,6 +7,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 
 public class CentipedeModel extends EntityModel<CentipedeRenderState> {
@@ -41,7 +42,7 @@ public class CentipedeModel extends EntityModel<CentipedeRenderState> {
             public void setupAnim(@NonNull PartState part) {
                 super.setupAnim(part);
                 selectParts(false, part.tail, part.isPartA);
-                animateLegs(part);
+                if (!part.tail) animateLegs(part);
             }
         };
     }
@@ -127,20 +128,35 @@ public class CentipedeModel extends EntityModel<CentipedeRenderState> {
     public void setupAnim(@NonNull CentipedeRenderState state) {
         super.setupAnim(state);
         selectParts(true, false, false);
-        RAnt.yRot += (float) Math.sin(state.ageInTicks * 0.1F) * 0.2F;
-        LAnt.yRot -= (float) Math.sin(state.ageInTicks * 0.1F) * 0.2F;
+        float antennaPhase = state.ageInTicks * 0.25F;
+        float antennaSin = (float) Math.sin(antennaPhase) * 0.25F;
+        float antennaCos = (float) Math.cos(antennaPhase) * 0.25F;
+        Head1.xRot = state.xRot * Mth.DEG_TO_RAD;
+        LAnt.xRot = antennaSin;
+        RAnt.xRot = antennaCos;
+        LAnt.yRot -= antennaCos;
+        RAnt.yRot += antennaSin;
     }
 
     private void selectParts(boolean head, boolean tail, boolean alternate) {
         Head1.visible = Neck.visible = head;
         Tail.visible = tail;
-        BodA1.visible = RightLeg1.visible = LeftLeg1.visible = !head && !tail && alternate;
-        BodB1.visible = RightLeg2.visible = LeftLeg2.visible = !head && !tail && !alternate;
+        BodA1.visible = !head && !tail;
+        BodB1.visible = false;
+        RightLeg1.visible = LeftLeg1.visible = !head && !tail && alternate;
+        RightLeg2.visible = LeftLeg2.visible = !head && !tail && !alternate;
     }
 
     private void animateLegs(PartState part) {
-        float swing = (float) Math.sin(part.ageInTicks * 0.4F + part.frame) * 0.5F * part.wibbleStrength;
-        RightLeg1.xRot = RightLeg2.xRot = swing;
-        LeftLeg1.xRot = LeftLeg2.xRot = -swing;
+        float phase = part.walkPosition + part.frame * 0.75F;
+        float amplitude = 0.35F * part.walkSpeed;
+        float swing = (float) Math.sin(phase) * amplitude;
+        float lift = (float) Math.cos(phase) * amplitude;
+        RightLeg1.yRot += swing;
+        LeftLeg1.yRot += swing;
+        RightLeg1.zRot = LeftLeg1.zRot = lift;
+        RightLeg2.yRot -= swing;
+        LeftLeg2.yRot -= swing;
+        RightLeg2.zRot = LeftLeg2.zRot = -lift;
     }
 }

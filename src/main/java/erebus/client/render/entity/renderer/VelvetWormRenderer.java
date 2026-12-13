@@ -51,8 +51,8 @@ public class VelvetWormRenderer extends MobRenderer<VelvetWorm, VelvetWormRender
     private void submitPart(VelvetWormRenderState state, VelvetWormRenderState.PartState part, PoseStack pose,
                             SubmitNodeCollector submit, RenderType type, boolean translucent) {
         pose.pushPose();
-        pose.translate(part.x, part.y + 1.501F, part.z);
-        pose.mulPose(Axis.YP.rotationDegrees(180F - part.yaw));
+        pose.translate(part.x, part.y + 1.525F - (part.tail ? 0F : (part.frame + 1) * 0.001F), part.z);
+        pose.mulPose(Axis.YP.rotationDegrees((part.tail ? 180F : 0F) - part.yaw));
         pose.scale(-1F, -1F, 1F);
         submit.submitModel(model.segments, part, pose, type, state.lightCoords,
                 getOverlayCoords(state, getWhiteOverlayProgress(state)), translucent ? 654311423 : -1,
@@ -94,7 +94,9 @@ public class VelvetWormRenderer extends MobRenderer<VelvetWorm, VelvetWormRender
         for (int i = 0; i < entity.parts.length - 1; i++) {
             VelvetWormMultipart part = entity.parts[i];
             Entity prevPart = i > 0 ? entity.parts[i - 1] : entity;
-            state.bodyParts[i] = extractPartState(part, prevPart, ex, ey, ez, i, state.avgWibbleStrength, partialTicks, i > 0 && i % 2 != 0);
+            state.bodyParts[i] = extractPartState(part, prevPart, ex, ey, ez, i, state.avgWibbleStrength, partialTicks, i % 2 != 0);
+            state.bodyParts[i].walkPosition = state.walkAnimationPos;
+            state.bodyParts[i].walkSpeed = state.walkAnimationSpeed;
         }
 
         VelvetWormMultipart tailPart = entity.parts[entity.parts.length - 1];

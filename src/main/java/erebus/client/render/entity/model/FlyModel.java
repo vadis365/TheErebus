@@ -61,11 +61,11 @@ public class FlyModel extends EntityModel<FlyRenderState> {
         super.setupAnim(state);
         root.getAllParts().forEach(part -> part.visible = part == root || (wingsOnly == (part == wing_left || part == wing_right)));
         float smoothedTicks = state.prevAnimationTicks + (state.animationTicks - state.prevAnimationTicks) * state.partialTick;
-        float flap = (float) (Math.sin(smoothedTicks) * 0.95F);
+        float flap = (float) Math.sin(smoothedTicks * 0.95F);
 
         if (!state.isHanging) {
             wing_left.xRot = 0.5235988F + flap * 0.2F;
-            wing_right.xRot = 0.5235988F - flap * 0.2F;
+            wing_right.xRot = 0.5235988F + flap * 0.2F;
             wing_left.zRot = 0F + flap * 0.5F;
             wing_right.zRot = 0F - flap * 0.5F;
             wing_left.yRot = 0.5235988F;

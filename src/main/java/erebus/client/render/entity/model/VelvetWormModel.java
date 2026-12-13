@@ -7,6 +7,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 
 public class VelvetWormModel extends EntityModel<VelvetWormRenderState> {
@@ -41,7 +42,14 @@ public class VelvetWormModel extends EntityModel<VelvetWormRenderState> {
             public void setupAnim(@NonNull PartState part) {
                 super.setupAnim(part);
                 selectParts(false, part.tail, part.isPartA);
-                animateLegs(part);
+                float wave = bodyWave(part.ageInTicks + part.frame) * part.wibbleStrength;
+                if (part.tail) {
+                    stretch(Tail, wave, 1.625F, -2F * wave, 2F * wave);
+                    stretch(TailFin, wave, 1.625F, -2F * wave, 2F * wave);
+                } else {
+                    stretch(Body1, wave, 1.5F, -wave * (2F + wave), -2F * wave);
+                    animateLegs(part, wave);
+                }
             }
         };
     }
@@ -84,20 +92,64 @@ public class VelvetWormModel extends EntityModel<VelvetWormRenderState> {
     public void setupAnim(@NonNull VelvetWormRenderState state) {
         super.setupAnim(state);
         selectParts(true, false, false);
-        RAnt.yRot += (float) Math.sin(state.ageInTicks * 0.1F) * 0.2F;
-        LAnt.yRot -= (float) Math.sin(state.ageInTicks * 0.1F) * 0.2F;
+        float phase = 1F + (state.ageInTicks + 1F) * 0.25F;
+        float antennaSin = (float) Math.sin(phase) * 0.25F;
+        float antennaCos = (float) Math.cos(phase) * 0.25F;
+        float wave = bodyWave(state.ageInTicks + 1F) * state.avgWibbleStrength;
+        stretch(Head1, wave, 1.5F, -2F * wave, 2F * wave);
+        Head1.xRot = state.xRot * Mth.DEG_TO_RAD;
+        LAnt.xRot = antennaSin;
+        RAnt.xRot = antennaCos;
+        LAnt.yRot -= antennaCos;
+        RAnt.yRot += antennaSin;
     }
 
     private void selectParts(boolean head, boolean tail, boolean alternate) {
         Head1.visible = head;
         Tail.visible = TailFin.visible = tail;
-        Body1.visible = Body1RightLeg.visible = Body1LeftLeg.visible = !head && !tail && !alternate;
-        Body2.visible = Body2RightLeg.visible = Body2LeftLeg.visible = !head && !tail && alternate;
+        Body1.visible = !head && !tail;
+        Body2.visible = false;
+        Body1RightLeg.visible = Body1LeftLeg.visible = !head && !tail && alternate;
+        Body2RightLeg.visible = Body2LeftLeg.visible = !head && !tail && !alternate;
     }
 
-    private void animateLegs(PartState part) {
-        float swing = (float) Math.sin(part.ageInTicks * 0.4F + part.frame) * 0.5F * part.wibbleStrength;
-        Body1RightLeg.xRot = Body2RightLeg.xRot = swing;
-        Body1LeftLeg.xRot = Body2LeftLeg.xRot = -swing;
+    private static float bodyWave(float ticks) {
+        return (float) Math.sin(1F + ticks * 0.25F) * 0.125F;
+    }
+
+    private static void stretch(ModelPart part, float wave, float length, float yOffset, float zOffset) {
+        part.xScale = 1F + 2F * wave;
+        part.yScale = 1F + wave;
+        part.zScale = length - 1.25F * wave;
+        part.y = part.y * part.yScale + 16F * yOffset;
+        part.z = part.z * part.zScale + 16F * zOffset;
+    }
+
+    private void animateLegs(PartState part, float wave) {
+        float phase = part.walkPosition + part.frame * 0.3F;
+        float stride = (float) Math.sin(phase) * 0.75F * part.walkSpeed * part.wibbleStrength;
+        float lift = (float) Math.cos(phase) * 0.5F * part.walkSpeed;
+
+        Body1RightLeg.yRot = -stride;
+        Body1LeftLeg.yRot = stride;
+        Body1RightLeg.zRot -= lift;
+        Body1LeftLeg.zRot += lift;
+        Body2RightLeg.yRot = stride;
+        Body2LeftLeg.yRot = -stride;
+        Body2RightLeg.zRot += lift;
+        Body2LeftLeg.zRot -= lift;
+
+        Body1RightLeg.x -= 8F * wave;
+        Body2RightLeg.x -= 8F * wave;
+        Body1LeftLeg.x += 8F * wave;
+        Body2LeftLeg.x += 8F * wave;
+        Body1RightLeg.y -= 8F * wave;
+        Body2RightLeg.y -= 8F * wave;
+        Body1LeftLeg.y -= 8F * wave;
+        Body2LeftLeg.y -= 8F * wave;
+        Body1RightLeg.z -= 32F * wave;
+        Body2RightLeg.z -= 32F * wave;
+        Body1LeftLeg.z -= 32F * wave;
+        Body2LeftLeg.z -= 32F * wave;
     }
 }

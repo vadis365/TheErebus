@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.NonNull;
 
@@ -42,15 +41,14 @@ public class CentipedeRenderer extends MobRenderer<Centipede, CentipedeRenderSta
             for (var part : state.bodyParts) submitPart(state, part, pose, submit, type, translucent);
             submitPart(state, state.tail, pose, submit, type, translucent);
         }
-        // Native living rendering supplies the head, hurt overlay, name and leash.
         super.submit(state, pose, submit, camera);
     }
 
     private void submitPart(CentipedeRenderState state, CentipedeRenderState.PartState part, PoseStack pose,
                             SubmitNodeCollector submit, RenderType type, boolean translucent) {
         pose.pushPose();
-        pose.translate(part.x, part.y + 1.501F, part.z);
-        pose.mulPose(Axis.YP.rotationDegrees(180F - part.yaw));
+        pose.translate(part.x, part.y + 1.525F - (part.tail ? 0F : (part.frame + 1) * 0.001F), part.z);
+        pose.mulPose(Axis.YP.rotationDegrees((part.tail ? 180F : 0F) - part.yaw));
         pose.scale(-1F, -1F, 1F);
         submit.submitModel(model.segments, part, pose, type, state.lightCoords,
                 getOverlayCoords(state, getWhiteOverlayProgress(state)), translucent ? 654311423 : -1,
@@ -77,43 +75,26 @@ public class CentipedeRenderer extends MobRenderer<Centipede, CentipedeRenderSta
         double ey = entity.yOld + (entity.getY() - entity.yOld) * partialTicks;
         double ez = entity.zOld + (entity.getZ() - entity.zOld) * partialTicks;
 
-        float totalAngleDiff = 0.0F;
-
-        for (int c = 0; c < entity.parts.length; c++) {
-            Entity prevPart = c > 0 ? entity.parts[c - 1] : entity;
-            CentipedeMultipart part = entity.parts[c];
-            double yawDiff = (prevPart.getYRot() - part.getYRot()) % 360.0F;
-            double yawInterpolant = 2 * yawDiff % 360.0F - yawDiff;
-            totalAngleDiff += (float) Math.abs(yawInterpolant);
-        }
-
-        float avgAngleDiff = entity.parts.length > 1 ? totalAngleDiff / (entity.parts.length - 1) : totalAngleDiff;
-        state.avgWibbleStrength = Math.clamp(1.0F - avgAngleDiff / 60.0F, 0, 1);
-
         state.bodyParts = new CentipedeRenderState.PartState[entity.parts.length - 1];
 
         for (int c = 0; c < entity.parts.length - 1; c++) {
             CentipedeMultipart part = entity.parts[c];
-            Entity prevPart = c > 0 ? entity.parts[c - 1] : entity;
-            state.bodyParts[c] = extractPartState(part, prevPart, ex, ey, ez, c, state.avgWibbleStrength, partialTicks, c % 2 == 0);
+            state.bodyParts[c] = extractPartState(part, ex, ey, ez, c, partialTicks, c % 2 != 0);
+            state.bodyParts[c].walkPosition = state.walkAnimationPos;
+            state.bodyParts[c].walkSpeed = state.walkAnimationSpeed;
         }
 
         CentipedeMultipart tail = entity.parts[entity.parts.length - 1];
-        Entity prevTail = entity.parts[entity.parts.length - 2];
-        state.tail = extractPartState(tail, prevTail, ex, ey, ez, entity.parts.length - 1, state.avgWibbleStrength, partialTicks, false);
+        state.tail = extractPartState(tail, ex, ey, ez, entity.parts.length - 1, partialTicks, false);
         state.tail.tail = true;
     }
 
-    private CentipedeRenderState.PartState extractPartState(CentipedeMultipart part, Entity prevPart, double ex, double ey, double ez, int frame, float avgWibbleStrength, float partialTicks, boolean isPartA) {
+    private CentipedeRenderState.PartState extractPartState(CentipedeMultipart part, double ex, double ey, double ez, int frame, float partialTicks, boolean isPartA) {
         CentipedeRenderState.PartState ps = new CentipedeRenderState.PartState();
         ps.x = part.xOld + (part.getX() - part.xOld) * partialTicks - ex;
         ps.y = part.yOld + (part.getY() - part.yOld) * partialTicks - ey;
         ps.z = part.zOld + (part.getZ() - part.zOld) * partialTicks - ez;
         ps.yaw = Mth.rotLerp(partialTicks, part.yRotO, part.getYRot());
-        ps.ageInTicks = part.getParent().tickCount + partialTicks;
-        double yawDiff = (prevPart.getYRot() - part.getYRot()) % 360.0F;
-        double yawInterpolant = 2 * yawDiff % 360.0F - yawDiff;
-        ps.wibbleStrength = Math.min(avgWibbleStrength, Math.clamp(1.0F - (float) Math.abs(yawInterpolant) / 60.0F, 0, 1));
         ps.frame = frame;
         ps.isPartA = isPartA;
         return ps;

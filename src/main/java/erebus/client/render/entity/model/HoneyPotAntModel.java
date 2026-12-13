@@ -167,10 +167,18 @@ public class HoneyPotAntModel extends EntityModel<HoneyPotAntRenderState> {
         RightMidLeg.yRot = 0F - sin;
         RightFrontLeg.yRot = -0.6981F + sin;
 
-        Ab.xRot = state.belly * 0.25F;
-        AbF.xRot = state.belly * 0.25F;
-        AbSide.xRot = state.belly * 0.25F;
-        AbTop.xRot = state.belly * 0.25F;
-        AbBack.xRot = state.belly * 0.25F;
+        animateAbdomen(Ab, state.belly);
+        animateAbdomen(AbF, state.belly);
+        animateAbdomen(AbSide, state.belly);
+        animateAbdomen(AbTop, state.belly);
+        animateAbdomen(AbBack, state.belly);
+    }
+
+    private static void animateAbdomen(ModelPart part, float belly) {
+        float scale = 1F + belly;
+        part.xScale = part.yScale = part.zScale = scale;
+        part.y = (17F - 10F * belly) * scale;
+        part.z = (3F - belly) * scale;
+        part.xRot = belly * 0.25F;
     }
 }

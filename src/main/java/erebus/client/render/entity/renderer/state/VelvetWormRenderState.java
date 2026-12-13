@@ -16,5 +16,7 @@ public class VelvetWormRenderState extends LivingEntityRenderState {
         public boolean isPartA;
         public boolean tail;
         public float ageInTicks;
+        public float walkPosition;
+        public float walkSpeed;
     }
 }
