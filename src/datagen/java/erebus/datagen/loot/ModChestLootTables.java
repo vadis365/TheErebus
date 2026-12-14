@@ -264,6 +264,10 @@ public record ModChestLootTables(HolderLookup.Provider registries) implements Lo
 
         consumer.accept(LOCUST_SHRINE, LootTable.lootTable()
                 .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1))
+                        .when(LootItemRandomChanceCondition.randomChance(0.1F))
+                        .add(LootItem.lootTableItem(ModItems.MUSIC_DISC_AMBIENT_BUG_IN_THE_SYSTEM)))
+                .withPool(LootPool.lootPool()
                         .setRolls(UniformGenerator.between(2, 3))
                         .add(item(ModItems.JADE, 10, 1, 3))
                         .add(item(ModItems.PLATE_EXO, 9, 4, 8))

@@ -289,6 +289,7 @@ public class ModTabs {
                         output.accept(ModItems.CRIMSON_HEART);
                         output.accept(ModItems.RESIN);
                         output.accept(ModItems.AMBER_STAR);
+                        output.accept(ModItems.MUSIC_DISC_AMBIENT_BUG_IN_THE_SYSTEM);
                         output.accept(ModItems.INGOT_ALUMINUM);
                         output.accept(ModItems.INGOT_LEAD);
                         output.accept(ModItems.INGOT_SILVER);

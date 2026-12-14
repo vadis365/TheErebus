@@ -3,8 +3,8 @@ package erebus.registries.item;
 import erebus.Erebus;
 import erebus.item.*;
 import erebus.item.armour.*;
-import erebus.item.blocks.BambooCrateItem;
 import erebus.item.blocks.AlgaeBlockItem;
+import erebus.item.blocks.BambooCrateItem;
 import erebus.item.blocks.FluidJarBlockItem;
 import erebus.item.blocks.LiquifierBlockItem;
 import erebus.item.shield.ErebusShieldItem;
@@ -12,6 +12,7 @@ import erebus.item.shield.type.*;
 import erebus.item.wand.WandOfAnimationItem;
 import erebus.item.wand.WandOfPreservationItem;
 import erebus.registries.ModFluids;
+import erebus.registries.ModSounds;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.data.ModArmorMaterials;
 import erebus.registries.data.ModToolMaterials;
@@ -34,6 +35,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModItems extends ModItemHelpers {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Erebus.MODID);
+
     // MARK: Materials
     public static final DeferredItem<Item> PLATE_EXO = registerItem("plate_exo");
     public static final DeferredItem<Item> JADE = registerItem("jade");
@@ -214,6 +216,7 @@ public class ModItems extends ModItemHelpers {
     public static final DeferredItem<Item> PLANTICIDE = registerItem("planticide", PlanticideItem::new);
     public static final DeferredItem<Item> SMOOTHIE_BOOK = registerItem("smoothie_book", SmoothieBookItem::new);
     public static final DeferredItem<Item> HORN_OF_SUMMONING = registerItem("horn_of_summoning", HornOfSummoningItem::new);
+    public static final DeferredItem<Item> MUSIC_DISC_AMBIENT_BUG_IN_THE_SYSTEM = ITEMS.registerItem("music_disc_ambient_bug_in_the_system", p -> new Item(p.stacksTo(1).rarity(Rarity.UNCOMMON).jukeboxPlayable(ModSounds.AMBIENT_BUG_SONG)));
     // MARK: Idols
     public static final DeferredItem<Item> MUD_SCARAB = registerItem("mud_scarab");
     public static final DeferredItem<Item> IRON_SCARAB = registerItem("iron_scarab");

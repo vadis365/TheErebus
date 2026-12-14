@@ -1,0 +1,8 @@
+{
+  "comparator_output": 7,
+  "description": {
+    "translate": "jukebox_song.erebus.ambient_bug_in_the_system"
+  },
+  "length_in_seconds": 198.0,
+  "sound_event": "erebus:music/ambient_bug_in_the_system"
+}

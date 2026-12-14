@@ -1,6 +1,7 @@
 package erebus.datagen;
 
 import erebus.datagen.providers.ModLangProvider;
+import erebus.registries.ModSounds;
 import erebus.registries.blocks.ModBlocks;
 import erebus.registries.data.tags.ModItemTags;
 import erebus.registries.entity.ModEntities;
@@ -81,6 +82,8 @@ public class ModLang extends ModLangProvider {
         addItem(ModItems.CRIMSON_HEART, "Crimson Heart");
         addItem(ModItems.RESIN, "Tree Resin");
         addItem(ModItems.AMBER_STAR, "Amber Star");
+        addItem(ModItems.MUSIC_DISC_AMBIENT_BUG_IN_THE_SYSTEM, "Music Disc");
+        addJukeboxSong(ModSounds.AMBIENT_BUG_SONG, "Bug in the System");
         addItem(ModItems.INGOT_ALUMINUM, "Aluminium Ingot");
         addItem(ModItems.INGOT_LEAD, "Lead Ingot");
         addItem(ModItems.INGOT_SILVER, "Silver Ingot");

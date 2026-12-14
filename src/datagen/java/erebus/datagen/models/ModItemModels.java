@@ -1,16 +1,7 @@
 package erebus.datagen.models;
 
 import erebus.Erebus;
-import erebus.client.render.block.renderer.stack.BambooBridgeSpecialRenderer;
-import erebus.client.render.block.renderer.stack.BambooExtenderSpecialRenderer;
-import erebus.client.render.block.renderer.stack.BlockOfBonesSpecialRenderer;
-import erebus.client.render.block.renderer.stack.ExperienceAltarSpecialRenderer;
-import erebus.client.render.block.renderer.stack.GlowingJarSpecialRenderer;
-import erebus.client.render.block.renderer.stack.HealingAltarSpecialRenderer;
-import erebus.client.render.block.renderer.stack.LightningAltarSpecialRenderer;
-import erebus.client.render.block.renderer.stack.LiquifierSpecialRenderer;
-import erebus.client.render.block.renderer.stack.OfferingAltarSpecialRenderer;
-import erebus.client.render.block.renderer.stack.RepairAltarSpecialRenderer;
+import erebus.client.render.block.renderer.stack.*;
 import erebus.client.render.item.renderer.*;
 import erebus.item.MaxSpeedBowItem;
 import erebus.registries.ModFluids;
@@ -32,6 +23,7 @@ import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.client.model.item.DynamicFluidContainerModel;
@@ -121,6 +113,8 @@ public class ModItemModels {
         normalItem(ModItems.CRIMSON_HEART);
         normalItem(ModItems.RESIN);
         normalItem(ModItems.AMBER_STAR);
+        itemModels.itemModelOutput.accept(ModItems.MUSIC_DISC_AMBIENT_BUG_IN_THE_SYSTEM.get(),
+                ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(Items.MUSIC_DISC_CAT)));
         normalItem(ModItems.INGOT_ALUMINUM);
         normalItem(ModItems.INGOT_LEAD);
         normalItem(ModItems.INGOT_SILVER);

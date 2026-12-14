@@ -418,11 +418,14 @@
         ]
     },
     "music_erebus_dimension": {
-        "category": "music",
         "sounds": [
             {
+                "name": "minecraft:music.game",
+                "type": "event"
+            },
+            {
                 "name": "erebus:music/ambient_bug_in_the_system",
-                "stream": true
+                "type": "event"
             }
         ]
     },
