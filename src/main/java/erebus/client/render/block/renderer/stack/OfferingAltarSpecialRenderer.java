@@ -36,15 +36,21 @@ public final class OfferingAltarSpecialRenderer implements NoDataSpecialModelRen
         SpriteId sprite = Sheets.BLOCKS_MAPPER.apply(Erebus.prefix("offering_altar"));
 
         pose.pushPose();
-        pose.translate(0.5D, 1D, 0.5D);
-        pose.scale(-0.5F, -0.5F, 0.5F);
+        applyItemPose(pose);
         submit.submitModel(model, state, pose, sprite.renderType(RenderTypes::entitySolid), light, OverlayTexture.NO_OVERLAY, -1, sprites.get(sprite), 0, null);
         pose.popPose();
+    }
+
+    private static void applyItemPose(PoseStack pose) {
+        float scale = 16F / 15F;
+        pose.translate(0.5F, 1.5F * scale, 0.5F);
+        pose.scale(-scale, -scale, scale);
     }
 
     @Override
     public void getExtents(@NonNull Consumer<Vector3fc> consumer) {
         PoseStack poseStack = new PoseStack();
+        applyItemPose(poseStack);
         model.setupAnim(new OfferingAltarBlockEntityRenderState());
         model.root().getExtentsForGui(poseStack, consumer);
     }

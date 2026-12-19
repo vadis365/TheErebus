@@ -44,23 +44,29 @@ public final class HealingAltarSpecialRenderer implements NoDataSpecialModelRend
     public void submit(@NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, int light, int overlay, boolean hasFoil, int outlineColor) {
         HealingAltarBlockEntityRenderState state = new HealingAltarBlockEntityRenderState();
         state.lightCoords = light;
+
+        pose.pushPose();
+        applyItemPose(pose);
         submit(base, state, pose, submit);
         submit(mid, state, pose, submit);
         submit(rose, state, pose, submit);
+        pose.popPose();
     }
 
     private void submit(Model<HealingAltarBlockEntityRenderState> model, HealingAltarBlockEntityRenderState state, PoseStack pose, SubmitNodeCollector submit) {
-        pose.pushPose();
-        pose.translate(0.5D, 0.75D, 0.5D);
-        pose.scale(-0.5F, -0.5F, 0.5F);
-        pose.scale(0.5F, 0.5F, 0.5F);
         submit.submitModel(model, state, pose, material.renderType(RenderTypes::entityCutout), state.lightCoords, OverlayTexture.NO_OVERLAY, -1, sprites.get(material), 0, null);
-        pose.popPose();
+    }
+
+    private static void applyItemPose(PoseStack pose) {
+        pose.translate(0.5F, 0.436F, 0.5F);
+        float scale = 0.364F;
+        pose.scale(-scale, -scale, scale);
     }
 
     @Override
     public void getExtents(@NonNull Consumer<Vector3fc> consumer) {
         PoseStack pose = new PoseStack();
+        applyItemPose(pose);
         base.setupAnim(new HealingAltarBlockEntityRenderState());
         base.root().getExtentsForGui(pose, consumer);
         mid.setupAnim(new HealingAltarBlockEntityRenderState());

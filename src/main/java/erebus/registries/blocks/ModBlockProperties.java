@@ -312,7 +312,7 @@ public class ModBlockProperties {
             .requiresCorrectToolForDrops().instrument(NoteBlockInstrument.BASEDRUM).sound(SoundType.STONE);
     public static final Properties VELOCITY_BLOCK_LIGHTNING_SPEED = Properties.of().mapColor(MapColor.STONE).strength(1.5F, 6)
             .requiresCorrectToolForDrops().instrument(NoteBlockInstrument.BASEDRUM).sound(SoundType.STONE);
-    public static final Properties BLOCK_OF_BONES = Properties.ofFullCopy(Blocks.BONE_BLOCK).noOcclusion();
+    public static final Properties BLOCK_OF_BONES = Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(0.1F).noOcclusion();
     public static final Properties ANTLION_EGG = Properties.of().mapColor(MapColor.STONE).strength(2.0F).requiresCorrectToolForDrops().noOcclusion();
     public static final Properties TARANTULA_EGG = Properties.of().mapColor(MapColor.STONE).strength(2.0F).requiresCorrectToolForDrops().noOcclusion();
     public static final Properties WASP_NEST = Properties.of().mapColor(MapColor.STONE).strength(50.0F, 1200.0F).requiresCorrectToolForDrops().noOcclusion();
@@ -368,6 +368,7 @@ public class ModBlockProperties {
     public static final Properties UMBER_GOLEM_STATUE = Properties.of().mapColor(MapColor.STONE).strength(2).noOcclusion()
             .requiresCorrectToolForDrops().instrument(NoteBlockInstrument.BASEDRUM);
     public static final Properties ALTAR = Properties.of().mapColor(MapColor.STONE).strength(2F).noOcclusion();
+
     // Antlion Dungeon
     public static final Properties CAPSTONE = capstoneProperties();
     public static final Properties CAPSTONE_MUD = capstoneProperties();
@@ -409,6 +410,8 @@ public class ModBlockProperties {
     public static final Properties ORE_GNEISS = ORE;
     public static final Properties ORE_PETRIFIED_WOOD = ORE;
     public static final Properties ORE_TEMPLE = ORE;
+
+    // MARK: Mushrooms
     private static final Properties MUSHROOM_PROPS = Properties.of()
             .noCollision()
             .randomTicks()

@@ -71,7 +71,7 @@ public class ModBlockTagsData extends BlockTagsProvider {
         tag(BlockTags.STONE_BUTTONS).add(ModBlocks.UMBERSTONE_BUTTON.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.DOOR_PETRIFIED.get(), ModBlocks.PETRIFIED_CRAFTING_TABLE.get(),
                 ModBlocks.PLANKS_PETRIFIED.get(), ModBlocks.CHEST_PETRIFIED.get(), ModBlocks.AMBER_DOOR.get(),
-                ModBlocks.UMBERSTONE_BUTTON.get(), ModBlocks.BLOCK_OF_BONES.get());
+                ModBlocks.UMBERSTONE_BUTTON.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.ALTAR_BASE.get(), ModBlocks.ALTAR_HEALING.get(),
                 ModBlocks.ALTAR_REPAIR.get(), ModBlocks.ALTAR_EXPERIENCE.get(), ModBlocks.ALTAR_LIGHTNING.get(), ModBlocks.OFFERING_ALTAR.get());
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(ModBlocks.VELOCITY_BLOCK.get(), ModBlocks.VELOCITY_BLOCK_LIGHTNING_SPEED.get(),

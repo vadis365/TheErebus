@@ -392,6 +392,7 @@ public class ModBlockStates extends ModBlockStateHelpers {
         createCustomBlock(ModBlocks.BAMBOO_NERD_POLE);
         createCustomHorizontalBlock(ModBlocks.BAMBOO_LADDER);
         createCustomHorizontalBlock(ModBlocks.BLENDER);
+        blockModels.registerSimpleItemModel(ModBlocks.BLENDER.get(), Erebus.prefix("item/blender"));
         createCustomBlock(ModBlocks.COMPOSTER);
         createCustomBlock(ModBlocks.DESERT_SHRUB);
         createCustomBlock(ModBlocks.FERN);

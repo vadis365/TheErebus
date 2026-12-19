@@ -1,5 +1,6 @@
 {
 	"format_version": "1.21.11",
+	"parent": "minecraft:block/block",
 	"credit": "Made with Blockbench",
 	"texture_size": [256, 128],
 	"textures": {
@@ -222,34 +223,6 @@
 			}
 		}
 	],
-	"display": {
-		"thirdperson_righthand": {
-			"scale": [0.25, 0.25, 0.25]
-		},
-		"thirdperson_lefthand": {
-			"rotation": [0, -180, 0],
-			"scale": [0.25, 0.25, 0.25]
-		},
-		"firstperson_righthand": {
-			"rotation": [0, 45, 0],
-			"scale": [0.25, 0.25, 0.25]
-		},
-		"firstperson_lefthand": {
-			"rotation": [0, -135, 0],
-			"scale": [0.25, 0.25, 0.25]
-		},
-		"ground": {
-			"scale": [0.25, 0.25, 0.25]
-		},
-		"gui": {
-			"rotation": [45, 45, 0],
-			"translation": [0, -1, 0],
-			"scale": [0.5, 0.5, 0.5]
-		},
-		"fixed": {
-			"scale": [0.5, 0.5, 0.5]
-		}
-	},
 	"groups": [
 		0,
 		1,
