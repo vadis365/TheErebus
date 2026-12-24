@@ -61,8 +61,9 @@ public final class HangingWebModels {
             }
 
         lines.add(new double[]{center, 0, center, size});
+        int row = part / 3;
         double minX = part == 9 ? 0 : part % 3 * 16;
-        double minY = part == 9 ? 0 : (2 - (double) part / 3) * 16;
+        double minY = part == 9 ? 0 : (2 - row) * 16;
         var elements = new JsonArray();
         for (var line : lines) addLine(elements, line, minX, minY);
         var json = new JsonObject();

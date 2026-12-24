@@ -1,5 +1,13 @@
 {
   "attributes": {
+    "minecraft:visual/ambient_particles": [
+      {
+        "particle": {
+          "type": "erebus:petrified_dust"
+        },
+        "probability": 0.118093334
+      }
+    ],
     "minecraft:visual/fog_color": "#eac272",
     "minecraft:visual/sky_color": "#eac272"
   },

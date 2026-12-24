@@ -3,6 +3,7 @@ package erebus.registries.client;
 import com.mojang.serialization.MapCodec;
 import erebus.Erebus;
 import erebus.client.particle.*;
+import net.minecraft.client.particle.WhiteAshParticle;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -23,6 +24,7 @@ public class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WISP = register("wisp");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> REPELLENT = register("repellent");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PORTAL = register("portal");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PETRIFIED_DUST = register("petrified_dust");
     public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> SONIC = PARTICLES.register("sonic", () -> new ParticleType<>(false) {
         @Override
         public @NonNull MapCodec<ColorParticleOption> codec() {
@@ -53,6 +55,16 @@ public class ModParticles {
         event.registerSpriteSet(WISP.get(), WispParticle.Provider::new);
         event.registerSpriteSet(REPELLENT.get(), RepellentParticle.Provider::new);
         event.registerSpriteSet(PORTAL.get(), ErebusPortalParticle::provider);
+        event.registerSpriteSet(PETRIFIED_DUST.get(), sprites -> {
+            var ashProvider = new WhiteAshParticle.Provider(sprites);
+            return (options, level, x, y, z, xAux, yAux, zAux, random) -> {
+                var particle = (WhiteAshParticle) ashProvider.createParticle(options, level, x, y, z, xAux, yAux, zAux, random);
+                // Average grayscale value of the ground dust texture (block/dust.png).
+                float shade = 67.0F / 255.0F;
+                particle.setColor(shade, shade, shade);
+                return particle;
+            };
+        });
         event.registerSpriteSet(SONIC.get(), SonicParticle.Provider::new);
         event.registerSpriteSet(FLAME.get(), FlameParticle.Provider::new);
     }

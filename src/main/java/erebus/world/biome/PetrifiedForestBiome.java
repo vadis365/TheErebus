@@ -1,5 +1,6 @@
 package erebus.world.biome;
 
+import erebus.registries.client.ModParticles;
 import erebus.registries.entity.ModEntities;
 import erebus.registries.world.ModBiomes;
 import erebus.registries.world.carver.ModCarvers;
@@ -9,6 +10,8 @@ import erebus.registries.world.feature.PlantFeatures;
 import erebus.world.biome.util.ErebusBiome;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.attribute.AmbientParticle;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
@@ -34,6 +37,7 @@ public class PetrifiedForestBiome extends ErebusBiome {
     @Override
     public Biome getBiome(HolderGetter<PlacedFeature> featureGetter, HolderGetter<ConfiguredWorldCarver<?>> carverGetter) {
         return biomeBuilder()
+                .setAttribute(EnvironmentAttributes.AMBIENT_PARTICLES, AmbientParticle.of(ModParticles.PETRIFIED_DUST.get(), 0.118093334F))
                 .temperature(1.1F)
                 .hasPrecipitation(false)
                 .downfall(0)
