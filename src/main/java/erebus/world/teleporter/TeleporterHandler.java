@@ -29,7 +29,7 @@ public final class TeleporterHandler {
 	}
 
 	public static void transferToOverworld(Entity entity) {
-		INSTANCE.transferEntity(entity, 0);
+		INSTANCE.transferEntity(entity, ConfigHandler.INSTANCE.backAgainID); // Expand the teleport logic with BackAgain - dSmith
 	}
 
 	public static void transferToErebus(Entity entity) {
@@ -52,7 +52,7 @@ public final class TeleporterHandler {
 
 		WorldServer world = (WorldServer) e.world;
 
-		if (world.provider.dimensionId == 0)
+		if (world.provider.dimensionId == ConfigHandler.INSTANCE.backAgainID) // not sure what this one does, but ill add the backAgain there too - dSmith
 			world.customTeleporters.add(teleportToOverworld = new TeleporterErebus(world));
 		else if (world.provider.dimensionId == ConfigHandler.INSTANCE.erebusDimensionID)
 			world.customTeleporters.add(teleportToErebus = new TeleporterErebus(world));
@@ -76,9 +76,9 @@ public final class TeleporterHandler {
 	}
 
 	private void transferEntity(Entity entity, int dimensionId) {
-		if (dimensionId != 0 && dimensionId != 1 && dimensionId != ConfigHandler.INSTANCE.erebusDimensionID)
-			throw new IllegalArgumentException("Supplied invalid dimension ID into Erebus teleporter: " + dimensionId);
-
+		//if (dimensionId != 0 && dimensionId != 1 && dimensionId != ConfigHandler.INSTANCE.erebusDimensionID)
+		//	throw new IllegalArgumentException("Supplied invalid dimension ID into Erebus teleporter: " + dimensionId);
+			//It was forcibly breaking stuff when the config had non-default values, and doesnt seem to be there for anything else, so i removed it - dSmith
 		World world = entity.worldObj;
 
 		if (!world.isRemote && !entity.isDead)
@@ -96,8 +96,8 @@ public final class TeleporterHandler {
 				waitingPlayers.put(player.getGameProfile().getId(), (byte) 40); // if there are any issues, we can either increase the number or rewrite the "is player in portal?" checking part
 				checkWaitingPlayers = true;
 				//NEEDS TO FIRE TWICE DUE TO SHITTY MOJANG CODE MAKING END TELEPORTING NOT WORK UNLESS THIS HAPPENS
-				player.mcServer.getConfigurationManager().transferPlayerToDimension(player, dimensionId, dimensionId == 0 ? teleportToOverworld : teleportToErebus);
-				player.mcServer.getConfigurationManager().transferPlayerToDimension(player, dimensionId, dimensionId == 0 ? teleportToOverworld : teleportToErebus);
+				player.mcServer.getConfigurationManager().transferPlayerToDimension(player, dimensionId, dimensionId == ConfigHandler.INSTANCE.backAgainID ? teleportToOverworld : teleportToErebus);//
+				player.mcServer.getConfigurationManager().transferPlayerToDimension(player, dimensionId, dimensionId == ConfigHandler.INSTANCE.backAgainID ? teleportToOverworld : teleportToErebus);//without it, the exit "backAgain" portal spawned in the wrong dimension - dSmith
 				player.timeUntilPortal = 0;
 				/*
 				 * player.lastExperience = -1; player.lastHealth = -1.0F; player.lastFoodLevel = -1;
@@ -114,7 +114,7 @@ public final class TeleporterHandler {
 				world.removeEntity(entity);
 				entity.isDead = false;
 				world.theProfiler.startSection("reposition");
-				mcServer.getConfigurationManager().transferEntityToWorld(entity, dimensionId, worldCurrent, worldTarget, dimensionId == 0 ? teleportToOverworld : teleportToErebus);
+				mcServer.getConfigurationManager().transferEntityToWorld(entity, dimensionId, worldCurrent, worldTarget, dimensionId == ConfigHandler.INSTANCE.backAgainID ? teleportToOverworld : teleportToErebus); //same as L99-100 i think? - dSmith
 				world.theProfiler.endStartSection("reloading");
 				Entity newEntity = EntityList.createEntityByName(EntityList.getEntityString(entity), worldTarget);
 
