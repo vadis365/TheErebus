@@ -1,5 +1,6 @@
 package erebus.block;
 
+import java.util.Arrays; //for the array check. - dSmith
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -84,7 +85,7 @@ public class ErebusPortal extends Block {
 	@Override
 	public void onEntityCollidedWithBlock(World world, int i, int j, int k, Entity entity) {
 		if (entity.ridingEntity == null && entity.riddenByEntity == null && entity.timeUntilPortal <= 0) {
-			if (entity.dimension == 0 || entity.dimension == 1)
+			if (Arrays.stream(ConfigHandler.INSTANCE.thereAndIDs).anyMatch(n -> n == entity.dimension)) // expands the teleporter check with "thereAnd" list from config. IMPORTANT: only works on Java 8+! - dSmith
 				TeleporterHandler.transferToErebus(entity);
 			else
 				TeleporterHandler.transferToOverworld(entity);
