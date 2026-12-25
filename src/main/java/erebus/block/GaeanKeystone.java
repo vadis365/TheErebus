@@ -1,6 +1,7 @@
 package erebus.block;
 
 import java.util.ArrayList;
+import java.util.Arrays; //for the array check - dSmith
 import java.util.HashSet;
 
 import net.minecraft.block.Block;
@@ -78,6 +79,8 @@ public class GaeanKeystone extends BlockContainer {
 			player.setCurrentItemOrArmor(0, new ItemStack(ModItems.portalActivator));
 			return true;
 		}
+		// black/whitelist XOR check, "wrapped" around the part of the code that allows placing anything (the Staff) into the keystone - dSmith
+		if (ConfigHandler.INSTANCE.portalWhitelist ^ (Arrays.stream(ConfigHandler.INSTANCE.portalBlacklist).noneMatch(n -> n == player.dimension))) {
 		if (held == null || held.getItem() != ModItems.portalActivator)
 			return false;
 		if (makePortal(world, x, y, z)) {
@@ -85,6 +88,7 @@ public class GaeanKeystone extends BlockContainer {
 			player.setCurrentItemOrArmor(0, null);
 		} else
 			world.setBlockMetadataWithNotify(x, y, z, 0, 3);
+		}//end of the "wrap" - dSmith
 		return true;
 	}
 
