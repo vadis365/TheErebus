@@ -207,7 +207,6 @@ public class DragonflyDungeonPiece extends ScatteredFeaturePiece implements Terr
         generateStem(plan, pos);
         generateFlower(plan, pos);
         plan.put(pos.above(), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, opening));
-        plan.put(pos.relative(opening.getOpposite(), 2).above(2), ModBlocks.DRAGON_FLY_SPAWNER.get().defaultBlockState());
         plan.put(pos.above(3), ModBlocks.DRAGON_FLY_SPAWNER.get().defaultBlockState());
         return Collections.unmodifiableMap(plan);
     }
