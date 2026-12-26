@@ -44,3 +44,4 @@ docs
 *.psd
 /src/generated/resources/.cache/
 *.launch
+/.env

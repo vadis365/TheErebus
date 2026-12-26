@@ -1,6 +1,9 @@
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+
 plugins {
     id 'java-library'
     id 'maven-publish'
+    id 'net.darkhax.curseforgegradle' version '1.1.26'
     id 'net.neoforged.moddev' version '2.0.134'
     id 'idea'
 }
@@ -136,6 +139,33 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
+
+tasks.register('publishCurseForge', TaskPublishCurseForge) {
+    def env = new Properties()
+    def envFile = file('.env')
+    if (envFile.exists()) {
+        envFile.withInputStream { env.load(it) }
+    }
+    apiToken = env.getProperty('CURSEFORGE')
+    doFirst {
+        if (!apiToken?.trim()) {
+            throw new GradleException('Set CURSEFORGE in the project root .env file before publishing.')
+        }
+    }
+
+    def mainFile = upload('220698', jar)
+    mainFile.changelog = file('CHANGELOG.md')
+    mainFile.addModLoader('neoforge')
+    mainFile.addGameVersion(minecraft_version)
+    mainFile.addGameVersion('Client', 'Server')
+    mainFile.releaseType = release_type
+}
+
+tasks.register('releaseCurseForge') {
+    group = 'upload'
+    description = 'Builds and uploads the Erebus jar to CurseForge'
+    dependsOn 'publishCurseForge'
+}
 
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
