@@ -19,11 +19,7 @@ import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.RandomSupport;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
-import net.minecraft.world.level.levelgen.structure.StructureType;
-import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
+import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import org.jetbrains.annotations.NotNull;
 
@@ -48,19 +44,15 @@ public class AntlionDungeon extends Structure {
         return TerrainCheckedStructure.overlaps(manager, bounds, AntlionDungeon.class::isInstance);
     }
 
-    public static Optional<BlockPos> selectCandidate(ChunkPos chunk, int minY, Function<BlockPos, BlockState> terrain,
-                                                     Predicate<BlockPos> inBounds, Predicate<BlockPos> biome) {
-        // Locate an interior cavern floor rather than the dimension's solid roof heightmap.
+    public static Optional<BlockPos> selectCandidate(ChunkPos chunk, int minY, Function<BlockPos, BlockState> terrain, Predicate<BlockPos> inBounds, Predicate<BlockPos> biome) {
         for (int y = minY + 16; y <= minY + 80; y++) {
             var floor = new BlockPos(chunk.getMiddleBlockX(), y, chunk.getMiddleBlockZ());
             var ground = terrain.apply(floor);
             if (!(ground.is(ModBlocks.UMBERSTONE) || ground.is(ModBlocks.VOLCANIC_ROCK)
                     || ground.is(net.minecraft.tags.BlockTags.SAND)) || !terrain.apply(floor.above()).isAir()) continue;
-            var center = floor.above(4);
-            if (!inBounds.test(center.offset(-60, -4, -60)) || !inBounds.test(center.offset(60, 21, 60))) continue;
-            if (!biome.test(center) || !biome.test(center.north(64)) || !biome.test(center.south(64))
-                    || !biome.test(center.east(64)) || !biome.test(center.west(64))) continue;
-            return Optional.of(center);
+            if (!inBounds.test(floor.offset(-60, -4, -60)) || !inBounds.test(floor.offset(60, 21, 60))) continue;
+            if (!biome.test(floor) || !biome.test(floor.north(64)) || !biome.test(floor.south(64)) || !biome.test(floor.east(64)) || !biome.test(floor.west(64))) continue;
+            return Optional.of(floor);
         }
         return Optional.empty();
     }
@@ -77,7 +69,7 @@ public class AntlionDungeon extends Structure {
                                         )
                                 )
                         )
-                        .terrainAdapation(TerrainAdjustment.NONE)
+                        .terrainAdapation(TerrainAdjustment.BEARD_THIN)
                         .generationStep(GenerationStep.Decoration.SURFACE_STRUCTURES)
                         .build()
         );
@@ -86,9 +78,7 @@ public class AntlionDungeon extends Structure {
     @Override
     protected @NotNull Optional<GenerationStub> findGenerationPoint(@NotNull GenerationContext context) {
         var columns = new HashMap<Long, NoiseColumn>();
-        Function<BlockPos, BlockState> terrain = pos -> columns.computeIfAbsent(
-                ((long) pos.getX() << 32) ^ (pos.getZ() & 0xffffffffL), ignored -> context.chunkGenerator()
-                        .getBaseColumn(pos.getX(), pos.getZ(), context.heightAccessor(), context.randomState())).getBlock(pos.getY());
+        Function<BlockPos, BlockState> terrain = pos -> columns.computeIfAbsent(((long) pos.getX() << 32) ^ (pos.getZ() & 0xffffffffL), ignored -> context.chunkGenerator().getBaseColumn(pos.getX(), pos.getZ(), context.heightAccessor(), context.randomState())).getBlock(pos.getY());
         Predicate<BlockPos> inBounds = pos -> !context.heightAccessor().isOutsideBuildHeight(pos);
         Predicate<BlockPos> biome = pos -> context.validBiome().test(context.biomeSource().getNoiseBiome(
                 pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2, context.randomState().sampler()));
@@ -99,13 +89,11 @@ public class AntlionDungeon extends Structure {
         return center.map(pos -> new GenerationStub(pos, builder -> builder.addPiece(new AntlionDungeonPiece(pos, context.random().nextLong()))));
     }
 
-    private boolean hasPreferredNeighbor(GenerationContext context, Function<BlockPos, BlockState> terrain,
-                                         Predicate<BlockPos> inBounds, Predicate<BlockPos> biome) {
+    private boolean hasPreferredNeighbor(GenerationContext context, Function<BlockPos, BlockState> terrain, Predicate<BlockPos> inBounds, Predicate<BlockPos> biome) {
         var set = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).get(ModStructureSets.ANTLION_DUNGEON);
         var chunk = context.chunkPos();
         long seed = context.seed();
-        if (set.isEmpty() || !(set.get().value().placement() instanceof RandomSpreadStructurePlacement placement)
-                || !chunk.equals(placement.getPotentialStructureChunk(seed, chunk.x(), chunk.z()))) return false;
+        if (set.isEmpty() || !(set.get().value().placement() instanceof RandomSpreadStructurePlacement placement) || !chunk.equals(placement.getPotentialStructureChunk(seed, chunk.x(), chunk.z()))) return false;
 
         int spacing = placement.spacing();
         int minX = Math.floorDiv(chunk.x() - LEGACY_EXCLUSION_CHUNKS, spacing);

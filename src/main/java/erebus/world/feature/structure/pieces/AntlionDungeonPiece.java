@@ -24,17 +24,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
+import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.neoforged.neoforge.common.world.PieceBeardifierModifier;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Set;
 
-public final class AntlionDungeonPiece extends ScatteredFeaturePiece {
+public final class AntlionDungeonPiece extends ScatteredFeaturePiece implements PieceBeardifierModifier {
     private final long layoutSeed;
     private final boolean rejected;
     private final Set<Long> completedChunks = new HashSet<>();
@@ -76,6 +78,28 @@ public final class AntlionDungeonPiece extends ScatteredFeaturePiece {
         return new BlockPos(boundingBox.minX() + 60, boundingBox.minY() + 4, boundingBox.minZ() + 60);
     }
 
+    @Override
+    public @NonNull BoundingBox getBeardifierBox() {
+        return boundingBox;
+    }
+
+    @Override
+    public @NonNull TerrainAdjustment getTerrainAdjustment() {
+        return rejected ? TerrainAdjustment.NONE : TerrainAdjustment.BEARD_THIN;
+    }
+
+    @SuppressWarnings("removal")
+    @Override
+    public int getGroundLevelDelta() {
+        return getBeardifierGroundLevelDelta();
+    }
+
+    @Override
+    public int getBeardifierGroundLevelDelta() {
+        // Blend at the first air block above the maze roof.
+        return center().getY() + 1 - boundingBox.minY();
+    }
+
     public synchronized AntlionDungeonLayout layout() {
         if (layout == null) layout = new AntlionDungeonLayout(center(), layoutSeed);
         return layout;
@@ -91,6 +115,14 @@ public final class AntlionDungeonPiece extends ScatteredFeaturePiece {
             for (var entry : plan.blocks().entrySet()) {
                 var pos = entry.getKey();
                 if (!clip.isInside(pos) || (pos.getX() >> 4) != chunk.x() || (pos.getZ() >> 4) != chunk.z()) continue;
+                if (pos.getY() == boundingBox.minY()) {
+                    for (var support = pos.below(); clip.isInside(support) && level.isEmptyBlock(support); support = support.below()) {
+                        if (!level.setBlock(support, ModBlocks.UMBERSTONE.get().defaultBlockState(), 18)) {
+                            complete = false;
+                            break;
+                        }
+                    }
+                }
                 var existing = level.getBlockState(pos);
                 var state = entry.getValue();
                 if (state.equals(existing) || !replaceable(existing)) continue;
