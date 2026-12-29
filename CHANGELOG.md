@@ -9,3 +9,4 @@
 - Expanded what mobs can be preserved in "erebus:can_be_preserved"
 - Dragonflies now really thirst for blood and will chase down their prey
 - Hitboxes now show in debug mode for the centipede and velvet worm
+- Reduce frequency of dragonfly dungeons
