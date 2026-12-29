@@ -3,6 +3,7 @@ package erebus.entity;
 import erebus.entity.helper.CentipedeMultipart;
 import erebus.registries.ModSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -39,6 +40,8 @@ import net.neoforged.neoforge.entity.PartEntity;
 import org.jspecify.annotations.NonNull;
 
 import javax.annotation.Nullable;
+import java.util.Collections;
+import java.util.Iterator;
 
 public class Centipede extends Monster {
     private static final EntityDataAccessor<Integer> SKIN_TYPE = SynchedEntityData.defineId(Centipede.class, EntityDataSerializers.INT);
@@ -92,6 +95,14 @@ public class Centipede extends Monster {
     @Override
     public boolean isMultipartEntity() {
         return true;
+    }
+
+    public AABB getBodyBounds() {
+        AABB bounds = getBoundingBox();
+        for (CentipedeMultipart part : parts) {
+            bounds = bounds.minmax(part.getBoundingBox());
+        }
+        return bounds;
     }
 
     @Override
@@ -196,14 +207,6 @@ public class Centipede extends Monster {
     }
 
     @Override
-    public @NonNull AABB getHitbox() {
-        AABB newBox = getBoundingBox();
-        for (CentipedeMultipart part : this.parts)
-            newBox = newBox.minmax(part.getBoundingBox());
-        return newBox;
-    }
-
-    @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         double aabbSize = this.getBoundingBox().getSize() * 10.0;
         if (Double.isNaN(aabbSize))
@@ -287,22 +290,47 @@ public class Centipede extends Monster {
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, @NonNull DifficultyInstance difficulty, @NonNull EntitySpawnReason type, @Nullable SpawnGroupData data) {
         setSkin(level.getRandom().nextInt(3));
-        for (CentipedeMultipart part : this.parts) {
-            part.setPos(this.xo, this.yo, this.zo);
-            part.setYRot(this.getYRot());
-        }
+        restoreSegments(Collections.emptyIterator());
         return data;
+    }
+
+    @Override
+    public void recreateFromPacket(@NonNull ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        setOldPosAndRot();
+        restoreSegments(Collections.emptyIterator());
+    }
+
+    private void restoreSegments(Iterator<ValueInput> saved) {
+        Vec3 back = Vec3.directionFromRotation(0F, getYRot()).scale(-getMaxPieceDistance());
+        for (int i = 0; i < parts.length; i++) {
+            Vec3 offset = back.scale(i + 1);
+            float yaw = getYRot();
+            if (saved.hasNext()) {
+                ValueInput segment = saved.next();
+                offset = segment.read("offset", Vec3.CODEC).orElse(offset);
+                yaw = segment.getFloatOr("yaw", yaw);
+            }
+            parts[i].snapTo(position().add(offset), yaw, 0F);
+        }
     }
 
     @Override
     public void addAdditionalSaveData(@NonNull ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("skin", getSkin());
+        var segments = output.childrenList("segments");
+        for (CentipedeMultipart part : parts) {
+            ValueOutput segment = segments.addChild();
+            segment.store("offset", Vec3.CODEC, part.position().subtract(position()));
+            segment.putFloat("yaw", part.getYRot());
+        }
     }
 
     @Override
     public void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         setSkin(input.getIntOr("skin", 0));
+        restoreSegments(input.childrenListOrEmpty("segments").iterator());
     }
 }

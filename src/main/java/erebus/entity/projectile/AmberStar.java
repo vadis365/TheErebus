@@ -18,10 +18,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.NonNull;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.neoforged.neoforge.entity.PartEntity;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 public class AmberStar extends ThrowableProjectile implements ItemSupplier {
     private ItemStack castingWand = ItemStack.EMPTY;
@@ -66,7 +67,8 @@ public class AmberStar extends ThrowableProjectile implements ItemSupplier {
     protected void onHitEntity(@NotNull EntityHitResult result) {
         Level level = level();
         if (level.isClientSide()) return;
-        Entity entity = result.getEntity();
+        Entity hit = result.getEntity();
+        Entity entity = hit instanceof PartEntity<?> part ? part.getParent() : hit;
         BlockPos pos = entity.blockPosition();
         if (!(entity instanceof Player) && entity.isAlive() && !entity.isPassenger() && !entity.isVehicle() && canTrap(entity) && canPlaceAt(pos, Direction.UP)) {
             var previousState = level.getBlockState(pos);

@@ -58,7 +58,7 @@ public class CentipedeRenderer extends MobRenderer<Centipede, CentipedeRenderSta
 
     @Override
     protected @NonNull AABB getBoundingBoxForCulling(Centipede entity) {
-        return entity.getHitbox();
+        return entity.getBodyBounds();
     }
 
     @Override

@@ -10,6 +10,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Con
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -31,6 +33,7 @@ public class PreservedBlockRenderer implements BlockEntityRenderer<PreservedBloc
     public void extractRenderState(@NonNull PreservedBlockEntity blockEntity, @NonNull PreservedBlockEntityRenderState state, float partialTicks, @NonNull Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.displayEntity = null;
+        state.multipartBounds = null;
         state.rotation = blockEntity.rotation;
         var trappedEntity = blockEntity.getTrappedEntity();
         // Saved contents can outlive their client renderer (for example, an incomplete entity port).
@@ -38,6 +41,14 @@ public class PreservedBlockRenderer implements BlockEntityRenderer<PreservedBloc
         if (trappedEntity != null && entityRenderer.getRenderer(trappedEntity) != null) {
             state.displayEntity = entityRenderer.extractEntity(trappedEntity, 1.0F);
             state.displayEntity.lightCoords = state.lightCoords;
+            var parts = trappedEntity.isMultipartEntity() ? trappedEntity.getParts() : null;
+            if (parts != null && parts.length > 0) {
+                AABB bounds = trappedEntity.getBoundingBox();
+                for (var part : parts) {
+                    bounds = bounds.minmax(part.getBoundingBox());
+                }
+                state.multipartBounds = bounds.move(trappedEntity.position().scale(-1)).inflate(0.5);
+            }
         }
     }
 
@@ -45,18 +56,24 @@ public class PreservedBlockRenderer implements BlockEntityRenderer<PreservedBloc
     public void submit(PreservedBlockEntityRenderState state, @NonNull PoseStack pose, @NonNull SubmitNodeCollector submit, @NonNull CameraRenderState camera) {
         if (state.displayEntity != null) {
             pose.pushPose();
-            pose.translate(0.5F, 0.0F, 0.5F);
-            float f = 0.53125F;
-            float f1 = Math.max(state.displayEntity.boundingBoxWidth, state.displayEntity.boundingBoxHeight);
-            if ((double) f1 > (double) 1.0F) {
-                f /= f1;
+            var bounds = state.multipartBounds;
+            float scale;
+            if (bounds != null) {
+                pose.translate(0.5F, 0.5F, 0.5F);
+                double diagonal = Mth.length(bounds.getXsize(), bounds.getYsize(), bounds.getZsize());
+                scale = (float) (0.9 / diagonal);
+            } else {
+                pose.translate(0.5F, 0.2F, 0.5F);
+                float size = Math.max(state.displayEntity.boundingBoxWidth, state.displayEntity.boundingBoxHeight);
+                scale = 0.53125F / Math.max(1.0F, size);
             }
 
-            pose.translate(0.0F, 0.4F, 0.0F);
-            pose.translate(0.0F, -0.2F, 0.0F);
             pose.mulPose(Axis.YP.rotationDegrees(-90.0F * state.rotation));
             pose.mulPose(Axis.XP.rotationDegrees(-30.0F));
-            pose.scale(f, f, f);
+            pose.scale(scale, scale, scale);
+            if (bounds != null) {
+                pose.translate(bounds.getCenter().scale(-1));
+            }
             entityRenderer.submit(state.displayEntity, camera, 0, 0, 0, pose, submit);
             pose.popPose();
         }

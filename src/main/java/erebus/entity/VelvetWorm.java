@@ -4,6 +4,7 @@ import erebus.entity.ai.ShootGooBallAttackGoal;
 import erebus.entity.helper.VelvetWormMultipart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -294,11 +295,22 @@ public class VelvetWorm extends Monster {
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, @NonNull DifficultyInstance difficulty, @NonNull EntitySpawnReason type, @Nullable SpawnGroupData data) {
         setSkin(level.getRandom().nextInt(5));
-        for (VelvetWormMultipart part : this.parts) {
-            part.setPos(this.xo, this.yo, this.zo);
-            part.setYRot(this.getYRot());
-        }
+        initializeSegments();
         return data;
+    }
+
+    @Override
+    public void recreateFromPacket(@NonNull ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        setOldPosAndRot();
+        initializeSegments();
+    }
+
+    private void initializeSegments() {
+        Vec3 back = Vec3.directionFromRotation(0F, getYRot()).scale(-getMaxPieceDistance());
+        for (int i = 0; i < parts.length; i++) {
+            parts[i].snapTo(position().add(back.scale(i + 1)), getYRot(), 0F);
+        }
     }
 
     public int getSkin() {
@@ -319,6 +331,7 @@ public class VelvetWorm extends Monster {
     public void readAdditionalSaveData(@NonNull ValueInput input) {
         super.readAdditionalSaveData(input);
         setSkin(input.getIntOr("skin", getSkin()));
+        initializeSegments();
     }
 
 }
