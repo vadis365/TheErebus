@@ -56,7 +56,7 @@ public class Dragonfly extends Monster {
 
     public Dragonfly(EntityType<? extends Dragonfly> type, Level level) {
         super(type, level);
-        this.moveControl = new FlyingMoveControlLessSpin(this, 10, false);
+        this.moveControl = new DragonflyMoveControl();
         //setPathfindingMalus(PathType.BLOCKED, -8.0F);
         //setPathfindingMalus(PathType.OPEN, 8.0F);
     }
@@ -334,6 +334,78 @@ public class Dragonfly extends Monster {
             Vec3 vec3 = this.mob.getViewVector(0.0F);
             Vec3 vec31 = HoverRandomPos.getPos(this.mob, 16, 2, vec3.x, vec3.z, ((float) Math.PI / 2F), 2, 1);
             return vec31 != null ? vec31 : AirAndWaterRandomPos.getPos(this.mob, 16, 2, -2, vec3.x, vec3.z, (float) Math.PI / 2F);
+        }
+    }
+
+    class DragonflyMoveControl extends FlyingMoveControlLessSpin {
+        private BlockPos targetPos;
+
+        private DragonflyMoveControl() {
+            super(Dragonfly.this, 10, false);
+        }
+
+        @Override
+        public void tick() {
+            if(captured() || isInWater()) {
+                targetPos = null;
+                super.tick();
+                return;
+            }
+
+            if(!getNavigation().isDone()) getNavigation().stop();
+            operation = Operation.WAIT;
+
+            setNoGravity(false);
+            setXxa(0.0F);
+            setYya(0.0F);
+            setZza(0.0F);
+
+            var target = getTarget();
+            if(target != null && target.isAlive()) {
+                targetPos = null;
+                steerToward(new Vec3(target.getX(), target.getEyeY() - target.getBbHeight() * 0.5, target.getZ()));
+                return;
+            }
+
+            var wanderTarget = getWanderTarget();
+            if(wanderTarget != null) steerToward(Vec3.atBottomCenterOf(wanderTarget).add(0, 1, 0));
+        }
+
+        private BlockPos getWanderTarget() {
+            var origin = blockPosition();
+            if(targetPos != null && level().isEmptyBlock(targetPos) && targetPos.distSqr(origin) >= 4 && random.nextInt(30) != 0)
+                return targetPos;
+
+            targetPos = null;
+            for(int c = 0; c < 5; c++) {
+                var candidate = origin.offset(
+                        random.nextInt(10) - random.nextInt(10),
+                        random.nextInt(4) - random.nextInt(4),
+                        random.nextInt(10) - random.nextInt(10)
+                );
+
+                if(!level().isOutsideBuildHeight(candidate) && level().isEmptyBlock(candidate)) {
+                    targetPos = candidate;
+                    break;
+                }
+            }
+
+            return targetPos;
+        }
+
+        private void steerToward(Vec3 dest) {
+            var offset = dest.subtract(position());
+            var velocity = getDeltaMovement();
+
+            var vx = velocity.x + (Math.signum(offset.x) * 0.5 - velocity.x) * 0.2;
+            var vy = velocity.y * 0.6;
+            vy += (Math.signum(offset.y) * 0.7 -vy) * 0.3;
+            var vz = velocity.z + (Math.signum(offset.z) * 0.5 - velocity.z) * 0.2;
+
+            setDeltaMovement(vx, vy, vz);
+            setYRot((float) Math.toDegrees(Math.atan2(vz, vx)) - 90.0F);
+
+            if(!onGround()) setZza(0.5F);
         }
     }
 
