@@ -36,7 +36,7 @@ public class PreservedBlockRenderer implements BlockEntityRenderer<PreservedBloc
         // Saved contents can outlive their client renderer (for example, an incomplete entity port).
         // Keep the contents intact, but omit the display until a renderer is available.
         if (trappedEntity != null && entityRenderer.getRenderer(trappedEntity) != null) {
-            state.displayEntity = entityRenderer.extractEntity(trappedEntity, partialTicks);
+            state.displayEntity = entityRenderer.extractEntity(trappedEntity, 1.0F);
             state.displayEntity.lightCoords = state.lightCoords;
         }
     }
@@ -57,15 +57,7 @@ public class PreservedBlockRenderer implements BlockEntityRenderer<PreservedBloc
             pose.mulPose(Axis.YP.rotationDegrees(-90.0F * state.rotation));
             pose.mulPose(Axis.XP.rotationDegrees(-30.0F));
             pose.scale(f, f, f);
-            entityRenderer.submit(
-                    state.displayEntity,
-                    camera,
-                    0,
-                    0,
-                    0,
-                    pose,
-                    submit
-            );
+            entityRenderer.submit(state.displayEntity, camera, 0, 0, 0, pose, submit);
             pose.popPose();
         }
     }
